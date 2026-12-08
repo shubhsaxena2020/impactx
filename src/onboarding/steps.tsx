@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Camera, Pencil, Plus, Trash2, Upload } from 'lucide-react'
@@ -172,6 +173,13 @@ export function StartStep({ goNext }: StepProps) {
           <li key={t}>{t}</li>
         ))}
       </ul>
+      <Link to="/volunteer/onboarding" className="ob-option">
+        <span className="ob-option-title">Let Saathi draft my profile</span>
+        <span className="ob-option-sub">
+          Tell our AI assistant about yourself in English or Hindi. It drafts your profile and asks
+          about anything missing. You check and confirm it.
+        </span>
+      </Link>
     </div>
   )
 }

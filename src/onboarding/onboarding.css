@@ -769,6 +769,9 @@
     transform 0.2s,
     box-shadow 0.2s;
 }
+.sv-light a.ob-option {
+  text-decoration: none;
+}
 .sv-light .ob-option:hover {
   transform: translateY(-3px);
   box-shadow: var(--sv-shadow);

@@ -336,6 +336,7 @@ export function VolunteerOnboarding() {
                 collegeId: true,
                 maskedId: v.maskedId,
                 confirmedHours: v.confirmedHours,
+                profileLive: true,
               }
             })
             toast.success('Demo verification complete; profile saved')

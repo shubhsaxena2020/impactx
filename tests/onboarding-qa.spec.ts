@@ -672,3 +672,19 @@ test.describe('several accounts in one browser', () => {
     expect((await active(page)).orgId).toBe(firstOrg)
   })
 })
+
+test('wizard start offers Saathi, which opens with the new volunteer record', async ({ page }) => {
+  await signUpVolunteer(page, 'saathi.user@example.com', 'Neha', 'Saathi')
+  await expect(page).toHaveURL(/create-profile\/start/)
+  await page.screenshot({ path: 'test-results/start-step-desktop.png' })
+  await page.setViewportSize({ width: 375, height: 800 })
+  await page.screenshot({ path: 'test-results/start-step-mobile.png', fullPage: true })
+  await page.getByRole('link', { name: /Let Saathi draft my profile/ }).click()
+  await expect(page).toHaveURL(/volunteer\/onboarding/)
+  const name = await page.evaluate((k) => {
+    const s = JSON.parse(localStorage.getItem(k)!)
+    return s.volunteers[s.activeVolunteerIndex].name
+  }, KEY)
+  expect(name).toBe('Neha Saathi')
+  await page.screenshot({ path: 'test-results/saathi-from-start.png' })
+})
