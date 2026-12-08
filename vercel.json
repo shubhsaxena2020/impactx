@@ -1,1 +1,7 @@
-{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
+{
+  "functions": { "api/agent.ts": { "maxDuration": 25 } },
+  "rewrites": [
+    { "source": "/api/agent", "destination": "/api/agent" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
+}

@@ -1,6 +1,8 @@
 import { seedDatabase, defaultIntake } from './seed'
 import { makeGroups, matchGuides } from './engine'
 import { parseMembers } from './import'
+import { requestAgent } from './agent-client'
+import type { AgentRequest } from './agent-schema'
 import type {
   Account,
   Database,
@@ -163,6 +165,7 @@ function validMember(member: Omit<Member, 'id'>) {
     )
 }
 export const api = {
+  agent: (input: AgentRequest) => requestAgent(input, read().guides),
   bootstrap: () => request((db) => snapshot(db)),
   login: (accountId: string) =>
     request((db) => {
