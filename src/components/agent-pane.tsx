@@ -184,7 +184,7 @@ export function AgentPane({
               <div className="agent-loading" role="status">
                 <span className="row small">
                   <Sparkles size={15} />
-                  Working through your requestâ€¦
+                  Working through your request…
                 </span>
                 <Skeleton className="h-3 w-4/5 bg-[var(--surface-2)]" />
                 <Skeleton className="h-3 w-3/5 bg-[var(--surface-2)]" />
@@ -217,7 +217,7 @@ export function AgentPane({
                 )}
                 <Button type="submit" disabled={busy || !input.trim()}>
                   <Send size={15} />
-                  {busy ? 'Workingâ€¦' : 'Send message'}
+                  {busy ? 'Working…' : 'Send message'}
                 </Button>
               </div>
             </form>
@@ -235,7 +235,7 @@ export function AgentPane({
           </p>
           <p className="small muted">
             {busy
-              ? 'Calling tools and checking the resultsâ€¦'
+              ? 'Calling tools and checking the results…'
               : result
                 ? 'Completed actions. Open decisions stay with you.'
                 : 'Follow each action here, from your words to a draft you can review.'}
