@@ -328,9 +328,10 @@ export function Login() {
   const [password, setPassword] = useState('')
   const [keep, setKeep] = useState(true)
   const [errors, setErrors] = useState<Errors>({})
-  function enter(role: AccountRole, fallback: string) {
+  function enter(role: AccountRole, fallback: string, orgId?: string) {
     update((s) => {
       s.account = role
+      s.activeOrgId = role === 'org' ? orgId : undefined
     })
     navigate(afterLogin(role, next, fallback))
   }
@@ -363,7 +364,7 @@ export function Login() {
             ? '/help'
             : '/volunteer/dashboard'
     toast.success('Welcome back to SevaSetu (demo log-in).')
-    enter(role, fallback)
+    enter(role, fallback, known?.role === 'org' ? state.onboarding?.orgId : undefined)
   }
   return (
     <section className="ob-login">

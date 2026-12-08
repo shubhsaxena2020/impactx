@@ -93,6 +93,7 @@ export function signUpOrganisation(
       contactName: f.contactName,
     })
     s.account = 'org'
+    s.activeOrgId = id
     const prev = s.onboarding
     s.onboarding = {
       email: f.email,

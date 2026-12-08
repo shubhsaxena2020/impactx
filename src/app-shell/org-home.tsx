@@ -7,14 +7,15 @@ import { useCommunity } from '../community/store'
 import { buildTeam } from '../community/engine'
 import { confirmApplication, inviteVolunteer } from '../community/actions'
 import type { Project } from '../community/types'
-import { firstName, niceDate, ORG_ADMIN, ORG_ID, scoreFor } from './ext'
+import { activeOrgId, firstName, niceDate, ORG_ADMIN, scoreFor } from './ext'
 import { useShell } from './shell-context'
 import { Banner, Card, CountUp, EmptyNote, Initials, ProgressBar } from './ui'
 
 export function useOrgData() {
   const { state } = useCommunity()
-  const org = state.organisations.find((o) => o.id === ORG_ID)!
-  const projects = state.projects.filter((p) => p.organisationId === ORG_ID)
+  const orgId = activeOrgId(state)
+  const org = state.organisations.find((o) => o.id === orgId)!
+  const projects = state.projects.filter((p) => p.organisationId === orgId)
   const ids = new Set(projects.map((p) => p.id))
   const assignments = state.assignments.filter((a) => ids.has(a.projectId))
   return { state, org, projects, assignments }
@@ -256,7 +257,7 @@ export function OrgHome() {
     ...new Set(assignments.filter((a) => a.status === 'accepted').map((a) => a.volunteerId)),
   ]
   const hours = state.certificates
-    .filter((c) => c.organisationId === ORG_ID)
+    .filter((c) => c.organisationId === activeOrgId(state))
     .reduce((n, c) => n + c.hours, 0)
   const showBanner = toReview > 0 && !gone.includes('review')
   return (
@@ -264,7 +265,7 @@ export function OrgHome() {
       <header className="sv-org-head">
         <div>
           <p className="sv-eyebrow">{org.name}</p>
-          <h1>Namaste, {firstName(ORG_ADMIN)}</h1>
+          <h1>Namaste, {firstName(org.contactName || ORG_ADMIN)}</h1>
           <p className="sv-muted">Here is how your community projects are doing.</p>
         </div>
         <Link className="sv-btn sv-btn-lg" to="/org/post">

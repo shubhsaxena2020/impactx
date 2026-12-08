@@ -5,7 +5,7 @@ import { Bell, CircleHelp, LogOut, Search, UserRoundCog } from 'lucide-react'
 import { Toaster } from 'sonner'
 import { useCommunity } from '../community/store'
 import { useVolunteer } from '../community/volunteer'
-import { COMMUNITY_MEMBER, ORG_ADMIN } from './ext'
+import { activeOrgId, COMMUNITY_MEMBER, ORG_ADMIN } from './ext'
 import { isActive, navFor } from './nav'
 import type { NavItem } from './nav'
 import { Panels, useNotices, useReminders } from './panels'
@@ -35,7 +35,8 @@ function AccountMenu({ mobile = false }: { mobile?: boolean }) {
   const navigate = useNavigate()
   const role = state.account!
   const { root } = useShell()
-  const name = role === 'org' ? ORG_ADMIN : role === 'community' ? COMMUNITY_MEMBER : v.name
+  const orgContact = state.organisations.find((o) => o.id === activeOrgId(state))?.contactName
+  const name = role === 'org' ? orgContact || ORG_ADMIN : role === 'community' ? COMMUNITY_MEMBER : v.name
   const isVol = role === 'volunteer' || role === 'new'
   return (
     <DropdownMenu.Root>

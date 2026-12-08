@@ -12,7 +12,14 @@ export type VolunteerX = Volunteer & {
   photo?: string
 }
 
-export const ORG_ID = 'org-3' // the demo organisation account (see OrgPost)
+export const ORG_ID = 'org-3' // the seeded demo organisation account
+
+/** The organisation the signed-in 'org' account acts as: one created at sign-up, else the demo organisation. */
+export function activeOrgId(s: CommunityState) {
+  return s.account === 'org' && s.activeOrgId && s.organisations.some((o) => o.id === s.activeOrgId)
+    ? s.activeOrgId
+    : ORG_ID
+}
 
 export function firstName(name: string) {
   return name.split(' ')[0]

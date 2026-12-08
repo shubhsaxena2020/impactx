@@ -9,7 +9,7 @@ import { useAgentContext } from '../community/organisation'
 import { useCommunity } from '../community/store'
 import { useVolunteer } from '../community/volunteer'
 import type { PanelId } from './shell-context'
-import { ORG_ID, completion, firstName, niceDate, shiftOf } from './ext'
+import { activeOrgId, completion, firstName, niceDate, shiftOf } from './ext'
 import type { VolunteerX } from './ext'
 
 export function useNotices() {
@@ -29,7 +29,7 @@ export function useReminders(): Reminder[] {
   const { state } = useCommunity()
   const v = useVolunteer() as VolunteerX
   if (state.account === 'org') {
-    const mine = new Set(state.projects.filter((p) => p.organisationId === ORG_ID).map((p) => p.id))
+    const mine = new Set(state.projects.filter((p) => p.organisationId === activeOrgId(state)).map((p) => p.id))
     const applied = state.assignments.filter(
       (a) => mine.has(a.projectId) && a.status === 'applied',
     ).length

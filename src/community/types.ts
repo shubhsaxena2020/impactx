@@ -197,4 +197,6 @@ export interface CommunityState {
   help: HelpTask[]
   notices: Notice[]
   onboarding?: OnboardingState
+  /** Organisation the 'org' account acts as; unset means the seeded demo organisation. */
+  activeOrgId?: string
 }

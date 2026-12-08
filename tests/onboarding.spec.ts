@@ -183,6 +183,15 @@ test('organisation: sign-up, setup wizard, dashboard', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Test Youth Circle' })).toBeVisible()
   await next(page, 'Create my organisation')
   await expect(page).toHaveURL(/org\/dashboard/)
+  // The dashboard belongs to the new organisation, not the seeded demo one.
+  await expect(page.getByRole('heading', { name: 'Namaste, Asha' })).toBeVisible()
+  await expect(page.getByText('Test Youth Circle').first()).toBeVisible()
+  await expect(page.getByText('Safer UPI for women')).toHaveCount(0)
+  // Switching to the demo organisation shows the seeded postings again.
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'Organisation admin Ritika Sharma' }).click()
+  await expect(page.getByRole('heading', { name: 'Namaste, Ritika' })).toBeVisible()
+  await expect(page.getByText('Safer UPI for women').first()).toBeVisible()
 })
 
 test('log in: any credentials work, next is honoured, demo accounts work', async ({ page }) => {

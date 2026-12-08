@@ -1,3 +1,4 @@
+import { activeOrgId } from '../app-shell/ext'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
@@ -293,7 +294,7 @@ export function OrgPost() {
                 const project = structuredClone(p)
                 project.id = id
                 project.status = 'recruiting'
-                project.organisationId = 'org-3'
+                project.organisationId = activeOrgId(s)
                 project.shifts.forEach((s) => {
                   s.hours =
                     (Number(s.end.slice(0, 2)) * 60 +
