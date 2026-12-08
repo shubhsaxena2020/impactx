@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
+const port = Number(process.env.PW_PORT ?? 5180)
 export default defineConfig({
   testDir: './tests',
   timeout: 90000,
@@ -7,7 +8,7 @@ export default defineConfig({
   workers: 1,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: 'http://127.0.0.1:5180',
+    baseURL: `http://127.0.0.1:${port}`,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
@@ -18,8 +19,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run dev -- --port 5180 --strictPort',
-    url: 'http://127.0.0.1:5180',
+    command: `npm run dev -- --port ${port} --strictPort${process.env.PW_PORT ? ' --bypass-lock' : ''}`,
+    url: `http://127.0.0.1:${port}`,
     reuseExistingServer: true,
   },
 })
