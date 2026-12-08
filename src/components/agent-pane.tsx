@@ -23,6 +23,7 @@ const labels: Record<string, string> = {
   summarise_attendance: 'Calculating service hours',
   draft_safe_help: 'Drafting a safe help request',
   check_safety: 'Checking safety rules',
+  ask_volunteer: 'Asking one question',
 }
 
 export function AgentPane({
@@ -47,6 +48,13 @@ export function AgentPane({
   const [messages, setMessages] = useState<AgentRequest['messages']>([])
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    setSlow(false)
+    if (!busy) return
+    const t = setTimeout(() => setSlow(true), 8000)
+    return () => clearTimeout(t)
+  }, [busy])
   const [result, setResult] = useState<AgentResponse | null>(null)
   const [error, setError] = useState('')
   const started = useRef(false)
@@ -151,6 +159,13 @@ export function AgentPane({
           AI suggests, you decide
         </Pill>
       </header>
+      {result?.notice && (
+        <div className="agent-offline" role="status">
+          <WifiOff size={17} />
+          <strong>Busy</strong>
+          <span>{result.notice}</span>
+        </div>
+      )}
       {result?.offline && (
         <div className="agent-offline" role="status">
           <WifiOff size={17} />
@@ -186,6 +201,12 @@ export function AgentPane({
                   <Sparkles size={15} />
                   Working through your request…
                 </span>
+                {slow && (
+                  <span className="muted small">
+                    Taking longer than usual. Still working; if it takes too long you get the
+                    offline demo agent.
+                  </span>
+                )}
                 <Skeleton className="h-3 w-4/5 bg-[var(--surface-2)]" />
                 <Skeleton className="h-3 w-3/5 bg-[var(--surface-2)]" />
               </div>

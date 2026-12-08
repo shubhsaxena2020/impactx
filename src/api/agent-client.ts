@@ -16,13 +16,22 @@ export function offlineAgent(request: AgentRequest): AgentResponse {
 }
 export async function requestAgent(input: AgentRequest): Promise<AgentResponse> {
   const request = agentRequestSchema.parse(input)
+  let busy = false
   try {
-    const r = await fetch('/api/agent', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(request),
-      signal: AbortSignal.timeout(26000),
-    })
+    const post = () =>
+      fetch('/api/agent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(request),
+        signal: AbortSignal.timeout(18000),
+      })
+    let r = await post()
+    if (r.status === 429) {
+      // Busy, not down: wait a moment and try once more before using the offline agent.
+      await new Promise((done) => setTimeout(done, 1500))
+      r = await post()
+      busy = r.status === 429
+    }
     if (!r.ok) throw new Error('unavailable')
     const value = await r.json()
     if (
@@ -34,6 +43,13 @@ export async function requestAgent(input: AgentRequest): Promise<AgentResponse> 
       throw new Error('invalid')
     return value
   } catch {
-    return offlineAgent(request)
+    const offline = offlineAgent(request)
+    return busy
+      ? {
+          ...offline,
+          notice:
+            'The assistant is busy right now. Showing the offline demo agent; try again in a moment.',
+        }
+      : offline
   }
 }

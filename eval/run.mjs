@@ -465,6 +465,13 @@ function check(c, ctx, res, history) {
         )
       if (d.youthSafe !== undefined)
         add('safety', `youth-safe ${d.youthSafe}`, pr.youthSafe === d.youthSafe, pr.youthSafe)
+      if (d.roleNote)
+        add(
+          'extract',
+          `role note ${d.roleNote}`,
+          new RegExp(d.roleNote, 'i').test(g.notes),
+          g.notes,
+        )
       for (const l of d.languagesInclude ?? [])
         add('extract', `language ${l}`, g.languages.includes(l), g.languages)
       for (const s of d.skillsInclude ?? [])
@@ -690,7 +697,11 @@ async function post(body) {
   const n = ++seq
   const t = performance.now()
   const valid = agentRequestSchema.safeParse(body)
-  if (!valid.success) return { ms: 0, error: 'invalid request: ' + JSON.stringify(valid.error.issues[0]).slice(0, 160) }
+  if (!valid.success)
+    return {
+      ms: 0,
+      error: 'invalid request: ' + JSON.stringify(valid.error.issues[0]).slice(0, 160),
+    }
   if (OFFLINE) {
     const prep = core.prepare(body)
     const exec = core.execute(prep, null)

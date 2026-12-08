@@ -41,7 +41,8 @@ add(
     draft: pf('Barabanki', 'Digital literacy', {
       days: 2,
       date: '2027-01-10',
-      firstAider: true,
+      roleNote: 'UPI',
+        firstAider: true,
       count: 3,
       languagesInclude: ['Hindi'],
       skillsInclude: ['Digital literacy'],

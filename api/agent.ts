@@ -63,10 +63,12 @@ const extractionTool = {
   help: ['draft_safe_help', helpFields, 'help'],
 } as const
 
+export class BusyError extends Error {}
+const isBusy = (e: unknown) => (e as { statusCode?: number })?.statusCode === 429
 export async function runAgent(request: AgentRequest) {
   const provider = providerConfig()
   if (!provider) return null
-  const deadline = Date.now() + 23000
+  const deadline = Date.now() + 15000
   const prep = prepare(request)
   const model =
     provider.kind === 'compatible'
@@ -78,11 +80,12 @@ export async function runAgent(request: AgentRequest) {
       : provider.model
   // 9Router defaults to SSE when this field is omitted, even for generateText.
   const providerOptions = provider.kind === 'compatible' ? { llm: { stream: false } } : undefined
-  const left = (cap = 23000) =>
+  const left = (cap = 15000) =>
     AbortSignal.timeout(Math.max(1500, Math.min(cap, deadline - Date.now())))
   const lang = languageName(prep.lang)
   // Step 1: the model only turns free text into fields. The code checks them against the user's words.
   let suggested: Record<string, unknown> | null = null
+  let busy = false
   const ex = extractionTool[request.agent as keyof typeof extractionTool]
   if (ex) {
     const [name, schema, rules] = ex
@@ -104,12 +107,13 @@ export async function runAgent(request: AgentRequest) {
         maxOutputTokens: 900,
         maxRetries: 0,
         providerOptions,
-        abortSignal: left(11000),
+        abortSignal: left(6000),
         system: `${common}\n${extractionRules[rules]}\nAllowed districts: ${DISTRICTS.join(', ')}. Causes: ${CAUSES.join(', ')}. Skills: ${SKILLS.join(', ')}. Languages: ${LANGUAGES.join(', ')}.\nCurrent state: ${JSON.stringify({ draft: prep.context.draft ? { district: prep.context.draft.district, cause: prep.context.draft.cause } : undefined, profile: prep.context.profile ? { age: prep.context.profile.age, district: prep.context.profile.district, skills: prep.context.profile.skills, languages: prep.context.profile.languages, travelKm: prep.context.profile.travelKm, availability: prep.context.profile.availability } : undefined, help: prep.context.help })}`,
         messages: prep.messages,
       })
-    } catch {
+    } catch (e) {
       // The model declining or timing out is fine: the deterministic extractor covers it.
+      busy = isBusy(e)
     }
   }
   const exec = execute(prep, suggested)
@@ -127,7 +131,18 @@ FACTS: ${JSON.stringify(facts)}`,
     })
     return result.text.trim()
   }
-  const { reply, checked } = await finish(prep, exec, compose, hiddenPrompt, deadline)
+  let composeBusy = false
+  const composeOrBusy: Composer = async (facts, feedback) => {
+    try {
+      return await compose(facts, feedback)
+    } catch (e) {
+      composeBusy = isBusy(e)
+      throw e
+    }
+  }
+  const { reply, checked } = await finish(prep, exec, composeOrBusy, hiddenPrompt, deadline)
+  // Both model calls were rate limited upstream: tell the client to retry instead of showing a fallback.
+  if (busy && composeBusy) throw new BusyError()
   return toResponse(prep, exec, reply, checked, provider.model)
 }
 
@@ -188,8 +203,13 @@ export default async function handler(
   try {
     const result = await runAgent(parsed.data)
     send(200, result)
-  } catch {
+  } catch (e) {
     // Provider errors can contain request headers. Never log or serialize them.
+    if (e instanceof BusyError || isBusy(e)) {
+      res.setHeader('Retry-After', '10')
+      send(429, { error: 'busy' })
+      return
+    }
     send(502, { error: 'agent_unavailable' })
   }
 }
