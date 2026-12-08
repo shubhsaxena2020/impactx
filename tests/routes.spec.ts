@@ -22,6 +22,7 @@ const accountRoutes = [
 ] as const
 test('375px routes have no overflow, runtime errors, external requests or course copy', async ({
   page,
+  baseURL,
 }) => {
   test.setTimeout(180000)
   await page.setViewportSize({ width: 375, height: 812 })
@@ -30,8 +31,7 @@ test('375px routes have no overflow, runtime errors, external requests or course
     external: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('request', (r) => {
-    if (/^https?:/.test(r.url()) && !r.url().startsWith('http://127.0.0.1:5180/'))
-      external.push(r.url())
+    if (/^https?:/.test(r.url()) && !r.url().startsWith(`${baseURL}/`)) external.push(r.url())
   })
   async function check(path: string) {
     await page.goto(path)

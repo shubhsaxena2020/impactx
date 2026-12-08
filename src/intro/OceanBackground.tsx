@@ -14,6 +14,9 @@ export default function OceanBackground({
   onFailure: () => void
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const sceneRef = useRef<OceanSpanHandle | null>(null)
+  const motionRef = useRef(reducedMotion)
+  motionRef.current = reducedMotion
   const [failed, setFailed] = useState(false)
   useEffect(() => {
     let handle: OceanSpanHandle | null = null
@@ -26,12 +29,13 @@ export default function OceanBackground({
         try {
           handle = createOceanSpan(canvas, {
             lowPower,
-            reducedMotion,
+            reducedMotion: motionRef.current,
             onError: () => {
               setFailed(true)
               onFailure()
             },
           })
+          sceneRef.current = handle
           if (import.meta.env.DEV)
             (window as unknown as { __ocean?: OceanSpanHandle }).__ocean = handle
           onHandle(handle)
@@ -48,12 +52,18 @@ export default function OceanBackground({
       cancelled = true
       onHandle(null)
       handle?.dispose()
+      sceneRef.current = null
     }
-  }, [lowPower, reducedMotion, onHandle, onFailure])
+  }, [lowPower, onHandle, onFailure])
+  useEffect(() => {
+    sceneRef.current?.setReducedMotion(reducedMotion)
+  }, [reducedMotion])
   return (
     <>
       <div className="ix-fallback" aria-hidden="true" />
-      {!failed && <canvas ref={canvasRef} className="ix-canvas" aria-hidden="true" />}
+      {!failed && (
+        <canvas key={String(lowPower)} ref={canvasRef} className="ix-canvas" aria-hidden="true" />
+      )}
     </>
   )
 }

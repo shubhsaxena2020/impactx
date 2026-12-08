@@ -1,9 +1,6 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { renderToStaticMarkup } from 'react-dom/server'
-import { createElement } from 'react'
-import { QRCodeSVG } from 'qrcode.react'
 import { kitChapters, runExample } from './demo'
 import { kitPose } from './kitMotion'
 
@@ -156,13 +153,8 @@ export function createServiceKit(renderer: THREE.WebGLRenderer) {
   face.add(screen)
 
   // The certificate face carries the same local verification QR as the HTML preview.
-  const qrSvg = renderToStaticMarkup(
-    createElement(QRCodeSVG, {
-      value: `${location.origin}/verify/SS-DEMO-2026`,
-      size: 256,
-      marginSize: 2,
-    }),
-  )
+  const qr = document.querySelector('.ix-cert-bottom > svg')!
+  const qrSvg = new XMLSerializer().serializeToString(qr)
   const qrImage = new Image()
   let disposed = false
   qrImage.onload = () => {

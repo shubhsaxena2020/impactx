@@ -30,6 +30,7 @@ export interface ScreenPoint {
 export interface OceanSpanHandle {
   setProgress(t: number): void
   setKitProgress(t: number): void
+  setReducedMotion(reduced: boolean): void
   inspect(): {
     kit: { progress: number; module: number; spread: number }
     volunteers: number[][]
@@ -45,7 +46,7 @@ export function createOceanSpan(
   opts: OceanSpanOptions = {},
 ): OceanSpanHandle {
   const lowPower = !!opts.lowPower
-  const reduced = !!opts.reducedMotion
+  let reduced = !!opts.reducedMotion
 
   const CFG = {
     sun: new THREE.Vector3(-0.55, 0.176, -0.85).normalize(),
@@ -1191,6 +1192,13 @@ export function createOceanSpan(
     if (running) clock.getDelta()
   }
   document.addEventListener('visibilitychange', onVis)
+  function onContextLost(event) {
+    event.preventDefault()
+    running = false
+    cancelAnimationFrame(raf)
+    opts.onError?.(new Error('WebGL context lost'))
+  }
+  canvas.addEventListener('webglcontextlost', onContextLost)
   function onResize() {
     const w = window.innerWidth,
       h = window.innerHeight
@@ -1213,6 +1221,12 @@ export function createOceanSpan(
 
   const proj = new THREE.Vector3()
   return {
+    setReducedMotion(value) {
+      reduced = value
+      running = !document.hidden && !reduced
+      clock.getDelta()
+      if (reduced) renderFrame(0)
+    },
     setKitProgress(t) {
       kit.setProgress(t)
       if (reduced) renderFrame(0)
@@ -1252,6 +1266,7 @@ export function createOceanSpan(
       window.removeEventListener('resize', onResize)
       window.removeEventListener('pointermove', onPointer)
       document.removeEventListener('visibilitychange', onVis)
+      canvas.removeEventListener('webglcontextlost', onContextLost)
       scene.traverse((o) => {
         if (o.geometry) o.geometry.dispose()
         if (o.material)
