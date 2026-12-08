@@ -1,8 +1,9 @@
 import { test, expect } from './test'
 import type { Page } from '@playwright/test'
+import { reviewCapture } from './ui-review-capture'
 
 // Screenshot sweep for Track B. Run with: SHOTS=1 npx playwright test -c playwright.shell.config.ts shell-shots
-test.skip(!process.env.SHOTS, 'screenshot sweep only runs with SHOTS=1')
+test.skip(!process.env.SHOTS && !process.env.CODEX_SHOTS, 'screenshot sweep only runs on demand')
 const DIR = 'docs/upwork-ui/shots/shell'
 const sizes = [
   ['desktop', { width: 1440, height: 900 }],
@@ -14,14 +15,16 @@ async function login(page: Page, name: string) {
   await page.getByRole('button', { name, exact: true }).click()
 }
 async function snap(page: Page, name: string, size: string, full = true) {
+  if (await reviewCapture(page, `${name}-${size}`, full)) return
   await page.waitForTimeout(1300)
   await page.screenshot({ path: `${DIR}/${name}-${size}.png`, fullPage: full })
 }
 
 for (const [size, viewport] of sizes) {
   test(`shots ${size}`, async ({ page }) => {
-    test.setTimeout(240000)
+    test.setTimeout(360000)
     await page.setViewportSize(viewport)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/projects')
     await snap(page, 'public-projects', size)
     await login(page, 'Verified volunteer Aarav Sharma')
@@ -56,7 +59,7 @@ for (const [size, viewport] of sizes) {
       .first()
       .click()
     await page.waitForTimeout(500)
-    await page.screenshot({ path: `${DIR}/volunteer-menu-or-saathi-${size}.png` })
+    await snap(page, 'volunteer-menu-or-saathi', size, false)
     await page.keyboard.press('Escape')
 
     await login(page, 'Organisation admin Ritika Sharma')

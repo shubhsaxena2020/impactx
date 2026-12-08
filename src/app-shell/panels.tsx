@@ -87,6 +87,7 @@ function Sheet({
   description,
   onClose,
   container,
+  returnFocus,
   wide,
   children,
 }: {
@@ -94,6 +95,7 @@ function Sheet({
   description: string
   onClose: () => void
   container: HTMLElement | null
+  returnFocus: HTMLElement | null
   wide?: boolean
   children: ReactNode
 }) {
@@ -101,7 +103,13 @@ function Sheet({
     <Dialog.Root open onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal container={container}>
         <Dialog.Overlay className="sv-overlay" />
-        <Dialog.Content className={`sv-sheet ${wide ? 'sv-sheet-wide' : ''}`}>
+        <Dialog.Content
+          className={`sv-sheet ${wide ? 'sv-sheet-wide' : ''}`}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            returnFocus?.focus()
+          }}
+        >
           <header className="sv-sheet-head">
             <div>
               <Dialog.Title>{title}</Dialog.Title>
@@ -193,17 +201,19 @@ export function Panels({
   panel,
   onClose,
   container,
+  returnFocus,
 }: {
   panel: PanelId | null
   onClose: () => void
   container: HTMLElement | null
+  returnFocus: HTMLElement | null
 }) {
   const notices = useNotices()
   const reminders = useReminders()
   const navigate = useNavigate()
   const [q, setQ] = useState('')
   if (!panel) return null
-  const common = { onClose, container }
+  const common = { onClose, container, returnFocus }
   if (panel === 'saathi')
     return (
       <Sheet

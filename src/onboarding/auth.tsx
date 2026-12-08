@@ -96,6 +96,7 @@ export function RolePicker() {
   return (
     <section className="ob-picker">
       <h1>Welcome to SevaSetu</h1>
+      <p className="ob-picker-intro">Find local volunteering projects or bring volunteers together.</p>
       <p className="ob-sub">Which describes you best?</p>
       <div className="ob-picker-grid">
         {cards.map((c, i) => (
@@ -400,6 +401,7 @@ export function Login() {
       <div className="ob-login-card">
         <h1>Welcome back</h1>
         <p className="ob-sub">Log in to SevaSetu. In this demo any email and password work.</p>
+        <a className="sv-link ob-demo-jump" href="#demo-accounts">Explore a demo account — no sign-up needed</a>
         <form onSubmit={submit} noValidate aria-label="Log in">
           <TextField
             id="li-email"
@@ -433,7 +435,7 @@ export function Login() {
           </Link>
         </p>
       </div>
-      <div className="ob-demo">
+      <div className="ob-demo" id="demo-accounts" tabIndex={-1}>
         <h2>Try a demo account</h2>
         <p className="ob-sub">
           One tap to explore SevaSetu as someone from the seeded demo. Profiles are fictional.

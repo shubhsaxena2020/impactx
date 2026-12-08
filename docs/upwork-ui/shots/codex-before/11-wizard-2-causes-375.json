@@ -1,0 +1,22 @@
+{
+  "url": "/create-profile/causes",
+  "viewport": {
+    "width": 375,
+    "height": 812
+  },
+  "overflow": false,
+  "violations": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": [
+        {
+          "target": [
+            "div[data-title=\"\"]"
+          ],
+          "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.25 (foreground color: #008a2e, background color: #ecfdf3, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+        }
+      ]
+    }
+  ]
+}

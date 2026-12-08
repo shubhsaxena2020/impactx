@@ -236,6 +236,18 @@ body:has(.sv-light) {
   gap: 24px;
   font-weight: 500;
 }
+@media (max-width: 600px) {
+  .sv-public { gap: 12px; flex-wrap: wrap; }
+  .sv-public img { height: 28px; }
+  .sv-public nav { gap: 12px; flex-shrink: 0; }
+  .sv-public nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  .sv-public .sv-btn { padding-inline: 16px; }
+}
 @media (max-width: 900px) {
   .sv-app[data-signed-in='true'] {
     display: block;
@@ -507,6 +519,17 @@ body:has(.sv-light) {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+}
+@media (max-width: 700px) {
+  .sv-banner {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) 44px;
+    gap: 8px;
+    align-items: start;
+  }
+  .sv-banner-icon { padding-top: 3px; }
+  .sv-banner .sv-link { grid-column: 2; white-space: normal; }
+  .sv-banner .sv-icon-btn { grid-column: 3; grid-row: 1; }
 }
 
 /* ---------- Home layout ---------- */

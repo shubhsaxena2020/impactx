@@ -335,7 +335,7 @@ export function Modal({
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = ref.current
-    const opener = document.activeElement as HTMLElement | null
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
     if (d && !d.open) d.showModal()
     return () => {
       d?.close()

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { DropdownMenu } from 'radix-ui'
 import { Bell, CircleHelp, LogOut, Search, UserRoundCog } from 'lucide-react'
@@ -39,7 +39,7 @@ function AccountMenu({ mobile = false }: { mobile?: boolean }) {
   const name = role === 'org' ? orgContact || ORG_ADMIN : role === 'community' ? COMMUNITY_MEMBER : v.name
   const isVol = role === 'volunteer' || role === 'new'
   return (
-    <DropdownMenu.Root>
+    <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger className="sv-avatar-btn" aria-label={`Account menu for ${name}`}>
         <Initials name={name} size={mobile ? 40 : 46} />
       </DropdownMenu.Trigger>
@@ -133,6 +133,11 @@ export function AppShell() {
   const { state } = useCommunity()
   const location = useLocation()
   const [panel, setPanel] = useState<PanelId | null>(null)
+  const panelOpener = useRef<HTMLElement | null>(null)
+  const openPanel = (next: PanelId) => {
+    panelOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setPanel(next)
+  }
   const [root, setRoot] = useState<HTMLElement | null>(null)
   const notices = useNotices()
   const reminders = useReminders()
@@ -145,32 +150,32 @@ export function AppShell() {
   const items = role ? navFor(role) : []
   const badge = (id: string) => (id === 'messages' ? notices.length : 0)
   return (
-    <ShellContext.Provider value={{ open: setPanel, root }}>
+    <ShellContext.Provider value={{ open: openPanel, root }}>
       <div className="sv-light sv-app" data-signed-in={!!role} ref={setRoot}>
-        <a className="skip-link" href="#main">
+        <a className="skip-link" href="#main" inert={panel !== null}>
           Skip to content
         </a>
         {role ? (
           <>
-            <nav className="sv-rail" aria-label="Main">
+            <nav className="sv-rail" aria-label="Main" inert={panel !== null}>
               <Link to="/" className="sv-rail-logo" aria-label="SevaSetu intro">
                 <img src="/logo-icon.png" alt="" width="40" height="40" />
               </Link>
               <AccountMenu />
               <div className="sv-rail-main">
                 {items.map((item) => (
-                  <RailItem key={item.id} item={item} badge={badge(item.id)} open={setPanel} />
+                  <RailItem key={item.id} item={item} badge={badge(item.id)} open={openPanel} />
                 ))}
               </div>
               <div className="sv-rail-foot">
-                <button className="sv-rail-item" onClick={() => setPanel('notifications')}>
+                <button className="sv-rail-item" onClick={() => openPanel('notifications')}>
                   <span className="sv-rail-icon">
                     <Bell size={24} aria-hidden="true" />
                     <Badge n={reminders.length} />
                   </span>
                   <span className="sv-rail-label">Notifications</span>
                 </button>
-                <button className="sv-rail-item" onClick={() => setPanel('help')}>
+                <button className="sv-rail-item" onClick={() => openPanel('help')}>
                   <span className="sv-rail-icon">
                     <CircleHelp size={24} aria-hidden="true" />
                   </span>
@@ -178,7 +183,7 @@ export function AppShell() {
                 </button>
               </div>
             </nav>
-            <header className="sv-topbar">
+            <header className="sv-topbar" inert={panel !== null}>
               <Link to="/" aria-label="SevaSetu intro">
                 <img src="/logo-dark.png" alt="SevaSetu" height="30" />
               </Link>
@@ -186,7 +191,7 @@ export function AppShell() {
                 {role !== 'community' && (
                   <button
                     className="sv-icon-btn"
-                    onClick={() => setPanel('search')}
+                    onClick={() => openPanel('search')}
                     aria-label="Search"
                   >
                     <Search size={22} />
@@ -194,7 +199,7 @@ export function AppShell() {
                 )}
                 <button
                   className="sv-icon-btn sv-bell"
-                  onClick={() => setPanel('notifications')}
+                  onClick={() => openPanel('notifications')}
                   aria-label="Notifications"
                 >
                   <Bell size={22} />
@@ -205,7 +210,7 @@ export function AppShell() {
             </header>
           </>
         ) : (
-          <header className="sv-public">
+          <header className="sv-public" inert={panel !== null}>
             <Link to="/" aria-label="SevaSetu intro">
               <img src="/logo-dark.png" alt="SevaSetu" height="34" />
             </Link>
@@ -217,20 +222,20 @@ export function AppShell() {
             </nav>
           </header>
         )}
-        <main id="main" className="sv-main">
+        <main id="main" className="sv-main" inert={panel !== null}>
           <Outlet />
         </main>
         {role && (
-          <nav className="sv-tabbar" aria-label="Main">
+          <nav className="sv-tabbar" aria-label="Main" inert={panel !== null}>
             {items
               .filter((i) => i.mobile)
               .map((item) => (
-                <RailItem key={item.id} item={item} badge={badge(item.id)} open={setPanel} />
+                <RailItem key={item.id} item={item} badge={badge(item.id)} open={openPanel} />
               ))}
           </nav>
         )}
-        <Panels panel={panel} onClose={() => setPanel(null)} container={root} />
-        <Toaster theme="light" richColors position="top-center" />
+        <Panels panel={panel} onClose={() => setPanel(null)} container={root} returnFocus={panelOpener.current} />
+        <Toaster theme="light" richColors position="bottom-right" mobileOffset={{ bottom: 88 }} />
       </div>
     </ShellContext.Provider>
   )

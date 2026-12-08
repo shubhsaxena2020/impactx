@@ -56,7 +56,7 @@ export default function OnboardingLayout() {
       </main>
       <footer className="ob-footer">
         <span>© 2026 SevaSetu · Team Strangers · AI Kaushal UC16</span>
-        <span>Local demo. Nothing you enter leaves this browser. AI suggests, you decide.</span>
+        <span>Demo profiles are saved on this device. Messages you send to Saathi are processed by the AI service. AI suggests, you decide.</span>
       </footer>
       <Toaster theme="light" richColors />
     </div>

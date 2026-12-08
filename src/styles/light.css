@@ -21,6 +21,16 @@
   --sv-radius-lg: 24px;
   --sv-pill: 999px;
   --sv-shadow: 0 1px 2px rgba(20, 20, 43, 0.06), 0 8px 24px rgba(20, 20, 43, 0.06);
+  /* Legacy components share the light palette inside this boundary. */
+  --bg: var(--sv-bg);
+  --surface: var(--sv-surface);
+  --surface-2: var(--sv-bg-soft);
+  --text: var(--sv-ink);
+  --muted: var(--sv-ink-2);
+  --line: var(--sv-line);
+  --highlight: var(--sv-accent);
+  --on-highlight: #fff;
+  --soft-highlight: var(--sv-accent-soft);
   background: var(--sv-bg);
   color: var(--sv-ink);
   color-scheme: light;
@@ -30,6 +40,8 @@
 }
 .sv-light a:hover { color: inherit; }
 .sv-light *:focus-visible { outline: 2px solid var(--sv-accent); outline-offset: 3px; }
+.sv-light [data-sonner-toaster][data-sonner-theme='light'] { --success-text: #006b2d; }
+.sv-light [data-sonner-toast][data-styled='true'] { font-size: 16px; line-height: 1.5; }
 .sv-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 44px; padding: 0 24px; border-radius: var(--sv-pill); border: 0;
@@ -42,10 +54,9 @@
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 44px; padding: 0 22px; border-radius: var(--sv-pill);
   background: #fff; color: var(--sv-accent); font-weight: 600; font-size: 16px;
-  border: 2px solid transparent;
-  background-image: linear-gradient(#fff, #fff), var(--sv-grad); background-origin: border-box; background-clip: padding-box, border-box;
+  border: 1px solid var(--sv-line-strong);
 }
-.sv-btn-outline:hover { background-image: linear-gradient(var(--sv-accent-soft), var(--sv-accent-soft)), var(--sv-grad); color: var(--sv-accent); }
+.sv-btn-outline:hover { background: var(--sv-bg-soft); border-color: var(--sv-accent); color: var(--sv-accent); }
 .sv-link { color: var(--sv-accent); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 .sv-grad-text { background: var(--sv-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .sv-input {

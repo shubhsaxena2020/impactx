@@ -1,8 +1,9 @@
 import { test } from './test'
 import type { Page } from '@playwright/test'
+import { reviewCapture } from './ui-review-capture'
 
 // On-demand screenshots for docs/upwork-ui/shots/onboard. Run with SHOTS=1.
-test.skip(!process.env.SHOTS, 'screenshots are generated on demand')
+test.skip(!process.env.SHOTS && !process.env.CODEX_SHOTS, 'screenshots are generated on demand')
 const sizes = [
   ['1440', { width: 1440, height: 900 }],
   ['375', { width: 375, height: 812 }],
@@ -11,9 +12,11 @@ const dir = 'docs/upwork-ui/shots/onboard'
 
 for (const [tag, viewport] of sizes) {
   test(`shots ${tag}`, async ({ page }) => {
-    test.setTimeout(180000)
+    test.setTimeout(360000)
     await page.setViewportSize(viewport)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     const shot = async (name: string, full = true) => {
+      if (await reviewCapture(page, `${name}-${tag}`, full)) return
       await page.waitForTimeout(450)
       await page.screenshot({ path: `${dir}/${name}-${tag}.png`, fullPage: full })
     }
@@ -119,5 +122,7 @@ for (const [tag, viewport] of sizes) {
     await shot('32-org-3-contact')
     await page.getByRole('button', { name: /Next, review your organisation/ }).click()
     await shot('33-org-4-review')
+    await page.getByRole('button', { name: 'Create my organisation' }).click()
+    await shot('34-org-new-dashboard')
   })
 }

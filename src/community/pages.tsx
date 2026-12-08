@@ -193,7 +193,7 @@ export function Marketplace() {
     [date, setDate] = useState(''),
     [params] = useSearchParams(),
     [q, setQ] = useState(params.get('q') ?? '')
-  const words = q.toLowerCase().split(/s+/).filter(Boolean)
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean)
   const rows = state.projects.filter(
     (p) =>
       p.status !== 'draft' &&
@@ -285,7 +285,7 @@ export function Marketplace() {
           <ProjectCard project={p} key={p.id} />
         ))}
       </div>
-      {!rows.length && <p>No projects match these filters. Try another date or district.</p>}
+      {!rows.length && <p>No projects match these filters. Try fewer search words, another date or district, or clear filters.</p>}
     </>
   )
 }
