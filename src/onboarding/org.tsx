@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
 import { motion } from 'motion/react'
 import { MapPin, Pencil } from 'lucide-react'
@@ -6,7 +6,7 @@ import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { CAUSES } from '../community/seed'
 import type { Cause, OrgDraft } from '../community/types'
-import { CAUSE_BLURB, ORG_KINDS, UP_DISTRICTS } from './data'
+import { CAUSE_BLURB, ORG_KINDS, UP_DISTRICTS, cleanPhone } from './data'
 import { useOnboarding } from './store'
 import { StepShell } from './wizard'
 import { FieldError, SelectField, TextArea, TextField } from './ui'
@@ -73,8 +73,10 @@ function OrgStep({ slug }: { slug: Slug }) {
   const e = show ? validate(slug, o) : {}
   const h = HEAD[slug]
   const set = ob.setOrg
+  const created = useRef(false)
   function next() {
     if (slug === 'review') {
+      if (created.current) return
       for (const s of SLUGS.slice(0, 3)) {
         if (Object.keys(validate(s, o)).length) {
           toast.error(`Please finish “${HEAD[s].h}” first.`)
@@ -82,6 +84,7 @@ function OrgStep({ slug }: { slug: Slug }) {
           return
         }
       }
+      created.current = true
       ob.update((s) => {
         const rec = s.organisations.find((x) => x.id === s.onboarding?.orgId)
         if (!rec) return
@@ -236,7 +239,7 @@ function OrgStep({ slug }: { slug: Slug }) {
             label="Mobile number"
             required={false}
             value={o.contactPhone}
-            onChange={(v) => set({ contactPhone: v.replace(/\D/g, '').slice(0, 10) })}
+            onChange={(v) => set({ contactPhone: cleanPhone(v) })}
             error={e.contactPhone}
             inputMode="tel"
           />
@@ -287,8 +290,10 @@ function OrgStep({ slug }: { slug: Slug }) {
 
 export function OrgSetupRoute() {
   const { step } = useParams()
-  const { state } = useOnboarding()
+  const { state, orgRecord } = useOnboarding()
   if (state.account !== 'org') return <Navigate to="/signup" replace />
+  // Demo organisations were not created through sign-up, so there is nothing to set up.
+  if (!orgRecord) return <Navigate to="/org/dashboard" replace />
   const slug = SLUGS.find((s) => s === step)
   return slug ? <OrgStep slug={slug} /> : <Navigate to="/org/setup/details" replace />
 }

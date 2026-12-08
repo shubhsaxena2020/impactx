@@ -55,6 +55,7 @@ export function TextField({
   value,
   onChange,
   onBlur,
+  onEnter,
   type = 'text',
   autoComplete,
   placeholder,
@@ -65,6 +66,7 @@ export function TextField({
   value: string
   onChange: (v: string) => void
   onBlur?: () => void
+  onEnter?: () => void
   type?: string
   autoComplete?: string
   placeholder?: string
@@ -101,6 +103,16 @@ export function TextField({
         }
         onChange={(e) => onChange(e.target.value)}
         onBlur={onBlur}
+        onKeyDown={
+          onEnter
+            ? (e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  onEnter()
+                }
+              }
+            : undefined
+        }
       />
       <FieldError id={`${id}-err`}>{error}</FieldError>
     </div>
@@ -323,8 +335,13 @@ export function Modal({
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = ref.current
+    const opener = document.activeElement as HTMLElement | null
     if (d && !d.open) d.showModal()
-    return () => d?.close()
+    return () => {
+      d?.close()
+      // The dialog is removed with its trigger still on the page, so put focus back there.
+      if (opener?.isConnected) opener.focus()
+    }
   }, [])
   return (
     <dialog

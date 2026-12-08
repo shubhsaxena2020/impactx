@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, ArrowRight, CheckCircle2, MapPin, Pencil } from 'lucide-react'
@@ -221,11 +221,14 @@ export function Review() {
       <Pencil size={18} aria-hidden="true" />
     </Link>
   )
+  const submitted = useRef(false)
   function submit() {
+    if (submitted.current) return
     if (missing.length) {
       setProblem(missing[0]!)
       return
     }
+    submitted.current = true
     commitProfile(ob.update, p)
     toast.success('Profile submitted')
     navigate('/create-profile/done')
@@ -547,7 +550,12 @@ export function VolunteerWizardRoute() {
   const { state } = useOnboarding()
   if (state.account !== 'new') return <Navigate to="/signup" replace />
   if (step === 'review') return <Review />
-  if (step === 'done') return <Finish />
+  if (step === 'done')
+    return state.volunteers[59]?.profileLive ? (
+      <Finish />
+    ) : (
+      <Navigate to="/create-profile/review" replace />
+    )
   const slug = STEPS.find((s) => s.slug === step)?.slug
   return slug ? <Wizard slug={slug} /> : <Navigate to="/create-profile/start" replace />
 }

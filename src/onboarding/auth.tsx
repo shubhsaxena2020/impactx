@@ -127,9 +127,10 @@ export function RolePicker() {
 
 type Errors = Record<string, string>
 export function SignUp({ kind }: { kind: 'volunteer' | 'organisation' }) {
-  const { update } = useCommunity()
+  const { state, update } = useCommunity()
   const navigate = useNavigate()
   const isOrg = kind === 'organisation'
+  const [taken, setTaken] = useState('')
   const [f, setF] = useState({
     first: '',
     last: '',
@@ -155,7 +156,12 @@ export function SignUp({ kind }: { kind: 'volunteer' | 'organisation' }) {
     if (!v.terms) e.terms = 'Please accept the terms to continue.'
     return e
   }
-  const shown = (k: string) => (touched[k] ? errors[k] : undefined)
+  const takenMsg =
+    taken && taken === f.email.trim().toLowerCase()
+      ? 'An account with this email already exists. Log in instead.'
+      : undefined
+  const shown = (k: string) =>
+    (touched[k] ? errors[k] : undefined) ?? (k === 'email' ? takenMsg : undefined)
   const blur = (k: string) => {
     setTouched((t) => ({ ...t, [k]: true }))
     setErrors(validate())
@@ -179,6 +185,11 @@ export function SignUp({ kind }: { kind: 'volunteer' | 'organisation' }) {
       return
     }
     const email = f.email.trim().toLowerCase()
+    if (state.onboarding?.accounts.some((a) => a.email === email)) {
+      setTaken(email)
+      document.getElementById('su-email')?.focus()
+      return
+    }
     const name = `${f.first.trim()} ${f.last.trim()}`
     if (isOrg) {
       signUpOrganisation(update, {
@@ -213,6 +224,7 @@ export function SignUp({ kind }: { kind: 'volunteer' | 'organisation' }) {
             onBlur={() => blur('first')}
             error={shown('first')}
             autoComplete="given-name"
+            maxLength={40}
           />
           <TextField
             id="su-last"
@@ -222,6 +234,7 @@ export function SignUp({ kind }: { kind: 'volunteer' | 'organisation' }) {
             onBlur={() => blur('last')}
             error={shown('last')}
             autoComplete="family-name"
+            maxLength={40}
           />
         </div>
         {isOrg && (
@@ -233,6 +246,7 @@ export function SignUp({ kind }: { kind: 'volunteer' | 'organisation' }) {
             onBlur={() => blur('orgName')}
             error={shown('orgName')}
             autoComplete="organization"
+            maxLength={80}
           />
         )}
         <TextField

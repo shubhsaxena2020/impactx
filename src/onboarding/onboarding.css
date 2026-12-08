@@ -1501,3 +1501,15 @@ dialog.ob-modal *:focus-visible {
     margin-top: 32px;
   }
 }
+
+/* Very long unbroken names, headlines or skills must wrap, never push the page sideways. */
+.sv-light .ob-wizard,
+.sv-light .ob-form-page,
+.sv-light .ob-login {
+  overflow-wrap: anywhere;
+}
+.sv-light .ob-chip,
+.sv-light .ob-entry > div:first-child {
+  min-width: 0;
+  max-width: 100%;
+}
