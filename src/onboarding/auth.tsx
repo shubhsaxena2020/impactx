@@ -8,7 +8,8 @@ import { useCommunity } from '../community/store'
 import type { AccountRole } from '../community/types'
 import { Check_, PasswordField, SelectField, TextField, Avatar } from './ui'
 import { UP_DISTRICTS } from './data'
-import { signUpOrganisation, signUpVolunteer } from './store'
+import { signUpOrganisation, signUpVolunteer, stashDrafts, switchToAccount } from './store'
+import { DEMO_NEW_VOLUNTEER } from '../community/active'
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
@@ -342,10 +343,14 @@ export function Login() {
   const [password, setPassword] = useState('')
   const [keep, setKeep] = useState(true)
   const [errors, setErrors] = useState<Errors>({})
-  function enter(role: AccountRole, fallback: string, orgId?: string) {
+  /** Demo accounts act as the seeded records, so no signed-up account stays active. */
+  function enterDemo(role: AccountRole, fallback: string) {
     update((s) => {
+      stashDrafts(s)
       s.account = role
-      s.activeOrgId = role === 'org' ? orgId : undefined
+      s.activeOrgId = undefined
+      s.activeVolunteerIndex = undefined
+      if (s.onboarding) s.onboarding.email = ''
     })
     navigate(afterLogin(role, next, fallback))
   }
@@ -365,20 +370,30 @@ export function Login() {
     const role: AccountRole =
       known?.role ??
       (next.startsWith('/org/') ? 'org' : next === '/help' ? 'community' : 'volunteer')
+    toast.success('Welcome back to SevaSetu (demo log-in).')
+    if (!known) {
+      enterDemo(role, role === 'org' ? '/org/dashboard' : role === 'community' ? '/help' : '/volunteer/dashboard')
+      return
+    }
+    // Older accounts (saved before per-account records) fall back to the last org / demo slot.
+    const orgId = known.orgId ?? state.onboarding?.orgId
+    const vol = state.volunteers[known.volunteerIndex ?? DEMO_NEW_VOLUNTEER]
     const fallback =
       role === 'org'
-        ? known && !state.organisations.find((o) => o.id === state.onboarding?.orgId)?.kind
+        ? !state.organisations.find((o) => o.id === orgId)?.kind
           ? '/org/setup'
           : '/org/dashboard'
-        : role === 'new'
-          ? state.volunteers[59]?.profileLive
-            ? '/volunteer/dashboard'
-            : '/create-profile/start'
-          : role === 'community'
-            ? '/help'
-            : '/volunteer/dashboard'
-    toast.success('Welcome back to SevaSetu (demo log-in).')
-    enter(role, fallback, known?.role === 'org' ? state.onboarding?.orgId : undefined)
+        : vol?.profileLive
+          ? '/volunteer/dashboard'
+          : '/create-profile/start'
+    update((s) => {
+      s.account = role
+      s.activeOrgId = role === 'org' ? orgId : undefined
+      if (role === 'org' && s.onboarding) s.onboarding.orgId = orgId
+      s.activeVolunteerIndex = undefined
+      switchToAccount(s, known.email)
+    })
+    navigate(afterLogin(role, next, fallback))
   }
   return (
     <section className="ob-login">
@@ -431,7 +446,7 @@ export function Login() {
               className="ob-demo-card"
               aria-label={name}
               whileHover={{ y: -3 }}
-              onClick={() => enter(role, path)}
+              onClick={() => enterDemo(role, path)}
             >
               <Avatar
                 name={name.replace(

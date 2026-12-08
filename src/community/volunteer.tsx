@@ -10,9 +10,10 @@ import type { ProjectMatch } from './engine'
 import { applyForShift } from './actions'
 import { CAUSES, LANGUAGES, SKILLS } from './seed'
 import type { Volunteer } from './types'
+import { volunteerIndex } from './active'
 export function useVolunteer() {
   const { state } = useCommunity()
-  return state.volunteers[state.account === 'new' ? 59 : 0]
+  return state.volunteers[volunteerIndex(state)]
 }
 export function Apply({
   projectId,

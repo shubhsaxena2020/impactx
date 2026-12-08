@@ -145,7 +145,17 @@ export interface OrgDraft {
 }
 export interface OnboardingState {
   email: string
-  accounts: { email: string; role: AccountRole }[]
+  accounts: {
+    email: string
+    role: AccountRole
+    /** Volunteer record this account owns (role 'new'). */
+    volunteerIndex?: number
+    /** Organisation this account owns (role 'org'). */
+    orgId?: string
+    /** Unfinished drafts kept while another account is active. */
+    profile?: ProfileDraft
+    org?: OrgDraft
+  }[]
   volunteerId?: string
   orgId?: string
   profile?: ProfileDraft
@@ -199,4 +209,6 @@ export interface CommunityState {
   onboarding?: OnboardingState
   /** Organisation the 'org' account acts as; unset means the seeded demo organisation. */
   activeOrgId?: string
+  /** Volunteer record the 'new' account acts as; unset means the seeded "New volunteer". */
+  activeVolunteerIndex?: number
 }

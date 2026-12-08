@@ -123,7 +123,10 @@ test.describe('sign-up edge cases', () => {
     await expect(page.getByText(TAKEN)).toBeVisible()
     await expect(page).toHaveURL(/signup\/volunteer/)
     const live = await page.evaluate(
-      (k) => JSON.parse(localStorage.getItem(k)!).volunteers[59].profileLive,
+      (k) => {
+        const s = JSON.parse(localStorage.getItem(k)!)
+        return s.volunteers[s.activeVolunteerIndex].profileLive
+      },
       KEY,
     )
     expect(live).toBe(true)
@@ -412,7 +415,7 @@ test.describe('flow robustness', () => {
         try {
           localStorage.setItem('filler' + i++, chunk)
         } catch {
-          if (chunk.length <= 16) break
+          if (chunk.length <= 1) break
           chunk = chunk.slice(0, chunk.length >> 1)
         }
       }
@@ -568,7 +571,7 @@ test.describe('input handling', () => {
       await signUpVolunteer(page)
       await page.evaluate((k) => {
         const s = JSON.parse(localStorage.getItem(k)!)
-        s.volunteers[59].name = 'A'.repeat(200)
+        s.volunteers[s.activeVolunteerIndex].name = 'A'.repeat(200)
         localStorage.setItem(k, JSON.stringify(s))
       }, KEY)
       const long = (c: string, n: number) => c.repeat(n)
@@ -612,4 +615,60 @@ test.describe('input handling', () => {
       }
     })
   }
+})
+
+test.describe('several accounts in one browser', () => {
+  async function logIn(page: Page, email: string) {
+    await page.goto('/login')
+    await page.getByLabel('Email', { exact: true }).fill(email)
+    await page.getByLabel('Password', { exact: true }).fill('longenough1')
+    await page.getByRole('button', { name: 'Log in' }).click()
+  }
+  const active = (page: Page) =>
+    page.evaluate((k) => {
+      const s = JSON.parse(localStorage.getItem(k)!)
+      const v = s.volunteers[s.activeVolunteerIndex ?? 59]
+      return { name: v.name, live: v.profileLive, orgId: s.activeOrgId, count: s.volunteers.length }
+    }, KEY)
+
+  test('a second volunteer sign-up gets its own record and logging in switches back', async ({
+    page,
+  }) => {
+    await signUpVolunteer(page, 'first@example.com', 'Priya', 'One')
+    await patchProfile(page, FULL)
+    await page.goto('/create-profile/review')
+    await page.getByRole('button', { name: 'Submit profile' }).first().click()
+    await expect(page).toHaveURL(/done/)
+    const first = await active(page)
+    expect(first).toMatchObject({ name: 'Priya One', live: true })
+
+    await signUpVolunteer(page, 'second@example.com', 'Ravi', 'Two')
+    await expect(page).toHaveURL(/create-profile\/start/)
+    const second = await active(page)
+    expect(second).toMatchObject({ name: 'Ravi Two', live: false, count: first.count + 1 })
+
+    await logIn(page, 'first@example.com')
+    await expect(page).toHaveURL(/volunteer\/dashboard/)
+    expect(await active(page)).toMatchObject({ name: 'Priya One', live: true })
+
+    await logIn(page, 'second@example.com')
+    await expect(page).toHaveURL(/create-profile\/start/)
+    expect(await active(page)).toMatchObject({ name: 'Ravi Two', live: false })
+
+    // The seeded "New volunteer" demo account is untouched by either sign-up.
+    await page.goto('/login')
+    await page.getByRole('button', { name: 'New volunteer', exact: true }).click()
+    expect((await active(page)).name).not.toMatch(/Priya|Ravi/)
+  })
+
+  test('logging in as an earlier organisation opens that organisation', async ({ page }) => {
+    await signUpOrg(page, 'first.org@example.com')
+    const firstOrg = (await active(page)).orgId
+    await signUpOrg(page, 'second.org@example.com')
+    const secondOrg = (await active(page)).orgId
+    expect(secondOrg).not.toBe(firstOrg)
+    await logIn(page, 'first.org@example.com')
+    await expect(page).toHaveURL(/org\/setup/)
+    expect((await active(page)).orgId).toBe(firstOrg)
+  })
 })

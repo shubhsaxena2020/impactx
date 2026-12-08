@@ -9,6 +9,7 @@ import type { ProjectDraft, TeamDraft } from './engine'
 import { eligible } from './engine'
 import { confirmApplication } from './actions'
 import { useCommunity } from './store'
+import { volunteerIndex } from './active'
 import type { Project } from './types'
 import { CAUSES } from './seed'
 export function useAgentContext(project?: Project): AgentContext {
@@ -18,7 +19,7 @@ export function useAgentContext(project?: Project): AgentContext {
     projects: state.projects,
     volunteers: state.volunteers.map(safe),
     assignments: state.assignments,
-    profile: safe(state.volunteers[state.account === 'new' ? 59 : 0]),
+    profile: safe(state.volunteers[volunteerIndex(state)]),
     project,
   }
 }

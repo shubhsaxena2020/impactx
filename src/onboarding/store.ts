@@ -1,13 +1,46 @@
 import { useCommunity } from '../community/store'
-import type { OrgDraft, ProfileDraft, Volunteer } from '../community/types'
+import type { CommunityState, OrgDraft, ProfileDraft, Volunteer } from '../community/types'
+import { DEMO_NEW_VOLUNTEER, volunteerIndex } from '../community/active'
 import { datesForWeekdays, emptyOrg, emptyProfile } from './data'
 
-const NEW_VOLUNTEER_SLOT = 59 // the existing "New volunteer" slot that useVolunteer() maps account 'new' to
+/** The volunteer record the signed-up account fills in (the demo slot when none is active). */
+function ownVolunteer(s: CommunityState) {
+  return s.volunteers[s.account === 'new' ? volunteerIndex(s) : DEMO_NEW_VOLUNTEER]!
+}
+
+/** Keep the active account's unfinished drafts on its own entry before another account takes over. */
+export function stashDrafts(s: CommunityState) {
+  const ob = s.onboarding
+  if (!ob?.email) return
+  const entry = ob.accounts.find((a) => a.email === ob.email)
+  if (!entry) return
+  if (ob.profile) entry.profile = ob.profile
+  if (ob.org) entry.org = ob.org
+}
+
+/** Make a known account the active one, restoring its record and drafts. */
+export function switchToAccount(s: CommunityState, email: string) {
+  stashDrafts(s)
+  const ob = s.onboarding
+  const entry = ob?.accounts.find((a) => a.email === email)
+  if (!ob || !entry) return
+  ob.email = entry.email
+  if (entry.role === 'new' && entry.volunteerIndex !== undefined) {
+    s.activeVolunteerIndex = entry.volunteerIndex
+    ob.volunteerId = s.volunteers[entry.volunteerIndex]?.id
+    ob.profile = entry.profile
+  }
+  if (entry.role === 'org' && entry.orgId) {
+    s.activeOrgId = entry.orgId
+    ob.orgId = entry.orgId
+    ob.org = entry.org
+  }
+}
 
 export function useOnboarding() {
   const { state, update } = useCommunity()
   const ob = state.onboarding
-  const volunteer: Volunteer = state.volunteers[NEW_VOLUNTEER_SLOT]!
+  const volunteer: Volunteer = ownVolunteer(state)
   const profile: ProfileDraft = ob?.profile ?? emptyProfile(volunteer.district)
   const orgRecord = state.organisations.find((o) => o.id === ob?.orgId)
   const org: OrgDraft = ob?.org ?? emptyOrg(orgRecord?.name ?? '', orgRecord?.district ?? '')
@@ -38,7 +71,11 @@ export function signUpVolunteer(
   f: { name: string; email: string; district: string },
 ) {
   update((s) => {
-    const v = s.volunteers[NEW_VOLUNTEER_SLOT]!
+    stashDrafts(s)
+    const index = s.volunteers.length
+    const v: Volunteer = structuredClone(s.volunteers[DEMO_NEW_VOLUNTEER]!)
+    v.id = `volunteer-signup-${index + 1}`
+    s.volunteers.push(v)
     Object.assign(v, {
       name: f.name,
       email: f.email,
@@ -63,12 +100,14 @@ export function signUpVolunteer(
       profileLive: false,
     } satisfies Partial<Volunteer>)
     s.account = 'new'
+    s.activeVolunteerIndex = index
+    s.activeOrgId = undefined
     const prev = s.onboarding
     s.onboarding = {
       email: f.email,
       accounts: [
         ...(prev?.accounts ?? []).filter((a) => a.email !== f.email),
-        { email: f.email, role: 'new' },
+        { email: f.email, role: 'new', volunteerIndex: index },
       ],
       volunteerId: v.id,
       orgId: prev?.orgId,
@@ -83,6 +122,7 @@ export function signUpOrganisation(
   f: { name: string; contactName: string; email: string; district: string },
 ) {
   update((s) => {
+    stashDrafts(s)
     const id = `org-${s.organisations.length + 1}`
     s.organisations.push({
       id,
@@ -99,7 +139,7 @@ export function signUpOrganisation(
       email: f.email,
       accounts: [
         ...(prev?.accounts ?? []).filter((a) => a.email !== f.email),
-        { email: f.email, role: 'org' },
+        { email: f.email, role: 'org', orgId: id },
       ],
       volunteerId: prev?.volunteerId,
       profile: prev?.profile,
@@ -111,7 +151,7 @@ export function signUpOrganisation(
 
 export function commitProfile(update: ReturnType<typeof useCommunity>['update'], p: ProfileDraft) {
   update((s) => {
-    const v = s.volunteers[NEW_VOLUNTEER_SLOT]!
+    const v = ownVolunteer(s)
     v.district = p.district
     v.locality = p.locality.trim()
     v.age = Number(p.age)

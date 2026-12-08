@@ -547,11 +547,11 @@ export function Finish() {
 
 export function VolunteerWizardRoute() {
   const { step } = useParams()
-  const { state } = useOnboarding()
+  const { state, volunteer } = useOnboarding()
   if (state.account !== 'new') return <Navigate to="/signup" replace />
   if (step === 'review') return <Review />
   if (step === 'done')
-    return state.volunteers[59]?.profileLive ? (
+    return volunteer.profileLive ? (
       <Finish />
     ) : (
       <Navigate to="/create-profile/review" replace />
