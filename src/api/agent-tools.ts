@@ -1,73 +1,143 @@
 import type { AgentContext, AgentData, DraftFields, ImpactSummary } from './agent-schema'
-import { freshState, CAUSES, SKILLS, LANGUAGES } from '../community/seed.ts'
-import { buildTeam, DISTRICTS, draftProject, scoreProjects } from '../community/engine.ts'
-import type { Volunteer } from '../community/types'
-export function publicText(text: string) {
-  return text.replace(
-    /\b(?:\d{4}[- ]\d{4}[- ]\d{4}|\d{5}[- ]\d{5}|\d{3}[- ]\d{3}[- ]\d{4}|\d{10,12})\b/g,
-    '[private number removed]',
-  )
+import { freshState, CAUSES } from '../community/seed.ts'
+import { buildTeam, draftProject, scoreProjects } from '../community/engine.ts'
+import type { Cause, Volunteer } from '../community/types'
+import { detectLanguage, findDistricts, redactSensitive } from './agent-safety.ts'
+
+export const publicText = (text: string) => redactSensitive(text)
+export const responseLanguage = (text: string) =>
+  ({ en: 'English', hi: 'Hindi', hinglish: 'Hinglish' })[detectLanguage(text)]
+
+const DEVANAGARI_DIGITS = '०१२३४५६७८९'
+const asciiDigits = (s: string) => s.replace(/[०-९]/g, (d) => String(DEVANAGARI_DIGITS.indexOf(d)))
+
+const CAUSE_RULES: [Cause, RegExp][] = [
+  ['Disaster relief', /\b(?:flood|relief|disaster|cyclone|earthquake)\b|बाढ़|राहत|आपदा/i],
+  ['Animal welfare', /\b(?:animals?|shelter|stray|dogs?|cows?)\b|पशु|जानवर/i],
+  ['Elderly care', /\b(?:elderly|seniors?|old age|pension)\b|बुज़ुर्ग|बुजुर्ग|वृद्ध/i],
+  [
+    'Digital literacy',
+    /\b(?:upi|digital|cyber|online safety|smartphone|internet|computer literacy)\b|डिजिटल|यूपीआई|साइबर/i,
+  ],
+  [
+    'Education',
+    /\b(?:reading|school|class(?:es)? \d|tutor\w*|library|exam|teaching|coding|scratch|python|english|spoken|homework|doubt|maths?|science|literacy)\b|पढ़|स्कूल|शिक्षा|कक्षा|पुस्तकालय|लाइब्रेरी/i,
+  ],
+  [
+    'Health',
+    /\b(?:health|anaemia|anemia|blood|ors|heatwave|nutrition|medical|hygiene camp|donation camp)\b|स्वास्थ्य|रक्तदान|पोषण|स्वास्थ/i,
+  ],
+  [
+    'Environment',
+    /\b(?:trees?|plant(?:ation|ing)?|clean-?up|ghat|river|air quality|clean air|pollution|stubble|waste|environment|garbage|saplings?)\b|पर्यावरण|सफाई|सफ़ाई|पेड़|वृक्ष|घाट/i,
+  ],
+  [
+    'Women and children',
+    /\b(?:women|woman|girls?|children|child|menstrual|mahila|ladki\w*|bachch\w*|self.?defen[cs]e)\b|महिला|लड़कियों|बच्चों|माहवारी/i,
+  ],
+  [
+    'Civic',
+    /\b(?:voter|voters|civic|help desk|helpdesk|mela|election|registration desk|donations?|fundrais\w*)\b|मतदाता|चुनाव|चंदा/i,
+  ],
+]
+export function inferCause(text: string): Cause | undefined {
+  const lower = text.toLowerCase()
+  const named = CAUSES.find((c) => lower.includes(c.toLowerCase()))
+  if (named) return named
+  return CAUSE_RULES.find(([, re]) => re.test(text))?.[0]
 }
-export function responseLanguage(text: string) {
-  if (/[\u0900-\u097F]/.test(text)) return 'Hindi'
-  return /\b(mujhe|chahiye|karo|paas|madad|hai|karna|batao|mein|maa|sakte)\b/i.test(text)
-    ? 'Hinglish'
-    : 'English'
-}
+const SKILL_RULES: [string, RegExp][] = [
+  ['Digital literacy', /upi|online safety|digital|cyber|यूपीआई|डिजिटल|smartphone/i],
+  ['Teaching', /teach|tutor|maths?\b|reading|homework|पढ़ा|शिक्षण|सिखा|padha|sikha/i],
+  ['First aid', /first.?aid|प्राथमिक चिकित्सा/i],
+  ['Logistics', /logistic|लॉजिस्टिक|kit packing|coordinat/i],
+  ['Design', /\bdesign|poster|पोस्टर|डिज़ाइन/i],
+  ['Coding', /\bcod(?:e|ing)\b|python|scratch|कोडिंग/i],
+  ['Counselling', /counsel|काउंसलिंग|परामर्श/i],
+  ['Video', /\bvideos?\b|वीडियो/i],
+  ['Sign language', /sign language|सांकेतिक/i],
+  ['Animal care', /animal care|pet care|पशु देखभाल/i],
+]
+const LANGUAGE_RULES: [string, RegExp][] = [
+  ['Hindi', /hindi|हिंदी|हिन्दी/i],
+  ['English', /english|अंग्रेज़ी|अंग्रेजी|angrezi/i],
+  ['Awadhi', /awadhi|अवधी/i],
+  ['Bhojpuri', /bhojpuri|भोजपुरी/i],
+  ['Urdu', /urdu|उर्दू/i],
+  ['Braj', /braj|ब्रज/i],
+]
+const lastMatch = (re: RegExp, s: string) => [...s.matchAll(re)].at(-1)
+const COUNT_RES = [
+  /(\d{1,2})\s+(?:[A-Za-zऀ-ॿ-]+\s+){0,3}?(?:volunteers?|स्वयंसेवक\w*|log\b|logon|लोग|people\b|persons?\b|youth)/gi,
+  /(?:need|require|chahiye|चाहिए|team of|group of)\s+(\d{1,2})\b/gi,
+]
 export function extractFields(source: string): DraftFields {
-  const lower = source.toLowerCase()
-  const district = DISTRICTS.filter((d) => lower.includes(d.toLowerCase())).at(-1)
-  const skills = SKILLS.filter((s) => lower.includes(s.toLowerCase()))
-  if (/upi|online safety|यूपीआई/.test(lower) && !skills.includes('Digital literacy'))
-    skills.push('Digital literacy')
-  const languages = LANGUAGES.filter((l) => lower.includes(l.toLowerCase()))
-  const date = source.match(/\b20\d\d-\d\d-\d\d\b/g)?.at(-1)
-  const count = Number(
-    source.match(/(?:need|require|chahiye)\s+(\d+)\s+(?:volunteers|people|logistics)/i)?.[1] ?? 0,
-  )
+  const text = asciiDigits(source)
+  const lower = text.toLowerCase()
+  const district = findDistricts(text).at(-1)
+  const skills = SKILL_RULES.filter(([, re]) => re.test(text)).map(([s]) => s)
+  const languages = LANGUAGE_RULES.filter(([, re]) => re.test(text)).map(([l]) => l)
+  const date = text.match(/\b20\d\d-\d\d-\d\d\b/g)?.at(-1)
+  const counts = COUNT_RES.map((re) => lastMatch(re, text)).filter(Boolean)
+  const count = Number(counts.sort((a, b) => (b!.index ?? 0) - (a!.index ?? 0))[0]?.[1] ?? 0)
+  const days = Number(text.match(/(\d)[\s-]*(?:days?|din|दिन)\b/i)?.[1] ?? 0)
+  const withoutSafety = text.replace(/online (?:safety|form|banking)|ऑनलाइन (?:सुरक्षा|फ़ॉर्म)/gi, '')
+  const mode = /\boffline\b|on.?site|in.?person|आमने/i.test(withoutSafety)
+    ? ('on-site' as const)
+    : /\bonline\b|ऑनलाइन/i.test(withoutSafety)
+      ? ('online' as const)
+      : undefined
+  const cause = inferCause(text)
   return {
     ...(district ? { district } : {}),
     ...(skills.length ? { skills } : {}),
     ...(languages.length ? { languages } : {}),
     ...(date ? { date } : {}),
-    ...(count ? { count } : {}),
-    ...(/online/i.test(source) && !/online safety/i.test(source)
-      ? { mode: 'online' as const }
-      : {}),
-    ...(/first.?aid/i.test(source) ? { firstAider: true } : {}),
-    ...(/women.only/i.test(source) ? { womenOnly: true } : {}),
-    ...(/(\d+)[- ]day/i.test(source)
-      ? { days: Math.min(7, Number(source.match(/(\d+)[- ]day/i)?.[1])) }
-      : {}),
-    ...{
-      cause:
-        CAUSES.find((c) => lower.includes(c.toLowerCase())) ??
-        (/upi/i.test(source) ? 'Digital literacy' : undefined),
-    },
+    ...(count >= 1 && count <= 30 ? { count } : {}),
+    ...(mode ? { mode } : {}),
+    ...(/first.?aid|प्राथमिक चिकित्सा/i.test(lower) ? { firstAider: true } : {}),
+    ...(days >= 1 && days <= 7 ? { days } : {}),
+    ...(cause ? { cause } : {}),
   }
 }
+export const womenOnlyMarked = (text: string) =>
+  /women.only|only women|women volunteers only|sirf (?:women|mahila|ladki)|केवल महिला|सिर्फ़ महिला|सिर्फ महिला|महिला स्वयंसेवक ही|female.only|all.women|only women volunteers|only female/i.test(
+    text,
+  )
+export const youthSafeMarked = (text: string) => /youth.?safe|युवा.?सुरक्षित/i.test(text)
+
+const WEEKEND = ['2026-12-13', '2026-12-20', '2026-12-27']
 export function extractProfile(source: string): Partial<Volunteer> {
-  const f = extractFields(source)
+  const text = asciiDigits(source)
+  const f = extractFields(text)
   const p: Partial<Volunteer> = {}
   if (f.district) p.district = f.district
-  if (f.mode) p.preferredMode = f.mode
-  if (/on.site|in.person/i.test(source)) p.preferredMode = 'on-site'
   if (f.skills?.length) p.skills = f.skills
   if (f.languages?.length) p.languages = f.languages
   if (f.cause) p.causes = [f.cause]
-  const dates = source.match(/\b20\d\d-\d\d-\d\d\b/g)
+  const onlyOnline =
+    /(?:only|just|sirf|सिर्फ़|सिर्फ|केवल)\s+(?:be\s+)?(?:volunteer\s+|work\s+|kaam\s+)?(?:online|ऑनलाइन)|online\s+(?:only|please|hi\b|ही)|volunteer online|work online|ऑनलाइन काम/i.test(
+      text,
+    )
+  if (onlyOnline) p.preferredMode = 'online'
+  if (/on.?site|in.?person|आमने-सामने/i.test(text) && !onlyOnline) p.preferredMode = 'on-site'
+  const dates = text.match(/\b20\d\d-\d\d-\d\d\b/g)
   if (dates) p.availability = [...new Set(dates)]
-  if (/sunday|रविवार|ravivar/i.test(source))
-    p.availability = ['2026-12-13', '2026-12-20', '2026-12-27']
-  if (/weekend/i.test(source)) p.availability = ['2026-12-13', '2026-12-20', '2026-12-27']
-  const km = source.match(/(\d+)\s*km/i)?.[1]
+  else if (/sunday|रविवार|ravivar|itwar|weekend|saturday|शनिवार/i.test(text))
+    p.availability = WEEKEND
+  const km = text.match(/(\d+)\s*(?:km|कि\.?\s?मी|किलोमीटर)/i)?.[1]
   if (km) p.travelKm = Math.min(500, Number(km))
-  if (/aminabad|अमीनाबाद/i.test(source)) p.locality = 'Aminabad library'
-  const age = source.match(/(?:age|aged|i am|i'm)\s*(\d{2})|\b(\d{2})[- ]year/i)
-  if (age) p.age = Number(age[1] ?? age[2])
+  const loc = text.match(/\b(?:near|close to|closer to|around)\s+([A-Z][a-z]{3,})/)?.[1]
+  if (/aminabad|अमीनाबाद/i.test(text)) p.locality = 'Aminabad'
+  else if (loc && !findDistricts(loc).length) p.locality = loc
+  const age = text.match(
+    /(?:\b(?:age|aged|i am|i'm|im)\s*[:=]?\s*(\d{2})\b(?!\s*(?:\+|%))|\b(\d{2})\s*(?:years?[\s-]*old|saal|yrs?\b|साल|वर्ष)|\b(\d{2})[- ]year)/i,
+  )
+  const a = Number(age?.[1] ?? age?.[2] ?? age?.[3])
+  if (a >= 14 && a <= 99) p.age = a
   return p
 }
-export function impactSummary(context: AgentContext): ImpactSummary {
+export function impactSummary(context: AgentContext, latestMessage = ''): ImpactSummary {
   const p = context.project
   const volunteers = context.volunteers ?? freshState().volunteers
   const totals = new Map<string, number>()
@@ -87,10 +157,14 @@ export function impactSummary(context: AgentContext): ImpactSummary {
     hours,
   }))
   const notes = context.notes ?? ''
+  const reach =
+    /(\d+)\s*(?:people|women|children|participants|students|seniors|villagers|girls|boys|beneficiaries|बच्चे|महिलाएँ|महिलाएं|लोग|छात्र)/i
+  const stated =
+    asciiDigits(notes).match(reach)?.[1] ?? asciiDigits(latestMessage).match(reach)?.[1]
   return {
     hours: records.reduce((n, r) => n + r.hours, 0),
     volunteers: records.length,
-    peopleReached: Number(notes.match(/(\d+)\s*(?:people|women|children|participants)/i)?.[1] ?? 0),
+    peopleReached: Number(stated ?? 0),
     notes: notes || 'No organiser notes provided.',
     nextTime:
       notes.match(/next time[:\s]+(.+)/i)?.[1] ??
@@ -98,6 +172,10 @@ export function impactSummary(context: AgentContext): ImpactSummary {
     records,
   }
 }
+const helpSkill = (what: string) =>
+  /math|board|homework|tuition|class \d|exam|गणित|पढ़|padh|padhai|maths/i.test(what)
+    ? 'Teaching'
+    : 'Digital literacy'
 export function createWorkbench(context: AgentContext = {}) {
   const seed = freshState()
   const data: AgentData = {}
@@ -106,6 +184,11 @@ export function createWorkbench(context: AgentContext = {}) {
   const volunteers = context.volunteers ?? seed.volunteers
   return {
     data,
+    projects,
+    volunteers,
+    get profile() {
+      return profile
+    },
     draftProject(fields: DraftFields) {
       data.projectDraft = draftProject(fields, context.draft)
       return {
@@ -164,8 +247,8 @@ export function createWorkbench(context: AgentContext = {}) {
         issues: data.issues,
       }
     },
-    impact() {
-      data.impact = impactSummary(context)
+    impact(latestMessage = '') {
+      data.impact = impactSummary(context, latestMessage)
       return {
         summary: `${data.impact.hours} attendance-derived hours for ${data.impact.volunteers} volunteers. No hours invented.`,
         ...data.impact,
@@ -186,15 +269,10 @@ export function createWorkbench(context: AgentContext = {}) {
         return { summary: data.question }
       }
       const district = h.district ?? 'Lucknow'
+      const skill = helpSkill(h.what)
       const v = volunteers
         .filter(
-          (v) =>
-            v.verified &&
-            v.age >= 18 &&
-            v.district === district &&
-            v.skills.includes(
-              /math|board|homework/i.test(h.what ?? '') ? 'Teaching' : 'Digital literacy',
-            ),
+          (v) => v.verified && v.age >= 18 && v.district === district && v.skills.includes(skill),
         )
         .sort((a, b) => a.id.localeCompare(b.id))[0]
       data.helpTask = {
@@ -202,7 +280,7 @@ export function createWorkbench(context: AgentContext = {}) {
         what: publicText(h.what),
         district,
         locality:
-          h.locality && !/home|house|flat|\u0918\u0930/i.test(h.locality)
+          h.locality && !/home|house|flat|apartment|residence|\bghar\b|घर/i.test(h.locality)
             ? publicText(h.locality)
             : 'Public library help desk',
         when: h.when ?? 'Next Sunday morning (confirm time)',
