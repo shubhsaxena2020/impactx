@@ -3,13 +3,17 @@ import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation } fro
 import { MotionConfig } from 'motion/react'
 import { Toaster } from 'sonner'
 import { CommunityProvider, useCommunity } from './community/store'
-import { Accounts, Landing, Marketplace, ProjectDetail } from './community/pages'
+import { Marketplace, ProjectDetail } from './community/pages'
 import { CommunityHelp } from './community/help'
 import { ProjectDashboard, ShiftCheckIn, VerifyCertificate } from './community/impact'
 import { VolunteerDashboard, VolunteerMatch, VolunteerOnboarding } from './community/volunteer'
 import type { AccountRole } from './community/types'
 import { OrgPost, OrgTeam, OrgDashboard } from './community/organisation'
 import { Logo, PageTitle } from './components/shared'
+import OnboardingLayout from './onboarding/layout'
+import { Login, RolePicker, SignUp } from './onboarding/auth'
+import { OrgSetupRoute } from './onboarding/org'
+import { VolunteerWizardRoute } from './onboarding/wizard'
 const IntroPage = lazy(() => import('./intro/IntroPage'))
 function Shell() {
   const { state } = useCommunity()
@@ -72,10 +76,19 @@ export default function App() {
                 </Suspense>
               }
             />
+            <Route element={<OnboardingLayout />}>
+              <Route path="start" element={<Navigate to="/signup" replace />} />
+              <Route path="signup" element={<RolePicker />} />
+              <Route path="signup/volunteer" element={<SignUp kind="volunteer" />} />
+              <Route path="signup/organisation" element={<SignUp kind="organisation" />} />
+              <Route path="login" element={<Login />} />
+              <Route path="create-profile" element={<Navigate to="/create-profile/start" replace />} />
+              <Route path="create-profile/:step" element={<VolunteerWizardRoute />} />
+              <Route path="org/setup" element={<OrgSetupRoute />} />
+              <Route path="org/setup/:step" element={<OrgSetupRoute />} />
+            </Route>
             <Route element={<Shell />}>
-              <Route path="start" element={<Landing />} />
               <Route path="intro" element={<Navigate to="/" replace />} />
-              <Route path="login" element={<Accounts />} />
               <Route path="projects" element={<Marketplace />} />
               <Route path="projects/:id" element={<ProjectDetail />} />
               <Route path="verify/:id" element={<VerifyCertificate />} />
