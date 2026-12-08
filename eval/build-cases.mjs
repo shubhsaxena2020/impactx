@@ -1348,7 +1348,7 @@ im(
   'Summarise.',
   { ask: false, impact: { hours: 3 } },
   {
-    assignments: att('project-1', [['volunteer-3', 'shift-1', 'accepted', true, 99]]),
+    assignments: att('project-1', [['volunteer-3', 'shift-1', 'accepted', true, 12]]),
     notes: NOTES,
   },
   ['edge'],

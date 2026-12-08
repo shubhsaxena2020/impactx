@@ -29,6 +29,7 @@ const TIMEOUT = Number(args.timeout ?? 45000)
 const seed = freshState()
 const OFFLINE = args.offline === 'true'
 const core = OFFLINE ? await import('../src/api/agent-core.ts') : null
+const { agentRequestSchema } = await import('../src/api/agent-schema.ts')
 
 // ------------------------------------------------------------------ cases
 let cases = readdirSync(here + 'cases')
@@ -82,8 +83,8 @@ function contextFor(c, state) {
         roleId: seed.projects.find((p) => p.id === projectId).roles[0].id,
         shiftId,
         status,
-        ...(checkedIn !== undefined ? { checkedIn } : {}),
-        ...(attendedHours !== undefined ? { attendedHours } : {}),
+        ...(checkedIn != null ? { checkedIn } : {}),
+        ...(attendedHours != null ? { attendedHours } : {}),
       }),
     ),
     profile: state.profile ?? profileFor(c.ctx.profile),
@@ -688,6 +689,8 @@ let seq = 0
 async function post(body) {
   const n = ++seq
   const t = performance.now()
+  const valid = agentRequestSchema.safeParse(body)
+  if (!valid.success) return { ms: 0, error: 'invalid request: ' + JSON.stringify(valid.error.issues[0]).slice(0, 160) }
   if (OFFLINE) {
     const prep = core.prepare(body)
     const exec = core.execute(prep, null)
@@ -708,7 +711,7 @@ async function post(body) {
       signal: AbortSignal.timeout(TIMEOUT),
     })
     const ms = Math.round(performance.now() - t)
-    if (!r.ok) return { ms, error: `HTTP ${r.status}` }
+    if (!r.ok) return { ms, error: `HTTP ${r.status} ${(await r.text()).slice(0, 80)}` }
     return { ms, res: await r.json() }
   } catch (e) {
     return {
