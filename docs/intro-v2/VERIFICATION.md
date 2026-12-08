@@ -1,0 +1,67 @@
+# Intro v2 verification - 9 December 2026
+
+Scope: `INTRO_V2_BRIEF.md`, continued after `185d15d`. The newly supplied `INTRO_V2_ROUND2.md` and v2 bridge reference are separate follow-up inputs and were left untouched.
+
+## Delivered and reviewed
+
+| Section          | Result                                                                                                                                                                                                                                                                                                                                                                   | Example evidence                                                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hero             | Real SevaSetu logo, one-line explanation, three working entry routes, restrained event gradient, readable ocean framing.                                                                                                                                                                                                                                                 | [Desktop](shots/desktop-hero.png), [375 px](shots/mobile-hero.png)                                                                                        |
+| Local problem    | Three specific illustrative UP situations: organiser, student and neighbour. Synthetic-data boundary is explicit.                                                                                                                                                                                                                                                        | [Desktop](shots/desktop-problem-1.png), [375 px](shots/mobile-problem-1.png)                                                                              |
+| Service kit      | Five bevelled PBR modules: project brief, actual engine-derived match score, check-in, service record with the real verification QR, safe help request. Panels separate along normals with stagger and rotation, then reassemble. CSS sticky pins the stage; GSAP ScrollTrigger scrubs the transforms without a clock. Backward scrolling samples the exact same poses.  | [Exploded](shots/desktop-kit-exploded.png), [Assembled](shots/desktop-kit-match.png), [Mobile transition](shots/mobile-kit-match-2.png)                   |
+| Projects         | Keyboard-accessible schematic map, 27 UP seed projects, real project-page links and district selection. Counters come directly from seed exports: 30 projects, 60 volunteers, 10 organisations, 23 distinct project districts (including three outside UP). Clearly labelled synthetic demo data.                                                                        | [Map](shots/desktop-projects-1.png), [Counters](shots/mobile-projects-2.png)                                                                              |
+| Agents           | Five tabs execute the actual local offline engine. Plan, deterministic tools, safety, outputs and human decisions are visible. Replay is user-triggered. Impact truthfully shows zero hours without attendance. No provider credentials or external requests are needed.                                                                                                 | [Project](shots/desktop-agents-project-2.png), [Match](shots/desktop-agents-match-2.png), [Impact](shots/mobile-agents-impact-2.png)                      |
+| How it works     | Organisation and Volunteer tracks have four steps each; Community member has three. Every step pairs a small visual with AI assistance and the human decision. Keyboard tabs work.                                                                                                                                                                                       | [Organisation](shots/desktop-how-organisation-1.png), [Volunteer](shots/mobile-how-volunteer-2.png), [Community](shots/mobile-how-community-member-1.png) |
+| Trust            | Guardian consent/youth-safe placements, explicitly marked women-only roles, masked IDs/no public phone numbers, safe public/online tasks, human confirmation and labelled offline simulation.                                                                                                                                                                            | [Desktop](shots/desktop-trust.png), [375 px](shots/mobile-trust-2.png)                                                                                    |
+| Verified service | Synthetic seeded certificate, six confirmed demo hours for Aditi Verma, QR and link to the working `/verify/SS-DEMO-2026` route. Browser-local register boundary is stated. Fixed the oversized mobile link arrow.                                                                                                                                                       | [Desktop](shots/desktop-service.png), [375 px](shots/mobile-service-2.png)                                                                                |
+| Organisations    | NGO/NSS/youth-club explanation, brief/team/attendance/service workflow and real posting route.                                                                                                                                                                                                                                                                           | [Desktop](shots/desktop-organisations.png), [375 px](shots/mobile-organisations-1.png)                                                                    |
+| Architecture     | React, `/api/agent`, fixed tools and local data, with evidence returning to human confirmation and an explicit offline path.                                                                                                                                                                                                                                             | [Desktop](shots/desktop-architecture-1.png), [375 px](shots/mobile-architecture-1.png)                                                                    |
+| FAQ              | Six questions with working disclosures.                                                                                                                                                                                                                                                                                                                                  | [Closed](shots/desktop-faq.png), [Open](shots/mobile-faq-open-1.png)                                                                                      |
+| Walk/footer      | Fourteen articulated, varied volunteers carry books, boxes and flags on a continuous closed deck path. Hips, knees, arms, elbows and body bob animate. Three instanced geometry batches share materials, update their transforms and disable stale aggregate frustum bounds. No modulo teleport, LOD removal or opacity hiding. Three CTAs and team/event footer remain. | [Desktop](shots/desktop-walk-1.png), [375 px](shots/mobile-walk-1.png), [Footer](shots/mobile-footer.png)                                                 |
+
+## Ocean, assets and motion
+
+- Desktop restores the original 600-segment water, wave/sky/fog/material code, original sun direction, 0.30 bloom strength and 1.35 threshold. Mobile uses 180 segments. The installed three.js version uses PCF shadows (its removed PCFSoft mode falls back to PCF).
+- A smooth dark grade protects story copy before the kit is composited. The kit remains bright and readable because it renders after that grade. Hero and final copy have their own scrims. The orb, neon pad and point light are removed from the runtime scene.
+- One WebGL renderer/context composites the ocean and kit. Local RoomEnvironment reflections, bevel geometry, canvas art and a generated contact-shadow texture need no downloaded assets. The existing `setu.glb` is the only loaded GLB on this page. New binary model/texture assets: **0 bytes**.
+- Heavy ocean code is dynamically imported after the HTML hero mounts. Removing a server-rendering import cut the ocean chunk from about 303 KB to **102.58 KB** (32.08 KB gzip). No new dependencies were added in this continuation. The existing bundled GSAP/ScrollTrigger drives scrubbing; Lenis was unnecessary. Existing three.js and qrcode.react are reused.
+- DPR caps: 1.25 desktop, 1 mobile. Rendering pauses when the document is hidden and while opaque editorial sections cover the ocean. This also eliminated the context loss reproduced during long captures while continuously rendering behind covered sections.
+- Reduced motion keeps a static, complete page and the same context; switching the preference works without rebuilding WebGL. Context loss has a complete illustrated fallback. Disposal avoids asynchronously destroying a connected canvas being reused during effect refresh.
+- ResizeObserver refreshes ScrollTrigger after console tabs, role tracks and FAQ disclosures change page height. Mobile clips outgoing chapter copy above the pinned kit, so text cannot cross the object. Focus and route links remain usable.
+
+## Checks
+
+- `npm run build`: **passed**.
+- `npx vitest run`: **11 files, 38 tests passed**.
+- `npx playwright test`: **9 tests passed**, one serial worker, Chrome on the owned port **5182**. Includes the full organisation/volunteer attendance/certificate journey, onboarding, safe help, marketplace/application/confirmation, role guards, all public/role routes, axe WCAG AA, 375 px overflow, runtime errors and external-request checks.
+- New browser coverage: all five assembled kit states in both scroll directions; identical reverse-sampled mid-transition transforms; one WebGL canvas; seed counters; all five actual-engine console tabs; all role tracks; real verification route; reduced-motion preference switching and simulated context loss.
+- New unit coverage: separated/reassembled/staggered kit poses and reversibility; fourteen continuous deck-bound walker positions across long runs and turns, with no stale animated culling bounds.
+- Changed TypeScript/JavaScript files pass Prettier; `git diff --check` passes.
+- Agent API responses in browser journeys are fixture-mocked. The intro console independently executes the real offline engine. Provider networking was not part of this intro task.
+- Temporary port/GPU overrides in `playwright.config.ts` were restored before the source commit. No push, deployment or remote changes were made. No API key was printed or written.
+
+## Screenshot review and performance
+
+Final capture: **99 PNGs**, every section and every agent/role tab, plus an exploded transition, open FAQ and reduced-motion variants. All 42 desktop PNGs are exactly **1440 x 900**; all 57 mobile PNGs are exactly **375 x 812**. The capture script fails on overflow, missing renderer, runtime errors or external requests. Final manifest: **zero errors and zero external requests**.
+
+All images were opened through the eight labelled review sheets; important states were also opened at full size. Findings corrected before this final capture: glare behind story copy, text crossing the mobile kit, oversized certificate-link arrow, connected-canvas teardown and continuously rendering behind covered content.
+
+- [Screenshot gallery](shots/index.html)
+- [Capture manifest and raw timing evidence](shots/manifest.json)
+- [Desktop review 1](shots/review-desktop-1.jpg), [2](shots/review-desktop-2.jpg), [3](shots/review-desktop-3.jpg), [4](shots/review-desktop-4.jpg)
+- [Mobile review 1](shots/review-mobile-1.jpg), [2](shots/review-mobile-2.jpg), [3](shots/review-mobile-3.jpg), [4](shots/review-mobile-4.jpg)
+
+Five-second foreground requestAnimationFrame samples, after shader warm-up, in hardware-accelerated headless Chrome on this laptop's Intel Arc 130T. The mobile numbers are viewport emulation on this laptop, not measurements on a phone. These are frame intervals, not individual GPU-pass timings; cold shader compilation is excluded.
+
+| Viewport | Scene | Approx. fps | Mean ms | p95 ms |
+| -------- | ----- | ----------: | ------: | -----: |
+| desktop  | hero  |        60.3 |   16.57 |   16.8 |
+| desktop  | kit   |        60.2 |   16.62 |   16.8 |
+| desktop  | walk  |        60.0 |   16.66 |   16.8 |
+| mobile   | hero  |        60.2 |   16.62 |   16.8 |
+| mobile   | kit   |        60.1 |   16.65 |   16.8 |
+| mobile   | walk  |        60.2 |   16.61 |   16.8 |
+
+The warmed 60 fps target was met in the measured scenes. Reproduce the evidence with the owned Vite server on 5182 and `node scripts/intro-v2-check.mjs`. For browser tests, temporarily point the existing Playwright baseURL/webServer at 5182 and restore the config afterward.
+
+No items remain open from the original intro-v2 brief. The newly added round-2 replacement scene is a separate scope.
