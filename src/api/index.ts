@@ -1,5 +1,6 @@
 import { seedDatabase, defaultIntake } from './seed'
 import { makeGroups, matchGuides } from './engine'
+import { parseMembers } from './import'
 import type { Account, Database, Guide, GuideFilters, GuideFormalities, Intake, Member, Notification, Organization, Role, Session, SessionSummary, Snapshot, Theme } from './types'
 export * from './types'
 export { SUBJECTS, LANGUAGES, LEVELS, SLOTS } from './seed'
@@ -28,6 +29,7 @@ function validMember(member:Omit<Member,'id'>){if(!member.name.trim()||!/^\S+@\S
 export const api={
   bootstrap:()=>request(db=>snapshot(db)),
   login:(accountId:string)=>request(db=>{found(db.accounts.find(a=>a.id===accountId));db.currentAccountId=accountId;return snapshot(db)}),
+  enterGuideDemo:(guideId:string)=>request(db=>{const g=found(db.guides.find(g=>g.id===guideId));let a=db.accounts.find(a=>a.guideId===guideId);if(!a){a={id:id('account'),name:g.name,email:`${guideId}@impactx.example`,role:'guide',guideId};db.accounts.push(a)}db.currentAccountId=a.id;return snapshot(db)}),
   signup:(input:{name:string;email:string;role:Role})=>request(db=>{if(!input.name.trim()||!/^\S+@\S+\.\S+$/.test(input.email))throw new ApiError(422,'Enter your name and a valid email.');if(db.accounts.some(a=>a.email.toLowerCase()===input.email.toLowerCase()))throw new ApiError(409,'This email already has a local account. Choose it from the account list.');const a:Account={...input,id:id('account')};if(a.role==='guide')a.guideId=id('guide');if(a.role==='org'){a.orgId=id('org');db.organizations.push({id:a.orgId,name:`${a.name}'s organization`,type:'other',city:'',goal:'Python',members:[],selectedGuideIds:[],groups:[]})}db.accounts.push(a);db.currentAccountId=a.id;return snapshot(db)}),
   logout:()=>request(db=>{db.currentAccountId=null;return snapshot(db)}),
   setTheme:(theme:Theme)=>request(db=>{db.theme=theme;return theme}),
@@ -49,6 +51,7 @@ export const api={
   certificate:(certificateId:string)=>request(db=>found(db.certificates.find(c=>c.id===certificateId),'Certificate not found. Check the verification link.')),
   saveOrganization:(input:Pick<Organization,'name'|'type'|'city'|'goal'>)=>request(db=>{const o=org(db);if(!input.name.trim()||!input.city.trim()||!input.goal.trim())throw new ApiError(422,'Add your organization name, city and learning goal.');Object.assign(o,input);return o}),
   saveMembers:(members:Omit<Member,'id'>[])=>request(db=>{const o=org(db);members.forEach(validMember);const emails=new Set(o.members.map(m=>m.email.toLowerCase()));for(const m of members){if(emails.has(m.email.toLowerCase()))throw new ApiError(409,`Duplicate email: ${m.email}`);emails.add(m.email.toLowerCase())}o.members.push(...members.map(m=>({...m,id:id('member')})));return o}),
+  importMembers:(text:string)=>request(db=>{const o=org(db);let members:Omit<Member,'id'>[];try{members=parseMembers(text)}catch(e){throw new ApiError(422,(e as Error).message)}members.forEach(validMember);const emails=new Set(o.members.map(m=>m.email.toLowerCase()));for(const m of members){if(emails.has(m.email.toLowerCase()))throw new ApiError(409,`Duplicate email: ${m.email}`);emails.add(m.email.toLowerCase())}o.members.push(...members.map(m=>({...m,id:id('member')})));return o}),
   updateMember:(memberId:string,input:Omit<Member,'id'>)=>request(db=>{const o=org(db);validMember(input);if(o.members.some(m=>m.id!==memberId&&m.email.toLowerCase()===input.email.toLowerCase()))throw new ApiError(409,'Another member has this email.');Object.assign(found(o.members.find(m=>m.id===memberId)),input);return o}),
   removeMember:(memberId:string)=>request(db=>{const o=org(db);found(o.members.find(m=>m.id===memberId));o.members=o.members.filter(m=>m.id!==memberId);for(const g of o.groups)g.memberIds=g.memberIds.filter(id=>id!==memberId);return o}),
   selectGuides:(guideIds:string[])=>request(db=>{const o=org(db);if(!guideIds.length||guideIds.some(id=>!db.guides.some(g=>g.id===id&&g.verified&&g.published)))throw new ApiError(422,'Select at least one published guide.');o.selectedGuideIds=[...new Set(guideIds)];return o}),
