@@ -48,7 +48,7 @@ const districts=['Lucknow','Barabanki','Kanpur','Prayagraj','Varanasi','Gorakhpu
 const names=['Aarav Sharma','Aditi Verma','Ravi Yadav','Sneha Kapoor','Fatima Khan','Ananya Singh','Rohan Gupta','Pooja Mishra','Imran Ali','Kavya Tripathi','Vivek Kumar','Sana Ansari','Dev Patel','Meera Shukla','Arjun Tiwari','Nisha Maurya','Sahil Jain','Riya Pandey','Shivam Pal','Zoya Siddiqui']
 export const volunteers: Volunteer[] = Array.from({length:60},(_,i)=>({
  id:`volunteer-${i+1}`,name:`${names[i%20]}${i>=20?` ${['II','III'][Math.floor(i/20)-1]}`:''}`,age:i%13===0?17:18+i%12,gender:i%2?'woman':'man',district:districts[i%15],locality:i%15===0?'Aminabad':'District centre',travelKm:30,
- languages:['Hindi',LANGUAGES[2+i%4],...(i%2?['English']:[])],skills:[SKILLS[i%10],SKILLS[(i+1)%10]],causes:[CAUSES[i%9]],availability:['2026-12-13','2026-12-14','2026-12-20','2026-12-21','2026-12-27','2026-12-28'],verified:i!==59,guardianConsent:i%26!==0,maskedId:'•••• •••• 4821',collegeId:i!==59,confirmedHours:(i%8)*6,
+ languages:['Hindi',LANGUAGES[2+i%4],...(i%2?['English']:[])],skills:[SKILLS[i%10],SKILLS[(i+1)%10]],causes:[CAUSES[i%9]],availability:['2026-12-13','2026-12-14','2026-12-20','2026-12-21','2026-12-27','2026-12-28','2027-01-10','2027-01-11'],verified:i!==59,guardianConsent:i%26!==0,maskedId:'•••• •••• 4821',collegeId:i!==59,confirmedHours:(i%8)*6,
 }))
 // The verified demo volunteer has a useful public profile; identities are synthetic.
 volunteers[0]={...volunteers[0],age:21,guardianConsent:true,skills:['Digital literacy','Teaching'],languages:['Hindi','English','Awadhi'],causes:['Digital literacy','Education','Elderly care']}

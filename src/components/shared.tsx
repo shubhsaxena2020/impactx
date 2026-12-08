@@ -6,14 +6,10 @@ import {
   Check,
   CircleAlert,
   Sparkles,
-  Star,
-  BadgeCheck,
-  MapPin,
   Video,
 } from 'lucide-react'
 import { Link } from 'react-router'
 import { useReducedMotion } from 'motion/react'
-import type { Guide, Match } from '@/api'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
@@ -194,103 +190,6 @@ export function MultiSelect({
     </fieldset>
   )
 }
-export function GuideCard({
-  guide,
-  match,
-  children,
-}: {
-  guide: Guide
-  match?: Match
-  children?: ReactNode
-}) {
-  return (
-    <article className="guide-card">
-      <div className="row between">
-        <Avatar name={guide.name} color={guide.color} />
-        {match ? (
-          <Pill good>
-            <Sparkles size={12} />
-            {match.score}% match
-          </Pill>
-        ) : (
-          <span className="available">
-            <span className="status-dot" />
-            {guide.published && guide.verified ? 'Taking learners' : 'Not published'}
-          </span>
-        )}
-      </div>
-      <Link to={`/guides/${guide.id}`} className="guide-name">
-        <h3>
-          {guide.name}
-          {guide.verified && <BadgeCheck size={18} className="accent" />}
-        </h3>
-        <p className="muted">{guide.title}</p>
-      </Link>
-      <div className="row small muted">
-        <span>
-          <MapPin size={13} />
-          {guide.city}
-        </span>
-        <span>
-          <Star size={13} className="star" />
-          {guide.rating.toFixed(1)} ({guide.reviewCount})
-        </span>
-      </div>
-      <div className="chips">
-        {guide.subjects.map((s) => (
-          <Pill key={s}>{s}</Pill>
-        ))}
-      </div>
-      <p className="small muted">
-        {guide.languages.slice(0, 3).join(' · ')}
-        <br />
-        {guide.availability.slice(0, 2).join(' · ')}
-      </p>
-      {match && (
-        <>
-          <p className="match-reason">{match.reason}</p>
-          <Breakdown match={match} />
-        </>
-      )}
-      <div className="guide-bottom">
-        <span>
-          <strong>{guide.rate === 0 ? 'Free' : `Rs ${guide.rate}`}</strong>
-          <small className="muted"> / session</small>
-        </span>
-        {children ?? (
-          <Link to={`/guides/${guide.id}`} className="icon-link" aria-label={`View ${guide.name}`}>
-            <ArrowUpRight size={19} />
-          </Link>
-        )}
-      </div>
-    </article>
-  )
-}
-export function Breakdown({ match }: { match: Match }) {
-  const labels = {
-    subject: 'Subject fit',
-    level: 'Level fit',
-    availability: 'Availability',
-    language: 'Language',
-    budget: 'Budget',
-  }
-  const maxima = { subject: 40, level: 20, availability: 20, language: 10, budget: 10 }
-  return (
-    <div className="breakdown">
-      {(Object.keys(labels) as (keyof typeof labels)[]).map((key) => (
-        <div key={key}>
-          <div className="row between small">
-            <span>{labels[key]}</span>
-            <span>
-              {match.breakdown[key]}/{maxima[key]}
-            </span>
-          </div>
-          <progress max={maxima[key]} value={match.breakdown[key]} aria-label={labels[key]} />
-        </div>
-      ))}
-    </div>
-  )
-}
 class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() {
@@ -308,7 +207,7 @@ function SceneFallback() {
     >
       <span>YOU</span>
       <div className="core-static">✳</div>
-      <span>YOUR GUIDE</span>
+      <span>YOUR COMMUNITY</span>
     </div>
   )
 }
@@ -318,7 +217,7 @@ export function Scene({ compact = false }: { compact?: boolean }) {
     <div
       className={cn('scene', compact && 'scene-compact')}
       role="img"
-      aria-label="An interactive three-dimensional network of learners and guides around a matching core"
+      aria-label="An interactive three-dimensional network of volunteers and projects around a matching core"
     >
       {reduced ? (
         <SceneFallback />

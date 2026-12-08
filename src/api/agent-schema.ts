@@ -1,131 +1,24 @@
-import { z } from 'zod'
-import type { Group, GuideFormalities, Intake, Match, Member } from './types'
-
-const text = z.string().trim().max(4000)
-const short = z.string().trim().max(200)
-export const levelSchema = z.enum(['Beginner', 'Intermediate', 'Advanced'])
-export const profileSchema = z.object({
-  goal: short.min(1),
-  level: levelSchema,
-  why: text,
-  language: short.min(1),
-  budget: z.number().finite().min(0).max(100000),
-  availability: z.array(short.min(1)).min(1).max(30),
-  mode: z.enum(['online', 'in-person']),
-  city: short,
-})
-export const draftFieldsSchema = z
-  .object({
-    name: short,
-    title: short,
-    city: short,
-    bio: text,
-    subjects: z.array(short).max(20),
-    levels: z.array(levelSchema).max(3),
-    languages: z.array(short).max(10),
-    availability: z.array(short).max(30),
-    rate: z.number().min(0).max(100000),
-    mode: z.array(z.enum(['online', 'in-person'])).max(2),
-  })
-  .partial()
-export const confidenceSchema = z.record(short, z.enum(['high', 'medium', 'low']))
-export const memberSchema = z.object({
-  id: short.min(1),
-  name: short.min(1),
-  email: z.email().max(200),
-  level: levelSchema,
-  interests: short,
-  availability: z.array(short).max(30),
-  age: z.number().int().min(1).max(120).optional(),
-})
-export const publicGuideSchema = z.object({
-  id: short.min(1),
-  name: short,
-  title: short,
-  city: short,
-  bio: text,
-  subjects: z.array(short).max(20),
-  levels: z.array(levelSchema).max(3),
-  languages: z.array(short).max(10),
-  availability: z.array(short).max(30),
-  rate: z.number().min(0).max(100000),
-  rating: z.number().min(0).max(5),
-  reviewCount: z.number().int().min(0),
-  sessions: z.number().int().min(0),
-  verified: z.literal(true),
-  published: z.literal(true),
-  mode: z.array(z.enum(['online', 'in-person'])).max(2),
-  color: z.number().int().min(0).max(5),
-})
-export const contextSchema = z
-  .object({
-    catalogue: z.array(publicGuideSchema).max(80).optional(),
-    profile: profileSchema.partial().optional(),
-    cohort: z
-      .object({
-        goal: short.min(1),
-        members: z.array(memberSchema).max(200),
-        selectedGuideIds: z.array(short).max(80),
-        count: z.number().int().min(1).max(100),
-      })
-      .optional(),
-    guide: draftFieldsSchema.optional(),
-    formalities: z
-      .object({
-        idProvided: z.boolean(),
-        idFileProvided: z.boolean(),
-        credentialProvided: z.boolean(),
-      })
-      .optional(),
-    learner: z
-      .object({
-        name: short,
-        goal: short,
-        level: levelSchema.optional(),
-        language: short.optional(),
-      })
-      .optional(),
-  })
-  .strict()
-export const agentRequestSchema = z
-  .object({
-    agent: z.enum(['match', 'group', 'onboarding']),
-    messages: z
-      .array(z.object({ role: z.enum(['user', 'assistant']), content: text.min(1) }).strict())
-      .min(1)
-      .max(20),
-    context: contextSchema.optional(),
-  })
-  .strict()
-export type AgentRequest = z.infer<typeof agentRequestSchema>
-export type AgentContext = z.infer<typeof contextSchema>
-export type AgentKind = AgentRequest['agent']
-export type Confidence = Record<string, 'high' | 'medium' | 'low'>
-export type GuideDraft = { fields: Partial<GuideFormalities>; confidence: Confidence }
-export interface AgentData {
-  profile?: Partial<Intake>
-  missing?: string[]
-  question?: string
-  matches?: Match[]
-  members?: Member[]
-  unparsed?: string[]
-  groups?: Group[]
-  issues?: string[]
-  guideDraft?: GuideDraft
-  formalities?: string[]
-  brief?: string
-}
-export interface AgentStep {
-  kind: 'thought' | 'tool'
-  name: string
-  input: unknown
-  summary: string
-  ms: number
-}
-export interface AgentResponse {
-  reply: string
-  steps: AgentStep[]
-  data: AgentData
-  model: string
-  offline?: boolean
-}
+﻿import { z } from 'zod'
+import type { Assignment, HelpTask, Project, Volunteer } from '../community/types'
+import type { DraftFields, ProjectDraft, ProjectMatch, TeamDraft } from '../community/engine'
+import { CAUSES } from '../community/seed'
+const short=z.string().trim().max(200), text=z.string().trim().max(4000)
+const date=short.regex(/^\d{4}-\d{2}-\d{2}$/).refine(v=>!Number.isNaN(Date.parse(v+'T12:00:00Z')),'Invalid date')
+const time=short.regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/)
+export const profileFields=z.object({name:short.min(1),age:z.number().int().min(16).max(29),gender:z.enum(['woman','man','other']),district:short,locality:short,travelKm:z.number().min(0).max(500),languages:z.array(short).max(10),skills:z.array(short).max(20),causes:z.array(z.enum(CAUSES)).max(9),availability:z.array(date).max(60),guardianConsent:z.boolean()}).partial()
+export const draftFieldsSchema=z.object({title:short.min(1),district:short.min(1),locality:short,cause:z.enum(CAUSES),skills:z.array(short).max(10),languages:z.array(short).min(1).max(10),count:z.number().int().min(1).max(30),date,days:z.number().int().min(1).max(7),mode:z.enum(['on-site','online']),firstAider:z.boolean(),womenOnly:z.boolean(),youthSafe:z.boolean(),start:time,end:time}).partial()
+const shiftSchema=z.object({id:short,date,start:time,end:time,hours:z.number().positive().max(12)})
+const roleSchema=z.object({id:short,name:short,count:z.number().int().min(1).max(30),skills:z.array(short).max(10),languages:z.array(short).min(1).max(10),minimumAge:z.number().int().min(16).max(29),womenOnly:z.boolean(),notes:short})
+export const projectSchema=z.object({id:short,title:short,cause:z.enum(CAUSES),organisationId:short,district:short,locality:short,mode:z.enum(['on-site','online']),shifts:z.array(shiftSchema).min(1).max(7),roles:z.array(roleSchema).min(1).max(10),expectedHours:z.number().min(0).max(84),youthSafe:z.boolean(),safety:z.array(short).max(20),status:z.enum(['draft','recruiting','staffed','in progress','completed']),description:text})
+const volunteerSchema=z.object({id:short,name:short,age:z.number().int().min(16).max(29),gender:z.enum(['woman','man','other']),district:short,locality:short,travelKm:z.number().min(0).max(500),languages:z.array(short).max(10),skills:z.array(short).max(20),causes:z.array(z.enum(CAUSES)).max(9),availability:z.array(date).max(60),verified:z.boolean(),guardianConsent:z.boolean(),maskedId:z.literal('masked'),collegeId:z.boolean(),confirmedHours:z.number().min(0).max(100000)})
+const assignmentSchema=z.object({id:short,projectId:short,volunteerId:short,roleId:short,shiftId:short,status:z.enum(['applied','invited','accepted','declined']),checkedIn:z.boolean().optional(),attendedHours:z.number().min(0).max(12).optional()})
+export const contextSchema=z.object({projects:z.array(projectSchema).max(50).optional(),volunteers:z.array(volunteerSchema).max(80).optional(),assignments:z.array(assignmentSchema).max(500).optional(),project:projectSchema.optional(),profile:volunteerSchema.optional(),draft:projectSchema.optional(),notes:text.optional(),help:z.object({what:text,district:short,locality:short,when:short,mode:z.enum(['online','public place'])}).partial().optional()}).strict()
+export const agentRequestSchema=z.object({agent:z.enum(['project','team','match','onboarding','impact','help']),messages:z.array(z.object({role:z.enum(['user','assistant']),content:text.min(1)}).strict()).min(1).max(20),context:contextSchema.optional()}).strict()
+export type AgentRequest=z.infer<typeof agentRequestSchema>
+export type AgentContext=z.infer<typeof contextSchema>
+export type AgentKind=AgentRequest['agent']
+export interface AgentStep {kind:'thought'|'tool';name:string;input:unknown;summary:string;ms:number}
+export interface ImpactSummary {hours:number;volunteers:number;peopleReached:number;notes:string;nextTime:string;records:{volunteerId:string;name:string;hours:number}[]}
+export interface AgentData {profile?:Volunteer;projectDraft?:ProjectDraft;team?:TeamDraft;matches?:ProjectMatch[];issues?:string[];question?:string;impact?:ImpactSummary;helpTask?:HelpTask;confidence?:Record<string,string>}
+export interface AgentResponse {reply:string;steps:AgentStep[];data:AgentData;model:string;offline?:boolean}
+export type { DraftFields, Assignment, Project }
