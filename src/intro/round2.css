@@ -505,6 +505,14 @@
   .ix-final > .ix-wrap {
     padding: 75px 0 0;
   }
+  .ix-final .ix-note {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 85px;
+    max-width: 300px;
+    margin: 0;
+  }
   .ix-final h2 {
     font-size: 58px;
     line-height: 1.12;

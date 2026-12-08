@@ -1380,7 +1380,7 @@ export function createOceanSpan(
   ]
   const splitView = { pos: V(1100, 500, 1800), look: V(250, 260, 0) }
   const phoneSplit = { pos: V(1050, 620, 1850), look: V(850, 250, 0) }
-  const phoneWalk = { pos: V(-140, 110, 240), look: V(-145, 140, 16.5) }
+  const phoneWalk = { pos: V(-140, 118, 310), look: V(-145, 155, 16.5) }
   let progress = 0,
     bridgeProgress = 0,
     storyActive = false
@@ -1403,12 +1403,14 @@ export function createOceanSpan(
     camera.fov = THREE.MathUtils.lerp(views[i].fov, views[i + 1].fov, blend)
     if (camera.aspect < 0.8) {
       const walking = index > 10.7
+      tempPos.sub(tempLook).multiplyScalar(1.35).add(tempLook)
+      let walkBlend = 0
       if (walking) {
-        const walkBlend = smooth(10.7, 11, index)
+        walkBlend = smooth(10.7, 11, index)
         tempPos.lerp(phoneWalk.pos, walkBlend)
         tempLook.lerp(phoneWalk.look, walkBlend)
-      } else tempPos.sub(tempLook).multiplyScalar(1.35).add(tempLook)
-      camera.fov = walking ? 64 : 58
+      }
+      camera.fov = THREE.MathUtils.lerp(58, 64, walkBlend)
     }
     if (storyActive) {
       const amount = bridgeCameraAt(bridgeProgress)
@@ -1462,7 +1464,7 @@ export function createOceanSpan(
     skyUniforms.uTime.value = elapsed
     gradePass.uniforms.uTime.value = elapsed
     updateTraffic(dt)
-    walkers.update(elapsed, camera.aspect < 0.8 ? 1 + smooth(10.5, 11, progress * 11) * 0.8 : 1)
+    walkers.update(elapsed, camera.aspect < 0.8 ? 1 + smooth(10.5, 11, progress * 11) * 1.2 : 1)
     applyCamera()
     scene.updateMatrixWorld(true)
     const chapter = bridgeChapter(bridgeProgress)
