@@ -179,7 +179,25 @@ const helpSkill = (what: string) =>
 export function createWorkbench(context: AgentContext = {}) {
   const seed = freshState()
   const data: AgentData = {}
-  let profile: Volunteer = { ...(context.profile ?? seed.volunteers[0]) }
+  // Without the caller's own profile, start from a blank, unverified one: never borrow the
+  // seeded demo volunteer's verification, consent, hours or personal details.
+  let profile: Volunteer = context.profile
+    ? { ...context.profile }
+    : {
+        ...seed.volunteers[0],
+        id: 'volunteer-draft',
+        name: '',
+        locality: '',
+        gender: 'other',
+        languages: [],
+        skills: [],
+        causes: [],
+        availability: [],
+        verified: false,
+        guardianConsent: false,
+        collegeId: false,
+        confirmedHours: 0,
+      }
   const projects = context.projects ?? seed.projects
   const volunteers = context.volunteers ?? seed.volunteers
   return {

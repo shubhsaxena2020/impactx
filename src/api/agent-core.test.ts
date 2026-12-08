@@ -26,6 +26,15 @@ describe('clarifying questions', () => {
     expect(r.reply).not.toMatch(/How old are you/)
     expect(r.data.profile?.age).toBe(20)
   })
+  it('without a profile, starts blank: no borrowed verification, consent or demo details', () => {
+    const r = ask('onboarding', 'मैं रवि हूँ, 17 साल, बाराबंकी से। पढ़ाना आता है।')
+    const p = r.data.profile!
+    expect(p.age).toBe(17)
+    expect(p.verified).toBe(false)
+    expect(p.guardianConsent).toBe(false)
+    expect(p.collegeId).toBe(false)
+    expect(p.locality).toBe('')
+  })
   it('does not ask when everything is given and states the defaults it used', () => {
     const r = ask('project', 'Digital literacy camp in Barabanki, 3 volunteers, Hindi.')
     expect(r.data.question).toBeUndefined()
