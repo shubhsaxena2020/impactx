@@ -2,6 +2,7 @@
 import AxeBuilder from '@axe-core/playwright'
 const paths = [
   '/',
+  '/start',
   '/login',
   '/projects',
   '/projects/project-3',

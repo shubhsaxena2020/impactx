@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import { MotionConfig } from 'motion/react'
 import { Toaster } from 'sonner'
@@ -10,6 +10,7 @@ import { VolunteerDashboard, VolunteerMatch, VolunteerOnboarding } from './commu
 import type { AccountRole } from './community/types'
 import { OrgPost, OrgTeam, OrgDashboard } from './community/organisation'
 import { Logo, PageTitle } from './components/shared'
+const IntroPage = lazy(() => import('./intro/IntroPage'))
 function Shell() {
   const { state } = useCommunity()
   const location = useLocation()
@@ -36,7 +37,7 @@ function Shell() {
       </header>
       <main
         id="main"
-        className={location.pathname === '/' ? 'public-main' : 'container community-main'}
+        className={location.pathname === '/start' ? 'public-main' : 'container community-main'}
       >
         <Outlet />
       </main>
@@ -63,8 +64,17 @@ export default function App() {
       <MotionConfig reducedMotion="user">
         <CommunityProvider>
           <Routes>
+            <Route
+              index
+              element={
+                <Suspense fallback={null}>
+                  <IntroPage />
+                </Suspense>
+              }
+            />
             <Route element={<Shell />}>
-              <Route index element={<Landing />} />
+              <Route path="start" element={<Landing />} />
+              <Route path="intro" element={<Navigate to="/" replace />} />
               <Route path="login" element={<Accounts />} />
               <Route path="projects" element={<Marketplace />} />
               <Route path="projects/:id" element={<ProjectDetail />} />
