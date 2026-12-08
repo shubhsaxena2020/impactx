@@ -9,3 +9,12 @@ Direction: Poppins display and body, system monospace for tool output; ink #0711
 3. Verify all existing journeys and axe, mobile overflow, external-request prohibition, all console tabs, route links and reverse scroll. Capture each section at 1440x900 and 375x812, open contact sheets and correct findings. Measure actual rendering frame times and report limits. Document verification, commit and stop the owned port-5182 process.
 
 Only the intro and its documentation/tests/dependency files change. No app data, role flows, remote configuration or provider credentials change. Playwright's existing port configuration is temporarily adapted for testing and restored before commits.
+
+## Completed
+
+- `6fda27e`: reversible five-module kit in the shared renderer, original desktop ocean settings and articulated walkers.
+- `a498140`: stable reduced-motion context, complete context-loss fallback and focused browser/unit coverage.
+- `da29918`: three instanced walker batches, paused covered rendering, responsive scroll clipping, layout refresh and certificate arrow fix.
+- Final evidence: [verification report](VERIFICATION.md), [99-image gallery](shots/index.html), [raw measurements](shots/manifest.json). Build, 38 unit tests and all nine browser tests passed. Temporary Playwright configuration changes were restored.
+
+The newly supplied `INTRO_V2_ROUND2.md` and replacement bridge scene are a separate follow-up scope and remain untouched.
