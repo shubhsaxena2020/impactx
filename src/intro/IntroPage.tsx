@@ -28,12 +28,14 @@ export default function IntroPage() {
   const handle = useRef<OceanSpanHandle | null>(null)
   const [active, setActive] = useState(0)
   const [failed, setFailed] = useState(false)
+  const [ready, setReady] = useState(false)
   const [reduced, setReduced] = useState(
     () => matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
   const lowPower = innerWidth < 768 || (navigator.hardwareConcurrency ?? 8) <= 4
   const onHandle = useCallback((h: OceanSpanHandle | null) => {
     handle.current = h
+    setReady(!!h)
     ScrollTrigger.refresh()
   }, [])
   const onFailure = useCallback(() => setFailed(true), [])
@@ -48,15 +50,30 @@ export default function IntroPage() {
     document.title = 'SevaSetu — Your time. Your community. Connected.'
     const context = gsap.context(() => {
       const chapters = gsap.utils.toArray<HTMLElement>('.ix-chapter')
-      chapters.forEach((chapter, i) =>
-        ScrollTrigger.create({
-          trigger: chapter,
-          start: 'top center',
-          end: 'bottom center',
-          onEnter: () => setActive(i),
-          onEnterBack: () => setActive(i),
-        }),
-      )
+      const kit = { progress: 0 }
+      gsap.to(kit, {
+        progress: 4,
+        ease: 'none',
+        onUpdate: () => {
+          handle.current?.setKitProgress(kit.progress)
+          setActive(Math.min(4, Math.round(kit.progress)))
+        },
+        scrollTrigger: {
+          trigger: chapters[0],
+          endTrigger: chapters[4],
+          start: lowPower ? 'top top+=76' : 'center center',
+          end: lowPower ? 'top top+=76' : 'center center',
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      })
+      ScrollTrigger.create({
+        trigger: root.current,
+        start: 'top top',
+        endTrigger: '#walk-the-bridge',
+        end: 'center center',
+        onUpdate: (self) => handle.current?.setProgress(self.progress),
+      })
       gsap.to('.ix-progress', {
         scaleX: 1,
         ease: 'none',
@@ -72,7 +89,7 @@ export default function IntroPage() {
       document.title = prev
       context.revert()
     }
-  }, [reduced])
+  }, [reduced, lowPower, ready])
   return (
     <div ref={root} className="ix-root">
       <a className="ix-skip" href="#main">
@@ -89,7 +106,7 @@ export default function IntroPage() {
       <main id="main" className="ix-main">
         <Hero />
         <ProblemSection />
-        <KitStory active={active} fallback={true || failed || reduced} />
+        <KitStory active={active} fallback={failed || reduced || !ready} />
         <ProjectsSection />
         <AgentsSection />
         <HowSection />

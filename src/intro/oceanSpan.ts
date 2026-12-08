@@ -2,7 +2,7 @@
 /**
  * Ocean Span, ported from the team's single-file scene (src/intro/vendor/ocean-span.reference.html).
  * The water/sky/bridge/grade code is the original; camera, scroll progress, models and lifecycle are added.
- * One WebGL context hosts everything: sea, bridge, logo, UP map, agent orb, volunteers.
+ * One WebGL context hosts everything: sea, bridge, logo, articulated volunteers and composited service kit.
  */
 import * as THREE from 'three'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
@@ -11,7 +11,9 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { KEY, PIN_STORIES, pinReveal, smooth, clamp01 } from './timeline'
+import { createServiceKit } from './serviceKit'
+import { createVolunteers } from './volunteers'
+import { smooth, clamp01 } from './timeline'
 
 export interface OceanSpanOptions {
   lowPower?: boolean
@@ -27,6 +29,12 @@ export interface ScreenPoint {
 }
 export interface OceanSpanHandle {
   setProgress(t: number): void
+  setKitProgress(t: number): void
+  inspect(): {
+    kit: { progress: number; module: number; spread: number }
+    volunteers: number[][]
+    waterSegments: number
+  }
   project(anchor: string): ScreenPoint | null
   dispose(): void
   stats(): { fps: number; drawCalls: number; triangles: number }
@@ -48,7 +56,7 @@ export function createOceanSpan(
     towerTop: 152,
     cableZ: 9.2,
     waterSize: 3400,
-    waterSegs: lowPower ? 200 : 420,
+    waterSegs: lowPower ? 180 : 600,
     fogDensity: 0.0013,
     fogColor: new THREE.Color(0.235, 0.19, 0.172),
   }
@@ -79,7 +87,7 @@ export function createOceanSpan(
     opts.onError?.(e)
     throw e
   }
-  const DPR = Math.min(window.devicePixelRatio || 1, 1.5)
+  const DPR = Math.min(window.devicePixelRatio || 1, lowPower ? 1 : 1.25)
   renderer.setPixelRatio(DPR)
   renderer.setSize(window.innerWidth, window.innerHeight, false)
   renderer.shadowMap.enabled = !lowPower
@@ -934,9 +942,9 @@ export function createOceanSpan(
   composer.addPass(new RenderPass(scene, camera))
   const bloom = new UnrealBloomPass(
     new THREE.Vector2(window.innerWidth, window.innerHeight),
-    lowPower ? 0.22 : 0.34,
+    lowPower ? 0.22 : 0.3,
     0.72,
-    1.3,
+    1.35,
   )
   composer.addPass(bloom)
   const GradeShader = {
@@ -947,6 +955,7 @@ export function createOceanSpan(
       uExposure: { value: 0.92 },
       uVignette: { value: 0.85 },
       uGrain: { value: 0.028 },
+      uScrim: { value: 0 },
     },
     vertexShader: /* glsl */ `
     varying vec2 vUv;
@@ -960,6 +969,7 @@ export function createOceanSpan(
     uniform float uExposure;
     uniform float uVignette;
     uniform float uGrain;
+    uniform float uScrim;
 
     vec3 aces(vec3 x){
       x *= uExposure;
@@ -991,6 +1001,7 @@ export function createOceanSpan(
       float g = fract(sin(dot(uv * uRes + uTime * 137.0, vec2(12.9898, 78.233))) * 43758.5453);
       col += (g - 0.5) * uGrain;
 
+      col = mix(col, vec3(0.027, 0.067, 0.106), uScrim);
       gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
     }
   `,
@@ -1008,144 +1019,40 @@ export function createOceanSpan(
     return h
   }
 
-  /* ═══ SevaSetu stage objects (same scene, same context) ═══ */
+  /* SevaSetu objects share this renderer. No orb, map pad or neon point light. */
   const anchors = {}
   const stage = new THREE.Group()
   scene.add(stage)
-  const fillLight = new THREE.DirectionalLight(0xc9d2ff, 1.7)
-  fillLight.position.set(0.3, 0.55, 1).multiplyScalar(300)
-  scene.add(fillLight)
-  const pinLight = new THREE.PointLight(0xb426ff, 0, 220)
-  scene.add(pinLight)
-
-  let logo = null,
-    mapG = null,
-    orb = null,
-    vols = null
-  const pins = [] // { name, obj, i }
-  const agentHolders = []
-  const orbitPivots = []
-  const runners = []
+  const walkers = createVolunteers()
+  walkers.group.position.y = CFG.deckTop
+  bridge.add(walkers.group)
+  anchors.volunteers = walkers.group
+  const kit = createServiceKit(renderer)
+  let logo = null
   const loader = new GLTFLoader()
-  const load = (url) =>
-    new Promise((res, rej) => loader.load(url, (g) => res(g.scene), undefined, rej))
-  const LOGO_POS = new THREE.Vector3(48, 70, 0)
-  const MAP_POS = new THREE.Vector3(-235, 50, 70)
-  const ORB_POS = new THREE.Vector3(-560, 56, 70)
-  const VOL_POS = new THREE.Vector3(-150, CFG.deckTop + 0.02, 0)
-
-  Promise.all([
-    load('/models/setu.glb'),
-    load('/models/up-map.glb'),
-    load('/models/orb.glb'),
-    load('/models/volunteer.glb'),
-  ])
-    .then(([s, m, o, v]) => {
-      logo = s
-      logo.scale.setScalar(17)
-      logo.position.copy(LOGO_POS)
-      logo.rotation.y = -0.18
+  loader.load(
+    '/models/setu.glb',
+    (gltf) => {
+      if (disposed) return
+      logo = gltf.scene
+      logo.scale.setScalar(14)
+      logo.position.set(48, 66, 0)
       stage.add(logo)
       anchors.logo = logo
-      mapG = m
-      mapG.scale.setScalar(10)
-      mapG.position.copy(MAP_POS)
-      mapG.rotation.set(0.95, 0, 0)
-      stage.add(mapG)
-      // holographic landing pad on the water under the tilted map
-      const pad = new THREE.Group()
-      pad.position.set(MAP_POS.x, 3.2, MAP_POS.z)
-      stage.add(pad)
-      const ring = new THREE.Mesh(
-        new THREE.RingGeometry(48, 49, 96),
-        new THREE.MeshBasicMaterial({
-          color: 0x4c86f6,
-          transparent: true,
-          opacity: 0.6,
-          side: THREE.DoubleSide,
-        }),
-      )
-      ring.rotation.x = -Math.PI / 2
-      const ring2 = new THREE.Mesh(
-        new THREE.RingGeometry(34, 34.5, 96),
-        new THREE.MeshBasicMaterial({
-          color: 0xb426ff,
-          transparent: true,
-          opacity: 0.5,
-          side: THREE.DoubleSide,
-        }),
-      )
-      ring2.rotation.x = -Math.PI / 2
-      const disc = new THREE.Mesh(
-        new THREE.CircleGeometry(48, 96),
-        new THREE.MeshBasicMaterial({
-          color: 0x1b2f8f,
-          transparent: true,
-          opacity: 0.16,
-          side: THREE.DoubleSide,
-          depthWrite: false,
-        }),
-      )
-      disc.rotation.x = -Math.PI / 2
-      disc.position.y = -0.05
-      pad.add(ring, ring2, disc)
-      mapG.traverse((c) => {
-        if (c.name.startsWith('pin_')) {
-          const name = c.name.slice(4)
-          const idx = PIN_STORIES.findIndex((p) => p.pin === name)
-          pins.push({ name, obj: c, i: idx })
-          c.scale.setScalar(0.001)
-          const head = new THREE.Object3D()
-          head.position.set(0, 0.5, 0)
-          c.add(head)
-          anchors['pin_' + name] = head
-        }
-      })
-      orb = o
-      orb.scale.setScalar(19)
-      orb.position.copy(ORB_POS)
-      stage.add(orb)
-      orb.traverse((c) => {
-        if (c.name.startsWith('orbit_')) orbitPivots.push(c)
-        if (c.name.startsWith('agent_') && c.name !== 'agent_orb') {
-          agentHolders.push(c)
-          anchors[c.name] = c
-        }
-      })
-      anchors.orb = orb
-      vols = new THREE.Group()
-      vols.position.copy(VOL_POS)
-      bridge.add(vols)
-      vols.position.y = CFG.deckTop + 0.02
-      const names = ['volunteer_book', 'volunteer_box', 'volunteer_flag']
-      for (let i = 0; i < 10; i++) {
-        const proto = v.getObjectByName(names[i % 3])
-        const f = proto.clone(true)
-        f.position.set(0, 0, 0)
-        const lane = (i % 4) - 1.5
-        const holder = new THREE.Group()
-        holder.add(f)
-        holder.scale.setScalar(2.6)
-        holder.userData = { lane: lane * 4.4, phase: i * 0.9, speed: 0.9 + (i % 3) * 0.12, f }
-        vols.add(holder)
-        runners.push(holder)
-      }
-      anchors.volunteers = vols
       opts.onReady?.()
-    })
-    .catch((e) => {
-      console.warn('SevaSetu models failed to load', e)
-      opts.onReady?.()
-    })
+      if (reduced) renderFrame(0)
+    },
+    undefined,
+    () => opts.onReady?.(),
+  )
 
   /* ═══ camera path driven by scroll ═══ */
   const V = (x, y, z) => new THREE.Vector3(x, y, z)
   const KF = [
-    { t: KEY.hero, pos: V(150, 30, 215), look: V(-12, 62, 25), fov: 42, ctr: V(48, 66, 0) },
-    { t: KEY.up, pos: V(-150, 58, 235), look: V(-259, 46, 86), fov: 42, ctr: V(-235, 50, 70) },
-    { t: KEY.agents, pos: V(-492, 66, 190), look: V(-606, 54, 70), fov: 42, ctr: V(-560, 56, 70) },
-    { t: KEY.how, pos: V(-690, 16, 95), look: V(-850, 34, -60), fov: 46, ctr: V(-850, 34, -60) },
-    { t: KEY.final, pos: V(-176, 74, 66), look: V(-208, 6, -4), fov: 44, ctr: V(-150, 6, 0) },
+    { t: 0, pos: V(150, 30, 215), look: V(-12, 62, 25), fov: 42, ctr: V(48, 66, 0) },
+    { t: 0.2, pos: V(140, 40, 230), look: V(-28, 60, 0), fov: 42, ctr: V(0, 50, 0) },
+    { t: 0.72, pos: V(80, 48, 250), look: V(-60, 65, 0), fov: 42, ctr: V(-60, 50, 0) },
+    { t: 1, pos: V(-130, 26, 60), look: V(-173, 10, 0), fov: 44, ctr: V(-150, 10, 0) },
   ]
   const posCurve = new THREE.CatmullRomCurve3(
     KF.map((k) => k.pos),
@@ -1210,70 +1117,19 @@ export function createOceanSpan(
     mouse.y = (e.clientY / window.innerHeight) * 2 - 1
   }
 
-  /* ═══ per-frame stage animation ═══ */
-  const q = new THREE.Quaternion(),
-    pq = new THREE.Quaternion()
   function animateStage(time) {
-    if (logo) {
-      const reach = 0.5 + 0.5 * Math.sin(time * 0.6)
-      const hl = logo.getObjectByName('hand_left'),
-        hr = logo.getObjectByName('hand_right'),
-        sp = logo.getObjectByName('spark')
-      if (hl) hl.position.x = -0.22 + reach * 0.22
-      if (hr) hr.position.x = 0.22 - reach * 0.22
-      if (sp) sp.scale.setScalar(1 + 0.25 * Math.sin(time * 3.1) + reach * 0.15)
-      logo.position.y = LOGO_POS.y + Math.sin(time * 0.7) * 1.4
-      logo.rotation.y = -0.18 + Math.sin(time * 0.35) * 0.12 + mouse.sx * 0.1
-    }
-    if (mapG) {
-      mapG.position.y = MAP_POS.y + Math.sin(time * 0.5) * 0.8
-      mapG.rotation.z = Math.sin(time * 0.18) * 0.05
-      for (const p of pins) {
-        const r = p.i >= 0 ? pinReveal(progress, p.i) : smooth(0.15, 0.3, progress) * 0.85
-        const pulse = 1 + 0.12 * Math.sin(time * 2.4 + p.obj.position.x * 3)
-        p.obj.scale.setScalar(Math.max(0.001, r * pulse))
-      }
-    }
-    if (orb) {
-      orb.rotation.y = time * 0.12
-      orb.getObjectByName('orb_core')?.rotation.set(time * 0.4, time * 0.55, 0)
-      orbitPivots.forEach((pv, i) => {
-        pv.rotation.y = (i / 5) * Math.PI * 2 + time * (0.28 + i * 0.03)
-      })
-      orb.updateWorldMatrix(true, true)
-      for (const h of agentHolders) {
-        h.parent.getWorldQuaternion(pq)
-        h.quaternion.copy(pq).invert().multiply(camera.quaternion)
-      }
-    }
-    if (vols) {
-      const span = 52
-      runners.forEach((r) => {
-        const d = r.userData
-        const x =
-          ((((time * d.speed * 3.2 + d.phase * 9) % (span * 2)) + span * 2) % (span * 2)) - span
-        r.position.set(-x, 0, d.lane * 0.55)
-        r.rotation.y = -Math.PI / 2 + (d.lane > 0 ? 0 : Math.PI) * 0
-        const w = time * 5.5 * d.speed + d.phase
-        const f = d.f
-        const lL = f.getObjectByName('leg_L'),
-          lR = f.getObjectByName('leg_R')
-        if (lL) lL.rotation.x = Math.sin(w) * 0.55
-        if (lR) lR.rotation.x = -Math.sin(w) * 0.55
-        f.position.y = Math.abs(Math.sin(w)) * 0.07
-      })
-    }
-    // soft light that follows the map pins section
-    pinLight.position.set(MAP_POS.x, MAP_POS.y + 40, MAP_POS.z + 20)
-    pinLight.intensity = 2200 * smooth(0.12, 0.27, progress) * (1 - smooth(0.4, 0.5, progress))
+    if (logo) logo.visible = progress < 0.12
+    walkers.update(time)
   }
 
   /* ═══ loop ═══ */
   let _last = performance.now()
   const clock = {
+    lastDelta: 0,
     getDelta() {
       const n = performance.now()
       const d = (n - _last) / 1000
+      this.lastDelta = d
       _last = n
       return d
     },
@@ -1289,7 +1145,7 @@ export function createOceanSpan(
     elapsed += dt
     mouse.sx += (mouse.x - mouse.sx) * Math.min(1, dt * 3)
     mouse.sy += (mouse.y - mouse.sy) * Math.min(1, dt * 3)
-    progress += (targetProgress - progress) * Math.min(1, reduced ? 1 : dt * 4.5)
+    progress = targetProgress
     waterUniforms.uTime.value = elapsed
     skyUniforms.uTime.value = elapsed
     gradePass.uniforms.uTime.value = elapsed
@@ -1304,7 +1160,15 @@ export function createOceanSpan(
     applyCamera()
     animateStage(elapsed)
     updateReflection()
+    const story = document.querySelector('.ix-story')?.getBoundingClientRect()
+    gradePass.uniforms.uScrim.value = story
+      ? 0.91 *
+        smooth(innerHeight, innerHeight * 0.3, story.top) *
+        smooth(0, innerHeight * 0.7, story.bottom)
+      : 0
     composer.render()
+    const kitViewport = document.querySelector('.ix-story:not(.ix-static-story) .ix-kit-viewport')
+    if (kitViewport) kit.render(kitViewport.getBoundingClientRect())
   }
   function frame() {
     raf = requestAnimationFrame(frame)
@@ -1315,7 +1179,7 @@ export function createOceanSpan(
     const dt = Math.min(clock.getDelta(), 0.05)
     renderFrame(dt)
     frames++
-    fpsT += dt
+    fpsT += clock.lastDelta
     if (fpsT > 0.5) {
       fps = frames / fpsT
       frames = 0
@@ -1349,6 +1213,13 @@ export function createOceanSpan(
 
   const proj = new THREE.Vector3()
   return {
+    setKitProgress(t) {
+      kit.setProgress(t)
+      if (reduced) renderFrame(0)
+    },
+    inspect() {
+      return { kit: kit.stats(), volunteers: walkers.positions(), waterSegments: CFG.waterSegs }
+    },
     setProgress(t) {
       targetProgress = clamp01(t)
       if (reduced) {
@@ -1386,6 +1257,8 @@ export function createOceanSpan(
         if (o.material)
           (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose())
       })
+      kit.dispose()
+      scene.environment?.dispose()
       reflectRT.dispose()
       composer.dispose?.()
       renderer.dispose()
