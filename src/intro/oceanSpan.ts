@@ -91,6 +91,7 @@ export function createOceanSpan(
   const DPR = Math.min(window.devicePixelRatio || 1, lowPower ? 1 : 1.25)
   renderer.setPixelRatio(DPR)
   renderer.setSize(window.innerWidth, window.innerHeight, false)
+  renderer.info.autoReset = false
   renderer.shadowMap.enabled = !lowPower
   renderer.shadowMap.type = THREE.PCFShadowMap
   renderer.toneMapping = THREE.NoToneMapping
@@ -219,15 +220,18 @@ export function createOceanSpan(
   scene.add(skyMesh)
 
   /* ── environment map for PBR reflections ─────────────────────────── */
+  let skyEnvironment
   {
     const envScene = new THREE.Scene()
     const envSky = new THREE.Mesh(new THREE.SphereGeometry(10, 48, 32), skyMaterial)
     envScene.add(envSky)
     const pmrem = new THREE.PMREMGenerator(renderer)
     pmrem.compileEquirectangularShader()
-    scene.environment = pmrem.fromScene(envScene, 0, 0.5, 60).texture
+    skyEnvironment = pmrem.fromScene(envScene, 0, 0.5, 60)
+    scene.environment = skyEnvironment.texture
     scene.environmentIntensity = 0.85
     pmrem.dispose()
+    envSky.geometry.dispose()
   }
 
   /* ═══════════════════════════════════════════════════════════════════
@@ -1098,7 +1102,7 @@ export function createOceanSpan(
       if (c0 && c1) {
         tmpC.lerpVectors(c0, c1, ff)
         tmpL.lerp(tmpC, k)
-        tmpL.y += 36 * k
+        tmpL.y += 36 * k * (1 - smooth(0.75, 1, progress))
       }
     }
     const narrow = camera.aspect < 0.8 ? 1 + (0.8 - camera.aspect) * 1.1 : 1
@@ -1143,6 +1147,7 @@ export function createOceanSpan(
     disposed = false,
     running = true
   function renderFrame(dt) {
+    renderer.info.reset()
     elapsed += dt
     mouse.sx += (mouse.x - mouse.sx) * Math.min(1, dt * 3)
     mouse.sy += (mouse.y - mouse.sy) * Math.min(1, dt * 3)
@@ -1178,6 +1183,13 @@ export function createOceanSpan(
       return
     }
     const dt = Math.min(clock.getDelta(), 0.05)
+    const visible = [...document.querySelectorAll('.ix-ocean-window, .ix-story')].some(
+      (element) => {
+        const rect = element.getBoundingClientRect()
+        return rect.bottom > 80 && rect.top < innerHeight
+      },
+    )
+    if (!visible) return // Opaque editorial sections fully cover the canvas.
     renderFrame(dt)
     frames++
     fpsT += clock.lastDelta
@@ -1196,7 +1208,7 @@ export function createOceanSpan(
     event.preventDefault()
     running = false
     cancelAnimationFrame(raf)
-    opts.onError?.(new Error('WebGL context lost'))
+    opts.onError?.(new Error(`WebGL context lost: ${event.statusMessage || 'GPU reset'}`))
   }
   canvas.addEventListener('webglcontextlost', onContextLost)
   function onResize() {
@@ -1273,11 +1285,13 @@ export function createOceanSpan(
           (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose())
       })
       kit.dispose()
-      scene.environment?.dispose()
+      skyEnvironment.dispose()
       reflectRT.dispose()
       composer.dispose?.()
       renderer.dispose()
-      renderer.forceContextLoss()
+      // Effect refresh can reuse a connected canvas. Losing that context asynchronously
+      // would also destroy the replacement renderer that has just claimed the canvas.
+      if (!canvas.isConnected) renderer.forceContextLoss()
     },
   }
 }

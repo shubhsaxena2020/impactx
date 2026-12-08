@@ -50,6 +50,16 @@ export default function IntroPage() {
     document.title = 'SevaSetu — Your time. Your community. Connected.'
     const context = gsap.context(() => {
       const chapters = gsap.utils.toArray<HTMLElement>('.ix-chapter')
+      const clipMobileChapters = () => {
+        if (!lowPower || innerWidth >= 768) return
+        const stage = root.current?.querySelector('.ix-kit-stage')?.getBoundingClientRect()
+        if (!stage) return
+        chapters.forEach((chapter) => {
+          const rect = chapter.getBoundingClientRect()
+          const top = Math.max(0, Math.min(rect.height, stage.bottom - rect.top))
+          chapter.style.clipPath = `inset(${top}px 0 0)`
+        })
+      }
       const kit = { progress: 0 }
       gsap.to(kit, {
         progress: 4,
@@ -72,7 +82,11 @@ export default function IntroPage() {
         start: 'top top',
         endTrigger: '#walk-the-bridge',
         end: 'center center',
-        onUpdate: (self) => handle.current?.setProgress(self.progress),
+        onUpdate: (self) => {
+          handle.current?.setProgress(self.progress)
+          clipMobileChapters()
+        },
+        onRefresh: clipMobileChapters,
       })
       gsap.to('.ix-progress', {
         scaleX: 1,
@@ -85,9 +99,20 @@ export default function IntroPage() {
         },
       })
     }, root)
+    let refreshFrame = 0
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(refreshFrame)
+      refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh())
+    })
+    if (root.current) observer.observe(root.current)
     return () => {
+      observer.disconnect()
+      cancelAnimationFrame(refreshFrame)
       document.title = prev
       context.revert()
+      root.current?.querySelectorAll<HTMLElement>('.ix-chapter').forEach((chapter) => {
+        chapter.style.removeProperty('clip-path')
+      })
     }
   }, [reduced, lowPower, ready])
   return (

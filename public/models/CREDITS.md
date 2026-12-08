@@ -7,3 +7,5 @@
   licence; the data is used here for a non-commercial hackathon demo. Boundaries are illustrative, not authoritative. Geometry is simplified and projected locally.
 - Pin positions: approximate city coordinates of the 20 example districts.
 - `Ocean Span` background scene: the team's own scene, ported to `src/intro/oceanSpan.ts`.
+- Intro v2 service kit (`src/intro/serviceKit.ts`) and articulated volunteers (`src/intro/volunteers.ts`): original procedural geometry created for SevaSetu. Clothing, hair, carried books, boxes and flags use shared local geometry/materials. No downloaded character assets. Kit reflections use three.js's bundled MIT-licensed `RoomEnvironment`; display art and the contact-shadow texture are generated locally. The verification QR is reused from the app's seeded certificate preview.
+- The v2 home page no longer loads `orb.glb`, `up-map.glb` or `volunteer.glb`; the files remain available for existing routes/references. Its only loaded GLB is the existing `setu.glb`. New binary model/texture downloads: zero bytes.

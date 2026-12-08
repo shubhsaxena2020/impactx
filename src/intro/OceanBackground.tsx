@@ -30,7 +30,8 @@ export default function OceanBackground({
           handle = createOceanSpan(canvas, {
             lowPower,
             reducedMotion: motionRef.current,
-            onError: () => {
+            onError: (error) => {
+              if (import.meta.env.DEV) console.warn('Intro renderer fallback:', error)
               setFailed(true)
               onFailure()
             },

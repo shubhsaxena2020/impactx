@@ -1467,12 +1467,15 @@
   .ix-chapter {
     width: 100%;
     min-height: 920px;
-    padding: 395px 0 65px;
+    padding: 325px 0 65px;
     justify-content: flex-start;
   }
   .ix-chapter h2 {
     font-size: 36px;
     margin: 15px 0 18px;
+  }
+  .ix-chapter a {
+    scroll-margin-top: 380px;
   }
   .ix-chapter-lede {
     font-size: 12px;
@@ -1737,7 +1740,7 @@
   .ix-cert-bottom {
     gap: 10px;
   }
-  .ix-cert-bottom svg {
+  .ix-cert-bottom > svg {
     width: 76px;
     height: 76px;
     flex-shrink: 0;

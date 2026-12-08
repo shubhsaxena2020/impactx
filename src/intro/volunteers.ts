@@ -16,6 +16,11 @@ export function createVolunteers() {
   const book = material('#b75847'),
     paper = material('#eee4c9'),
     cardboard = material('#ac8154')
+  const renderParts: {
+    node: THREE.Object3D
+    geometry: THREE.BufferGeometry
+    material: THREE.MeshStandardMaterial
+  }[] = []
   const walkers: {
     root: THREE.Group
     body: THREE.Group
@@ -35,18 +40,16 @@ export function createVolunteers() {
     group.add(root)
     function mesh(
       geo: THREE.BufferGeometry,
-      mat: THREE.Material,
+      mat: THREE.MeshStandardMaterial,
       pos: [number, number, number],
       scale: [number, number, number],
       parent: THREE.Object3D = body,
     ) {
-      const m = new THREE.Mesh(geo, mat)
+      const m = new THREE.Object3D()
       m.position.set(...pos)
       m.scale.set(...scale)
-      m.castShadow = true
-      // Every animated part owns its bounds; no stale instanced/skinned bounding sphere.
-      m.frustumCulled = false
       parent.add(m)
+      renderParts.push({ node: m, geometry: geo, material: mat })
       return m
     }
     const skin = skins[i % skins.length],
@@ -87,8 +90,8 @@ export function createVolunteers() {
     }
     const carry = i % 3
     if (carry === 0) {
-      mesh(box, book, [-0.38, -0.19, 0], [0.12, 0.39, 0.28], elbows[0])
-      mesh(box, paper, [-0.38, -0.19, 0.01], [0.125, 0.33, 0.22], elbows[0])
+      mesh(box, book, [0, -0.19, 0], [0.12, 0.39, 0.28], elbows[0])
+      mesh(box, paper, [0, -0.19, 0.01], [0.125, 0.33, 0.22], elbows[0])
     } else if (carry === 1) {
       mesh(box, cardboard, [0, 1.04, 0.44], [0.62, 0.45, 0.5])
       mesh(box, paper, [0, 1.27, 0.44], [0.1, 0.01, 0.51])
@@ -98,6 +101,19 @@ export function createVolunteers() {
     }
     walkers.push({ root, body, legs, knees, arms, elbows, phase: (i * Math.PI * 2) / 14, carry })
   }
+  const batches = [sphere, capsule, box].map((geometry) => {
+    const parts = renderParts.filter((part) => part.geometry === geometry)
+    const mesh = new THREE.InstancedMesh(geometry, material('#ffffff'), parts.length)
+    mesh.name = `volunteer-parts-${geometry.type}`
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+    mesh.frustumCulled = false // Animated matrices must never use a stale aggregate bound.
+    mesh.castShadow = true
+    parts.forEach((part, i) => mesh.setColorAt(i, part.material.color))
+    group.add(mesh)
+    return { mesh, parts }
+  })
+  const inverse = new THREE.Matrix4(),
+    matrix = new THREE.Matrix4()
   return {
     group,
     update(time: number) {
@@ -116,6 +132,15 @@ export function createVolunteers() {
           w.arms[side].rotation.x = w.carry === 1 ? -0.75 : -swing * 0.35
           w.elbows[side].rotation.x = w.carry === 1 ? -0.75 : -0.18
         })
+      })
+      group.updateWorldMatrix(true, true)
+      inverse.copy(group.matrixWorld).invert()
+      batches.forEach(({ mesh, parts }) => {
+        parts.forEach((part, i) => {
+          matrix.multiplyMatrices(inverse, part.node.matrixWorld)
+          mesh.setMatrixAt(i, matrix)
+        })
+        mesh.instanceMatrix.needsUpdate = true
       })
     },
     positions() {
