@@ -6,7 +6,7 @@ async function login(page: Page, name: string | RegExp) {
   await page.getByRole('button', { name }).click()
   await expect(page).not.toHaveURL(/login/)
 }
-test('public landing, marketplace, theme, responsive routes and accessible controls', async ({
+test('public landing, marketplace, dark theme, responsive routes and accessible controls', async ({
   page,
 }) => {
   const errors: string[] = []
@@ -23,14 +23,9 @@ test('public landing, marketplace, theme, responsive routes and accessible contr
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aarav Sharma')
   await login(page, /Learner Sneha/)
   await page.goto('/settings')
-  await page.getByRole('button', { name: /Daylight/ }).click()
-  await expect(page.locator('html')).not.toHaveClass(/dark/)
-  await page.reload()
-  await expect(page.locator('html')).not.toHaveClass(/dark/)
+  await expect(page.locator('html')).toHaveClass(/dark/)
   const a11y = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(a11y.violations).toEqual([])
-  await page.getByRole('button', { name: /After hours/ }).click()
-  await expect(page.locator('html')).toHaveClass(/dark/)
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
@@ -192,7 +187,7 @@ test('organization member import/edit/remove, matches, balanced groups, moves, o
   await expect(page.getByRole('link', { name: 'Verify', exact: true }).first()).toBeVisible()
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Export outcomes' }).click()
-  expect((await download).suggestedFilename()).toBe('impactx-learning-outcomes.csv')
+  expect((await download).suggestedFilename()).toBe('sevasetu-learning-outcomes.csv')
   await page.setViewportSize({ width: 375, height: 812 })
   await page.screenshot({ path: 'docs/screenshots/organization-mobile.png', fullPage: true })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(

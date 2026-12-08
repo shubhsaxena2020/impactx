@@ -291,7 +291,7 @@ export function MatchExplorer({ organization = false }: { organization?: boolean
         <div>
           <p className="eyebrow">
             <Sparkles size={13} />
-            THE IMPACTX ENGINE
+            THE SEVASETU ENGINE
           </p>
           <h2>
             {query.loading ? 'Connecting the dots…' : 'A thoughtful match. An explained score.'}

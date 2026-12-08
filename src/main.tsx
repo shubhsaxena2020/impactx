@@ -1,8 +1,11 @@
 import { StrictMode, Component } from 'react'
 import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@fontsource-variable/manrope'
-import '@fontsource-variable/space-grotesk'
+import '@fontsource/poppins/400.css'
+import '@fontsource/poppins/500.css'
+import '@fontsource/poppins/600.css'
+import '@fontsource/poppins/700.css'
+import '@fontsource/poppins/800.css'
 import './index.css'
 import App from './App'
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: string }> {
@@ -16,7 +19,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: string }
         <h1>Let’s get you back on track.</h1>
         <p>{this.state.error}</p>
         <button className="chip" onClick={() => window.location.reload()}>
-          Reload ImpactX
+          Reload SevaSetu
         </button>
       </main>
     ) : (

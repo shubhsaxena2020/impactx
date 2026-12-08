@@ -17,13 +17,13 @@ export default function Constellation({ compact = false }: { compact?: boolean }
       gl={{ antialias: true, alpha: true }}
     >
       <ambientLight intensity={1.8} />
-      <pointLight position={[3, 4, 5]} intensity={45} color="#e4ffae" />
-      <pointLight position={[-3, -2, 3]} intensity={15} color="#79aa86" />
+      <pointLight position={[3, 4, 5]} intensity={45} color="#4c86f6" />
+      <pointLight position={[-3, -2, 3]} intensity={15} color="#fc034d" />
       <Float speed={1.5} rotationIntensity={0.4} floatIntensity={0.6}>
         <mesh>
           <icosahedronGeometry args={[compact ? 0.85 : 1, 3]} />
           <MeshDistortMaterial
-            color="#d4f77d"
+            color="#b426ff"
             roughness={0.28}
             metalness={0.45}
             distort={0.15}
@@ -32,16 +32,16 @@ export default function Constellation({ compact = false }: { compact?: boolean }
         </mesh>
         <mesh rotation={[0.7, 0.3, 0.2]}>
           <torusGeometry args={[1.45, 0.014, 12, 100]} />
-          <meshStandardMaterial color="#d4f77d" transparent opacity={0.7} />
+          <meshStandardMaterial color="#b426ff" transparent opacity={0.7} />
         </mesh>
         {nodes.map((p, i) => (
           <group key={i}>
-            <Line points={[[0, 0, 0], p]} color="#8da97f" lineWidth={1} transparent opacity={0.4} />
+            <Line points={[[0, 0, 0], p]} color="#8f5be8" lineWidth={1} transparent opacity={0.4} />
             <Float speed={1 + i * 0.15} floatIntensity={0.3}>
               <mesh position={p}>
                 <sphereGeometry args={[0.18 + (i % 2) * 0.06, 24, 24]} />
                 <meshStandardMaterial
-                  color={i % 2 ? '#eaf3dd' : '#78967a'}
+                  color={i % 2 ? '#fc69a1' : '#4c86f6'}
                   roughness={0.35}
                   metalness={0.4}
                 />
@@ -50,7 +50,7 @@ export default function Constellation({ compact = false }: { compact?: boolean }
           </group>
         ))}
       </Float>
-      <Sparkles count={compact ? 20 : 45} scale={[7, 5, 3]} size={2} speed={0.3} color="#c3daab" />
+      <Sparkles count={compact ? 20 : 45} scale={[7, 5, 3]} size={2} speed={0.3} color="#b9a2ff" />
       <OrbitControls
         autoRotate
         autoRotateSpeed={0.45}

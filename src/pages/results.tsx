@@ -66,8 +66,8 @@ function CertificateCard({ certificate }: { certificate: Certificate }) {
           <QRCodeSVG
             value={url}
             size={90}
-            bgColor="#f4f6eb"
-            fgColor="#192414"
+            bgColor="#f8f6ff"
+            fgColor="#211630"
             title="Certificate verification QR code"
           />
         </Link>
@@ -212,7 +212,7 @@ export function SessionResults() {
           options={{
             particleCount: 80,
             spread: 75,
-            colors: ['#d4f77d', '#84a368', '#ffffff'],
+            colors: ['#b426ff', '#fc034d', '#ffffff'],
             disableForReducedMotion: true,
           }}
         />
@@ -389,14 +389,14 @@ export function VerifyCertificate() {
       <PageTitle
         eyebrow="PROGRESS WITH PROOF"
         title={query.error ? 'Let’s check that link.' : 'A step forward. Verified.'}
-        description="Public certificate verification · ImpactX browser demo"
+        description="Public certificate verification · SevaSetu browser demo"
       />
       {query.loading ? (
         <Loading />
       ) : query.error || !query.value ? (
         <>
           <ErrorState message={query.error || 'Certificate not found.'} />
-          <ArrowLink to="/">Back to ImpactX</ArrowLink>
+          <ArrowLink to="/">Back to SevaSetu</ArrowLink>
         </>
       ) : (
         <>
@@ -412,7 +412,7 @@ export function VerifyCertificate() {
           </Panel>
           <CertificateCard certificate={query.value} />
           <div className="row wrap certificate-actions">
-            <ArrowLink to="/">Explore ImpactX</ArrowLink>
+            <ArrowLink to="/">Explore SevaSetu</ArrowLink>
             <Button variant="outline" onClick={() => window.print()}>
               <Printer size={15} />
               Print certificate

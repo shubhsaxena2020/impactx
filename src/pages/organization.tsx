@@ -608,7 +608,7 @@ function downloadCSV(content: string) {
   const url = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8;' }))
   const anchor = document.createElement('a')
   anchor.href = url
-  anchor.download = 'impactx-learning-outcomes.csv'
+  anchor.download = 'sevasetu-learning-outcomes.csv'
   anchor.click()
   URL.revokeObjectURL(url)
 }

@@ -1,7 +1,7 @@
 export type Role = 'guide' | 'learner' | 'org'
 export type Level = 'Beginner' | 'Intermediate' | 'Advanced'
 export type Mode = 'online' | 'in-person'
-export type Theme = 'dark' | 'light'
+export type Theme = 'dark'
 export interface Account {
   id: string
   name: string

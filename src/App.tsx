@@ -18,7 +18,7 @@ function RouteEffects() {
   useEffect(() => {
     window.scrollTo(0, 0)
     const path = location.pathname.split('/').filter(Boolean).at(-1) ?? 'Potential, connected'
-    document.title = `ImpactX — ${path.charAt(0).toUpperCase() + path.slice(1)}`
+    document.title = `SevaSetu — ${path.charAt(0).toUpperCase() + path.slice(1)}`
   }, [location.pathname])
   return null
 }

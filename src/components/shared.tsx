@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense } from 'react'
+import { Component, lazy, Suspense, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
   ArrowRight,
@@ -20,14 +20,11 @@ import { cn } from '@/lib/utils'
 export { Button }
 const Constellation = lazy(() => import('./three-scene'))
 export function Logo() {
+  const [hasLogo, setHasLogo] = useState(true)
   return (
-    <Link to="/" className="logo" aria-label="ImpactX home">
-      <span className="logo-symbol">
-        i<span>✳</span>
-      </span>
-      <span>
-        impact<span className="accent">x</span>
-      </span>
+    <Link to="/" className="logo" aria-label="SevaSetu home">
+      {hasLogo && <img src="/logo.png" alt="" width="32" height="32" onError={() => setHasLogo(false)} />}
+      <span>Seva<span className="accent">Setu</span></span>
     </Link>
   )
 }
@@ -302,7 +299,7 @@ function SceneFallback() {
   return (
     <div
       className="scene-fallback"
-      aria-label="Learners connected through the ImpactX matching core"
+      aria-label="Learners connected through the SevaSetu matching core"
     >
       <span>YOU</span>
       <div className="core-static">✳</div>

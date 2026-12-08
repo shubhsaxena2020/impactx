@@ -156,18 +156,18 @@ export function seedDatabase(): Database {
       {
         id: 'demo-guide',
         name: 'Aarav Sharma',
-        email: 'aarav@impactx.example',
+        email: 'aarav@sevasetu.example',
         role: 'guide',
         guideId: 'guide-1',
       },
       {
         id: 'demo-new-guide',
         name: 'Shubh Kumar',
-        email: 'shubh@impactx.example',
+        email: 'shubh@sevasetu.example',
         role: 'guide',
         guideId: 'guide-new',
       },
-      { id: 'demo-learner', name: 'Sneha Kapoor', email: 'sneha@impactx.example', role: 'learner' },
+      { id: 'demo-learner', name: 'Sneha Kapoor', email: 'sneha@sevasetu.example', role: 'learner' },
       {
         id: 'demo-org',
         name: 'Ritika Sharma',
@@ -232,14 +232,14 @@ export function seedDatabase(): Database {
         ],
         nextSteps: ['Build a small expense tracker', 'Practice functions for 15 minutes daily'],
         progress: 35,
-        certificateId: 'IX-DEMO-2026',
+        certificateId: 'SS-DEMO-2026',
         attendance: [],
         rate: 0,
       },
     ],
     certificates: [
       {
-        id: 'IX-DEMO-2026',
+        id: 'SS-DEMO-2026',
         sessionId: 'session-demo',
         recipient: 'Sneha Kapoor',
         subject: 'Python foundations',

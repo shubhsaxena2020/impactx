@@ -1,8 +1,8 @@
-# ImpactX backend contract
+# SevaSetu backend contract
 
 This is the HTTP mapping of **every method currently implemented in `src/api/index.ts`**. There is no HTTP server in this application. Components call the typed asynchronous API module; replacing that module with a fetch adapter is the integration seam. All calls take 200–900 ms and return cloned typed objects or reject with `ApiError { status, message }`.
 
-The mock stores a versioned database under `impactx.v1` in localStorage. Writes read the latest database after latency so overlapping requests within one tab do not overwrite a captured stale snapshot. It is a single-device demo, not an authentication or real-time service. Times are epoch milliseconds; weekly slots are in IST; money is nonnegative rupees per session. JSON request/response unless specified below. There is no pagination in the current implementation.
+The mock stores a versioned database under `sevasetu.v1` in localStorage. Writes read the latest database after latency so overlapping requests within one tab do not overwrite a captured stale snapshot. It is a single-device demo, not an authentication or real-time service. Times are epoch milliseconds; weekly slots are in IST; money is nonnegative rupees per session. JSON request/response unless specified below. There is no pagination in the current implementation.
 
 ## Types
 
@@ -286,7 +286,7 @@ Groups use deterministic balanced buckets: sort by level and stable member ID; c
 
 Recreating groups is blocked while organization sessions remain accepted/active. Group sessions are explicitly simulated: scheduled one day ahead; the admin records attendance then can press Complete demo session, which creates a practice summary, next steps, and attendee certificates. They can also open the room and hand off to its guide demo account. Completing through the guide summary path also issues certificates to recorded attendees. Completed sessions retain their attendance IDs.
 
-CSV columns: Group, Member, Email, Level, Guide, Progress, Attendance, Certificates. Each current member has one row per current group membership; progress is the group’s highest recorded session progress, attendance is the number of sessions attended, certificates is that member’s issued count. Values are quoted, inner quotes doubled, rows use CRLF. The UI downloads this string as `impactx-learning-outcomes.csv`.
+CSV columns: Group, Member, Email, Level, Guide, Progress, Attendance, Certificates. Each current member has one row per current group membership; progress is the group’s highest recorded session progress, attendance is the number of sessions attended, certificates is that member’s issued count. Values are quoted, inner quotes doubled, rows use CRLF. The UI downloads this string as `sevasetu-learning-outcomes.csv`.
 
 ## Polling and replacement notes
 

@@ -15,7 +15,6 @@ import type {
   Session,
   SessionSummary,
   Snapshot,
-  Theme,
 } from './types'
 export * from './types'
 export { SUBJECTS, LANGUAGES, LEVELS, SLOTS } from './seed'
@@ -29,7 +28,7 @@ export class ApiError extends Error {
     this.name = 'ApiError'
   }
 }
-const KEY = 'impactx.v1'
+const KEY = 'sevasetu.v1'
 const id = (prefix: string) => `${prefix}-${crypto.randomUUID().slice(0, 12)}`
 function read(): Database {
   let raw: string | null
@@ -179,7 +178,7 @@ export const api = {
         a = {
           id: id('account'),
           name: g.name,
-          email: `${guideId}@impactx.example`,
+          email: `${guideId}@sevasetu.example`,
           role: 'guide',
           guideId,
         }
@@ -220,11 +219,6 @@ export const api = {
     request((db) => {
       db.currentAccountId = null
       return snapshot(db)
-    }),
-  setTheme: (theme: Theme) =>
-    request((db) => {
-      db.theme = theme
-      return theme
     }),
   reset: () =>
     request((db) => {
@@ -473,7 +467,7 @@ export const api = {
       Object.assign(s, input, { status: 'completed', endedAt: Date.now() })
       const guide = ownGuide(db)
       guide.sessions++
-      const certId = id('IX').toUpperCase()
+      const certId = id('SS').toUpperCase()
       s.certificateId = certId
       db.certificates.push({
         id: certId,
@@ -488,7 +482,7 @@ export const api = {
         for (const memberId of s.attendance) {
           const m = found(o.members.find((m) => m.id === memberId))
           db.certificates.push({
-            id: id('IX').toUpperCase(),
+            id: id('SS').toUpperCase(),
             sessionId: s.id,
             recipient: m.name,
             subject: s.goal,
@@ -716,7 +710,7 @@ export const api = {
       for (const memberId of s.attendance) {
         const m = found(o.members.find((m) => m.id === memberId))
         db.certificates.push({
-          id: id('IX').toUpperCase(),
+          id: id('SS').toUpperCase(),
           sessionId: s.id,
           recipient: m.name,
           subject: s.goal,

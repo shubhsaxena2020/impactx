@@ -31,7 +31,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     void refresh()
   }, [refresh])
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', data?.theme !== 'light')
+    document.documentElement.classList.add('dark')
   }, [data?.theme])
   useEffect(() => {
     const refreshOnFocus = () => {

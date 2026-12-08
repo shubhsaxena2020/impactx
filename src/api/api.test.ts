@@ -16,7 +16,7 @@ describe('persisted mock REST workflows', () => {
     const first = await run(api.bootstrap())
     expect(first.guides).toHaveLength(40)
     expect(first.organization.members).toHaveLength(30)
-    expect(JSON.parse(localStorage.getItem('impactx.v1')!).organizations).toHaveLength(3)
+    expect(JSON.parse(localStorage.getItem('sevasetu.v1')!).organizations).toHaveLength(3)
     await run(api.login('demo-learner'))
     expect((await run(api.bootstrap())).account?.id).toBe('demo-learner')
     expect((await run(api.guides({ pricing: 'free' }))).every((g) => g.rate === 0)).toBe(true)

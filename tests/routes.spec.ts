@@ -10,7 +10,7 @@ test('all routes render at 375px with no page errors, overflow or external runti
   const external: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('request', (r) => {
-    if (/^https?:/.test(r.url()) && !r.url().startsWith('http://127.0.0.1:5173'))
+    if (/^https?:/.test(r.url()) && !r.url().startsWith('http://127.0.0.1:5180'))
       external.push(r.url())
   })
   for (const path of [
@@ -18,7 +18,7 @@ test('all routes render at 375px with no page errors, overflow or external runti
     '/login',
     '/guides',
     '/guides/guide-1',
-    '/verify/IX-DEMO-2026',
+    '/verify/SS-DEMO-2026',
     '/unknown',
   ]) {
     await page.goto(path)
@@ -66,10 +66,10 @@ test('all routes render at 375px with no page errors, overflow or external runti
   expect(errors).toEqual([])
   expect(external).toEqual([])
 })
-test('public and learner pages meet automated WCAG AA checks in both themes', async ({ page }) => {
+test('public and learner pages meet automated WCAG AA checks in dark mode', async ({ page }) => {
   test.setTimeout(180000)
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  for (const path of ['/', '/login', '/guides', '/guides/guide-1', '/verify/IX-DEMO-2026']) {
+  for (const path of ['/', '/login', '/guides', '/guides/guide-1', '/verify/SS-DEMO-2026']) {
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     if (path === '/guides') await expect(page.locator('.guide-card')).toHaveCount(40)
@@ -90,13 +90,6 @@ test('public and learner pages meet automated WCAG AA checks in both themes', as
   await page.goto('/login')
   await page.getByRole('button', { name: 'Learner Sneha Kapoor', exact: true }).click()
   await expect(page).not.toHaveURL(/login/)
-  for (const theme of ['After hours', 'Daylight']) {
-    await page.goto('/settings')
-    await page.getByRole('button', { name: new RegExp(theme) }).click()
-    await expect(page.getByRole('button', { name: new RegExp(theme) })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
     for (const path of [
       '/learn/start',
       '/learn/match',
@@ -115,8 +108,7 @@ test('public and learner pages meet automated WCAG AA checks in both themes', as
           id: v.id,
           nodes: v.nodes.map((n) => ({ target: n.target, summary: n.failureSummary })),
         })),
-        `${path} ${theme}`,
+        path,
       ).toEqual([])
     }
-  }
 })

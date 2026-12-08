@@ -6,8 +6,6 @@ import {
   GraduationCap,
   HeartHandshake,
   Building2,
-  Sun,
-  Moon,
   RotateCcw,
   LogOut,
   ShieldCheck,
@@ -67,11 +65,11 @@ export function Login() {
         <div className="auth-quote">
           <span>“</span>
           <p>The right conversation can change the direction of your day. Sometimes, your life.</p>
-          <small className="muted">The idea behind ImpactX</small>
+          <small className="muted">The idea behind SevaSetu</small>
         </div>
         <Pill>
           <ShieldCheck size={14} />
-          Browser-only demo · No password needed
+          Demo accounts · No password needed
         </Pill>
       </div>
       <Panel className="auth-panel">
@@ -164,7 +162,7 @@ export function Login() {
               })}
             </div>
             <p className="small muted">
-              All activity is simulated and persists in this browser. Switch accounts to experience
+              Sessions are simulated and saved in this browser. AI assistance uses a model when available. Switch accounts to experience
               both sides of a request.
             </p>
           </>
@@ -182,7 +180,7 @@ export function Settings() {
       <PageTitle
         eyebrow="MAKE IT YOURS"
         title="Your space, your way."
-        description="Profile, appearance, and a fresh start whenever you need one."
+        description="Your profile and a fresh start whenever you need one."
       />
       <div className="settings-grid">
         <Panel>
@@ -212,27 +210,6 @@ export function Settings() {
               <LogOut size={16} />
               Log out
             </Button>
-          </div>
-        </Panel>
-        <Panel>
-          <h2>Appearance</h2>
-          <p className="muted">A comfortable space for your next breakthrough.</p>
-          <div className="theme-options">
-            {(['dark', 'light'] as const).map((theme) => (
-              <button
-                key={theme}
-                aria-pressed={data?.theme === theme}
-                className={data?.theme === theme ? 'selected' : ''}
-                disabled={busy}
-                onClick={() => void act(() => api.setTheme(theme))}
-              >
-                {theme === 'dark' ? <Moon /> : <Sun />}
-                <strong>{theme === 'dark' ? 'After hours' : 'Daylight'}</strong>
-                <small className="muted">
-                  {theme === 'dark' ? 'Charcoal & lime' : 'Paper & forest'}
-                </small>
-              </button>
-            ))}
           </div>
         </Panel>
         <Panel>

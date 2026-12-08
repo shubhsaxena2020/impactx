@@ -1,4 +1,4 @@
-# ImpactX implementation and verification plan
+# SevaSetu implementation and verification plan
 
 The supplied BRIEF.md is the approved product specification. Execution is autonomous, in this repository, on main; no deployment, remote, or push.
 

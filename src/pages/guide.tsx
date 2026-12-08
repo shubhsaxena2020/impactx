@@ -110,7 +110,7 @@ export function GuideOnboarding() {
               options={{
                 particleCount: 90,
                 spread: 85,
-                colors: ['#d4f77d', '#8fab72', '#ffffff'],
+                colors: ['#b426ff', '#4c86f6', '#ffffff'],
                 disableForReducedMotion: true,
               }}
             />

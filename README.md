@@ -1,4 +1,4 @@
-# ImpactX
+# SevaSetu
 
 A complete browser-only learning marketplace for individuals, guides and organizations. Includes explained matching, balanced learning circles, session requests, a mock call room, progress, QR certificates and organization exports. No backend, API keys, external runtime services or real device calls.
 
@@ -19,7 +19,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The Playwright tests launch/reuse Vite on port 5173. Screenshots are saved under `docs/screenshots/`. Playwright artifacts/reports are ignored by git.
+The Playwright tests launch/reuse Vite on port 5180. Screenshots are saved under `docs/screenshots/`. Playwright artifacts/reports are ignored by git.
 
 ## Demo accounts and connected journeys
 

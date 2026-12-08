@@ -22,6 +22,7 @@ import { BentoGrid } from '@/components/ui/bento-grid'
 import { Marquee } from '@/components/ui/marquee'
 import { Logo, ArrowLink, Avatar, Pill, Scene } from '@/components/shared'
 import { useApp } from '@/store'
+import { HeroWaves } from '@/components/hero-waves'
 const paths = [
   {
     title: 'For the curious',
@@ -59,7 +60,7 @@ function Connection() {
       </div>
       <div className="connection-core" ref={b}>
         <Sparkles />
-        <span>ImpactX engine</span>
+        <span>SevaSetu engine</span>
       </div>
       <div className="connection-node" ref={c}>
         <HeartHandshake />
@@ -71,17 +72,17 @@ function Connection() {
             containerRef={container}
             fromRef={a}
             toRef={b}
-            gradientStartColor="#d4f77d"
-            gradientStopColor="#7f9c64"
-            pathColor="#7b8c76"
+            gradientStartColor="#b426ff"
+            gradientStopColor="#1576fc"
+            pathColor="#7c3ea8"
           />
           <AnimatedBeam
             containerRef={container}
             fromRef={b}
             toRef={c}
-            gradientStartColor="#d4f77d"
-            gradientStopColor="#7f9c64"
-            pathColor="#7b8c76"
+            gradientStartColor="#b426ff"
+            gradientStopColor="#1576fc"
+            pathColor="#7c3ea8"
           />
         </>
       )}
@@ -148,21 +149,24 @@ export default function Landing() {
   return (
     <>
       <section className="hero container">
+        <HeroWaves />
         <div className="hero-copy">
           <p className="eyebrow">
             <span className="status-dot" />
-            GOOD PEOPLE. REAL POSSIBILITIES.
+            TEAM STRANGERS · AI KAUSHAL 2026
           </p>
+          <div className="hero-wordmark"><Logo /></div>
           <h1>
             You have potential.
             <br />
             Find your <span className="serif-word">people.</span>
           </h1>
           <p className="hero-description">
-            Someone knows the way forward.
+            A bridge between what you know and what comes next.
             <br />
-            Meet the guide who helps you find yours.
+            AI finds the connection. People make the difference.
           </p>
+          <p className="hero-location">8–9 DECEMBER 2026 <span>✦</span> IIIT LUCKNOW</p>
           <div className="row hero-actions">
             <ArrowLink to="/learn/start">I want to learn</ArrowLink>
             <ArrowLink to="/login?role=guide" secondary>
@@ -199,7 +203,7 @@ export default function Landing() {
             <Sparkles size={22} />
             <div>
               <strong>A good fit. Explained.</strong>
-              <p className="small muted">More than an algorithm.</p>
+              <p className="small muted">AI suggests. You decide.</p>
             </div>
           </div>
           <span className="scene-caption">A network built around you. Drag to explore ↗</span>
@@ -259,7 +263,7 @@ export default function Landing() {
             community.
           </p>
         </div>
-        <div className="path-tabs" role="tablist" aria-label="How ImpactX works">
+        <div className="path-tabs" role="tablist" aria-label="How SevaSetu works">
           {paths.map((p, i) => (
             <button
               key={p.title}
@@ -447,7 +451,7 @@ export default function Landing() {
           <Link to="/login?role=org">For organizations</Link>
         </div>
         <p className="small muted">
-          © {new Date().getFullYear()} ImpactX. A browser demo built for possibility.
+          © {new Date().getFullYear()} SevaSetu · Team Strangers. Bridge of service.
         </p>
       </footer>
     </>
