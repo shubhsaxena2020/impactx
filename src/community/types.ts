@@ -14,6 +14,32 @@ export interface Organisation {
   name: string
   district: string
   kind: string
+  // Optional fields added by onboarding (additive, store version unchanged).
+  about?: string
+  website?: string
+  contactName?: string
+  contactRole?: string
+  contactPhone?: string
+  email?: string
+  causes?: Cause[]
+}
+export interface PastVolunteering {
+  id: string
+  title: string
+  organisation: string
+  place: string
+  from: string
+  to: string
+  current: boolean
+  summary: string
+}
+export interface EducationEntry {
+  id: string
+  school: string
+  level: string
+  field: string
+  from: string
+  to: string
 }
 export interface Shift {
   id: string
@@ -67,6 +93,63 @@ export interface Volunteer {
   maskedId: string
   collegeId: boolean
   confirmedHours: number
+  // Optional fields added by onboarding (additive, store version unchanged).
+  email?: string
+  headline?: string
+  bio?: string
+  experience?: PastVolunteering[]
+  education?: EducationEntry[]
+  photo?: string
+  activities?: string[]
+  languageLevels?: Record<string, string>
+  weekdays?: string[]
+  timeSlots?: string[]
+  hoursPerWeek?: number
+  phone?: string
+  profileLive?: boolean
+}
+/** Wizard progress for the volunteer profile, kept in the store so a reload does not lose it. */
+export interface ProfileDraft {
+  cause: Cause | ''
+  activities: string[]
+  skills: string[]
+  headline: string
+  experience: PastVolunteering[]
+  education: EducationEntry[]
+  languages: { name: string; level: string }[]
+  bio: string
+  weekdays: string[]
+  timeSlots: string[]
+  hoursPerWeek: number
+  travelKm: number
+  mode: 'on-site' | 'online' | 'either'
+  age: string
+  gender: 'woman' | 'man' | 'other'
+  guardianConsent: boolean
+  district: string
+  locality: string
+  phone: string
+  photo: string
+  skipped: string[]
+}
+export interface OrgDraft {
+  name: string
+  kind: string
+  district: string
+  about: string
+  website: string
+  causes: Cause[]
+  contactName: string
+  contactRole: string
+  contactPhone: string
+}
+export interface OnboardingState {
+  email: string
+  accounts: { email: string; role: AccountRole }[]
+  volunteerId?: string
+  orgId?: string
+  profile?: ProfileDraft
+  org?: OrgDraft
 }
 export interface Assignment {
   id: string
@@ -113,4 +196,5 @@ export interface CommunityState {
   certificates: Certificate[]
   help: HelpTask[]
   notices: Notice[]
+  onboarding?: OnboardingState
 }
