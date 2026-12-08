@@ -1,89 +1,10 @@
-import { useEffect } from 'react'
-import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router'
+﻿import { useEffect } from 'react'
+import { BrowserRouter, Link, Outlet, Route, Routes, useLocation } from 'react-router'
 import { MotionConfig } from 'motion/react'
 import { Toaster } from 'sonner'
-import { AppProvider, useApp } from './store'
-import { Protected, Shell } from './components/shell'
-import { ArrowLink, PageTitle } from './components/shared'
-import Landing from './pages/landing'
-import { Login, Settings } from './pages/accounts'
-import { Marketplace, GuideProfile } from './pages/marketplace'
-import { GuideDashboard, GuideListing, GuideOnboarding } from './pages/guide'
-import { LearnerStart, MatchExplorer } from './pages/learner'
-import { SessionRoom } from './pages/session'
-import { LearningResults, SessionResults, VerifyCertificate } from './pages/results'
-import { OrgDashboard, OrgGroups, OrgPeople, OrgStart } from './pages/organization'
-function RouteEffects() {
-  const location = useLocation()
-  useEffect(() => {
-    window.scrollTo(0, 0)
-    const path = location.pathname.split('/').filter(Boolean).at(-1) ?? 'Potential, connected'
-    document.title = `SevaSetu — ${path.charAt(0).toUpperCase() + path.slice(1)}`
-  }, [location.pathname])
-  return null
-}
-function Notifications() {
-  const { data } = useApp()
-  return <Toaster richColors theme={data?.theme ?? 'dark'} position="bottom-right" closeButton />
-}
-function NotFound() {
-  return (
-    <div className="container not-found">
-      <p className="eyebrow">404 · A DIFFERENT DIRECTION</p>
-      <PageTitle
-        title="A little off the beaten path."
-        description="This page isn’t here. Your next possibility still is."
-      />
-      <div className="row wrap">
-        <ArrowLink to="/">Back to the beginning</ArrowLink>
-        <Link className="text-link" to="/guides">
-          Explore guides ↗
-        </Link>
-      </div>
-    </div>
-  )
-}
-export default function App() {
-  return (
-    <BrowserRouter>
-      <MotionConfig reducedMotion="user">
-        <AppProvider>
-          <RouteEffects />
-          <Routes>
-            <Route element={<Shell />}>
-              <Route index element={<Landing />} />
-              <Route path="login" element={<Login />} />
-              <Route path="guides" element={<Marketplace />} />
-              <Route path="guides/:id" element={<GuideProfile />} />
-              <Route path="verify/:id" element={<VerifyCertificate />} />
-              <Route element={<Protected />}>
-                <Route path="settings" element={<Settings />} />
-                <Route path="session/:id" element={<SessionRoom />} />
-                <Route path="results/:sessionId" element={<SessionResults />} />
-              </Route>
-              <Route element={<Protected role="guide" />}>
-                <Route path="guide/onboarding" element={<GuideOnboarding />} />
-                <Route path="guide/listing" element={<GuideListing />} />
-                <Route path="guide/dashboard" element={<GuideDashboard />} />
-              </Route>
-              <Route element={<Protected role="learner" />}>
-                <Route path="learn/start" element={<LearnerStart />} />
-                <Route path="learn/match" element={<MatchExplorer />} />
-                <Route path="learn/results" element={<LearningResults />} />
-              </Route>
-              <Route element={<Protected role="org" />}>
-                <Route path="org/start" element={<OrgStart />} />
-                <Route path="org/people" element={<OrgPeople />} />
-                <Route path="org/match" element={<MatchExplorer organization />} />
-                <Route path="org/groups" element={<OrgGroups />} />
-                <Route path="org/dashboard" element={<OrgDashboard />} />
-              </Route>
-              <Route path="*" element={<NotFound />} />
-            </Route>
-          </Routes>
-          <Notifications />
-        </AppProvider>
-      </MotionConfig>
-    </BrowserRouter>
-  )
-}
+import { CommunityProvider, useCommunity } from './community/store'
+import { Accounts, Landing, Marketplace, ProjectDetail, WorkspacePlaceholder } from './community/pages'
+import { Logo, PageTitle } from './components/shared'
+function Shell(){const {state}=useCommunity();const location=useLocation();useEffect(()=>{window.scrollTo(0,0);document.title='SevaSetu · Community volunteering'},[location.pathname]);return <div className="public-app"><a className="skip-link" href="#main">Skip to content</a><header className="community-header container"><Logo/><nav aria-label="Main navigation"><Link to="/projects">Projects</Link><Link to="/volunteer/match">Find my project</Link><Link to="/org/post">Post a project</Link><Link to="/help">Ask for help</Link><Link to="/login">{state.account?'Switch account':'Demo accounts'}</Link></nav></header><main id="main" className={location.pathname==='/'?'public-main':'container community-main'}><Outlet/></main><footer className="container community-footer">SevaSetu · Team Strangers · AI Kaushal UC16 <span>Local demo · AI suggests, you decide</span></footer><Toaster theme="dark" richColors/></div>}
+export default function App(){return <BrowserRouter><MotionConfig reducedMotion="user"><CommunityProvider><Routes><Route element={<Shell/>}><Route index element={<Landing/>}/><Route path="login" element={<Accounts/>}/><Route path="projects" element={<Marketplace/>}/><Route path="projects/:id" element={<ProjectDetail/>}/>{['org/post','org/dashboard','org/team/:id','volunteer/match','volunteer/dashboard','volunteer/onboarding','help','verify/:id'].map(path=><Route key={path} path={path} element={<WorkspacePlaceholder title={path.startsWith('org')?'Organisation workspace':path==='help'?'Ask for help':'Volunteer workspace'}/>}/>)}<Route path="*" element={<><PageTitle title="Page not found"/><Link to="/">Back home</Link></>}/></Route></Routes></CommunityProvider></MotionConfig></BrowserRouter>}
+
