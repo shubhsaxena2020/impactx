@@ -30,7 +30,7 @@ test('375px routes have no overflow, runtime errors, external requests or course
     external: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('request', (r) => {
-    if (/^https?:/.test(r.url()) && !r.url().startsWith('http://127.0.0.1:5180/'))
+    if (/^https?:/.test(r.url()) && !r.url().startsWith(`http://127.0.0.1:${process.env.PW_PORT ?? '5180'}/`))
       external.push(r.url())
   })
   async function check(path: string) {

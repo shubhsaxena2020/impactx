@@ -62,7 +62,8 @@
 /* checkboxes */
 .sv-light .ob-check-wrap { display: flex; flex-direction: column; gap: 6px; }
 .sv-light .ob-check { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; line-height: 1.5; cursor: pointer; min-height: 44px; padding: 8px 0; }
-.sv-light .ob-check-input { position: absolute; opacity: 0; width: 24px; height: 24px; margin: 0; }
+.sv-light .ob-check { position: relative; }
+.sv-light .ob-check-input { position: absolute; left: 0; top: 9px; z-index: 1; opacity: 0; width: 26px; height: 26px; margin: 0; cursor: pointer; }
 .sv-light .ob-check-box { flex: 0 0 26px; width: 26px; height: 26px; border: 2px solid var(--sv-line-strong); border-radius: 7px; background: #fff; display: grid; place-items: center; color: #fff; margin-top: 0; transition: background .15s, border-color .15s; }
 .sv-light .ob-check-box svg { opacity: 0; transform: scale(0.6); transition: opacity .15s, transform .15s; }
 .sv-light .ob-check-input:checked + .ob-check-box { background: var(--sv-grad-btn); border-color: transparent; }
@@ -184,7 +185,8 @@ dialog.ob-modal .sv-input[aria-invalid='true'] { border-color: #c4123f; }
 dialog.ob-modal .ob-select { appearance: none; padding-right: 40px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2314142b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
 dialog.ob-modal .ob-icon-btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #c9c9d6; background: #fff; color: #6d28d9; display: grid; place-items: center; }
 dialog.ob-modal .ob-check { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; padding: 8px 0; cursor: pointer; }
-dialog.ob-modal .ob-check-input { position: absolute; opacity: 0; width: 24px; height: 24px; margin: 0; }
+dialog.ob-modal .ob-check { position: relative; }
+dialog.ob-modal .ob-check-input { position: absolute; left: 0; top: 9px; z-index: 1; opacity: 0; width: 26px; height: 26px; margin: 0; cursor: pointer; }
 dialog.ob-modal .ob-check-box { flex: 0 0 26px; width: 26px; height: 26px; border: 2px solid #c9c9d6; border-radius: 7px; background: #fff; display: grid; place-items: center; color: #fff; }
 dialog.ob-modal .ob-check-box svg { opacity: 0; }
 dialog.ob-modal .ob-check-input:checked + .ob-check-box { background: linear-gradient(45deg, #c2003c 0%, #8a1ccc 33%, #3567c8 66%, #0f5bd0 100%); border-color: transparent; }
