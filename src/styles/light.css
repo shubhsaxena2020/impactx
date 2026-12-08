@@ -2,43 +2,21 @@
    Scope everything under .sv-light so the 3D intro at / keeps its own dark styling. */
 .sv-light {
   --sv-bg: #ffffff;
-  --sv-bg-soft: #f7f7fb; /* page wash, card hover */
+  --sv-bg-soft: #f7f7fb;        /* page wash, card hover */
   --sv-surface: #ffffff;
-  --sv-line: #e4e4ee; /* hairline borders */
-  --sv-line-strong: #c9c9d6; /* input borders */
-  --sv-ink: #14142b; /* headings, body */
-  --sv-ink-2: #4a4a63; /* secondary text */
-  --sv-ink-3: #6e6e86; /* captions (AA on white) */
-  --sv-accent: #6d28d9; /* text links, checks, focus (solid stand-in for the gradient, AA on white) */
-  --sv-accent-soft: #f1ebff; /* selected chip / card tint */
+  --sv-line: #e4e4ee;           /* hairline borders */
+  --sv-line-strong: #c9c9d6;    /* input borders */
+  --sv-ink: #14142b;            /* headings, body */
+  --sv-ink-2: #4a4a63;          /* secondary text */
+  --sv-ink-3: #6e6e86;          /* captions (AA on white) */
+  --sv-accent: #6d28d9;         /* text links, checks, focus (solid stand-in for the gradient, AA on white) */
+  --sv-accent-soft: #f1ebff;    /* selected chip / card tint */
   --sv-danger: #c4123f;
   --sv-warn-bg: #fff8e6;
-  --sv-grad: linear-gradient(
-    45deg,
-    #fc034d 0%,
-    #b426ff 33%,
-    #4c86f6 66%,
-    #1576fc 100%
-  ); /* signature */
-  --sv-grad-btn: linear-gradient(
-    45deg,
-    #c2003c 0%,
-    #8a1ccc 33%,
-    #3567c8 66%,
-    #0f5bd0 100%
-  ); /* buttons: darker for white text AA */
-  --sv-grad-soft: linear-gradient(
-    135deg,
-    #fde7ef 0%,
-    #f1e6ff 45%,
-    #e3edff 100%
-  ); /* illustration tiles, replaces Upwork mint */
-  --sv-ink-panel: linear-gradient(
-    135deg,
-    #1a0b2e 0%,
-    #251048 50%,
-    #0b1f4d 100%
-  ); /* replaces Upwork black banners */
+  --sv-grad: linear-gradient(45deg, #fc034d 0%, #b426ff 33%, #4c86f6 66%, #1576fc 100%);      /* signature */
+  --sv-grad-btn: linear-gradient(45deg, #c2003c 0%, #8a1ccc 33%, #3567c8 66%, #0f5bd0 100%);  /* buttons: darker for white text AA */
+  --sv-grad-soft: linear-gradient(135deg, #fde7ef 0%, #f1e6ff 45%, #e3edff 100%);              /* illustration tiles, replaces Upwork mint */
+  --sv-ink-panel: linear-gradient(135deg, #1a0b2e 0%, #251048 50%, #0b1f4d 100%);              /* replaces Upwork black banners */
   --sv-radius: 12px;
   --sv-radius-lg: 24px;
   --sv-pill: 999px;
@@ -50,115 +28,36 @@
   font-size: 16px;
   line-height: 1.55;
 }
-.sv-light a:hover {
-  color: inherit;
-}
-.sv-light *:focus-visible {
-  outline: 2px solid var(--sv-accent);
-  outline-offset: 3px;
-}
+.sv-light a:hover { color: inherit; }
+.sv-light *:focus-visible { outline: 2px solid var(--sv-accent); outline-offset: 3px; }
 .sv-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 24px;
-  border-radius: var(--sv-pill);
-  border: 0;
-  background: var(--sv-grad-btn);
-  color: #fff;
-  font-weight: 600;
-  font-size: 16px;
-  transition:
-    filter 0.15s ease,
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 24px; border-radius: var(--sv-pill); border: 0;
+  background: var(--sv-grad-btn); color: #fff; font-weight: 600; font-size: 16px;
+  transition: filter .15s ease, transform .15s ease, box-shadow .15s ease;
 }
-.sv-btn:hover:not(:disabled) {
-  filter: brightness(1.08);
-  box-shadow: 0 6px 18px rgba(138, 28, 204, 0.28);
-  color: #fff;
-}
-.sv-btn:active:not(:disabled) {
-  transform: translateY(1px);
-}
+.sv-btn:hover:not(:disabled) { filter: brightness(1.08); box-shadow: 0 6px 18px rgba(138, 28, 204, .28); color: #fff; }
+.sv-btn:active:not(:disabled) { transform: translateY(1px); }
 .sv-btn-outline {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 22px;
-  border-radius: var(--sv-pill);
-  background: #fff;
-  color: var(--sv-accent);
-  font-weight: 600;
-  font-size: 16px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 22px; border-radius: var(--sv-pill);
+  background: #fff; color: var(--sv-accent); font-weight: 600; font-size: 16px;
   border: 2px solid transparent;
-  background-image: linear-gradient(#fff, #fff), var(--sv-grad);
-  background-origin: border-box;
-  background-clip: padding-box, border-box;
+  background-image: linear-gradient(#fff, #fff), var(--sv-grad); background-origin: border-box; background-clip: padding-box, border-box;
 }
-.sv-btn-outline:hover {
-  background-image: linear-gradient(var(--sv-accent-soft), var(--sv-accent-soft)), var(--sv-grad);
-  color: var(--sv-accent);
-}
-.sv-link {
-  color: var(--sv-accent);
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.sv-grad-text {
-  background: var(--sv-grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+.sv-btn-outline:hover { background-image: linear-gradient(var(--sv-accent-soft), var(--sv-accent-soft)), var(--sv-grad); color: var(--sv-accent); }
+.sv-link { color: var(--sv-accent); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.sv-grad-text { background: var(--sv-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .sv-input {
-  width: 100%;
-  min-height: 48px;
-  padding: 10px 16px;
-  border: 1px solid var(--sv-line-strong);
-  border-radius: var(--sv-radius);
-  background: #fff;
-  color: var(--sv-ink);
-  font-size: 16px;
+  width: 100%; min-height: 48px; padding: 10px 16px; border: 1px solid var(--sv-line-strong);
+  border-radius: var(--sv-radius); background: #fff; color: var(--sv-ink); font-size: 16px;
 }
-.sv-input:hover {
-  border-color: var(--sv-ink-3);
-}
-.sv-input:focus {
-  outline: 2px solid var(--sv-accent);
-  outline-offset: 0;
-  border-color: var(--sv-accent);
-}
-.sv-card {
-  background: var(--sv-surface);
-  border: 1px solid var(--sv-line);
-  border-radius: var(--sv-radius-lg);
-}
+.sv-input:hover { border-color: var(--sv-ink-3); }
+.sv-input:focus { outline: 2px solid var(--sv-accent); outline-offset: 0; border-color: var(--sv-accent); }
+.sv-card { background: var(--sv-surface); border: 1px solid var(--sv-line); border-radius: var(--sv-radius-lg); }
 .sv-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 14px;
-  border: 1px solid var(--sv-line-strong);
-  border-radius: var(--sv-pill);
-  background: #fff;
-  color: var(--sv-ink);
-  font-size: 15px;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px;
+  border: 1px solid var(--sv-line-strong); border-radius: var(--sv-pill); background: #fff; color: var(--sv-ink); font-size: 15px;
 }
-.sv-chip[aria-pressed='true'] {
-  background: var(--sv-accent-soft);
-  border-color: var(--sv-accent);
-  color: var(--sv-accent);
-}
-@media (prefers-reduced-motion: reduce) {
-  .sv-light * {
-    transition: none !important;
-    animation: none !important;
-  }
-}
+.sv-chip[aria-pressed='true'] { background: var(--sv-accent-soft); border-color: var(--sv-accent); color: var(--sv-accent); }
+@media (prefers-reduced-motion: reduce) { .sv-light * { transition: none !important; animation: none !important; } }
