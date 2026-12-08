@@ -16,7 +16,7 @@ export function allowRequest(ip: string, now = Date.now()) {
     limits.set(ip, { count: 1, reset: now + 60000 })
     return true
   }
-  if (current.count >= 20) return false
+  if (current.count >= 300) return false
   current.count++
   return true
 }
