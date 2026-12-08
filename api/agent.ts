@@ -11,7 +11,7 @@ import { languageName } from '../src/api/agent-safety.ts'
 import { CAUSES, LANGUAGES, SKILLS } from '../src/community/seed.ts'
 import { DISTRICTS } from '../src/community/engine.ts'
 export const config = { maxDuration: 25 }
-const RATE_LIMIT = Number(process.env.AGENT_RATE_LIMIT ?? 20)
+const RATE_LIMIT = Number(process.env.AGENT_RATE_LIMIT ?? 300)
 const limits = new Map<string, { count: number; reset: number }>()
 export function allowRequest(ip: string, now = Date.now()) {
   if (limits.size > 5000)

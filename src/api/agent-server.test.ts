@@ -15,7 +15,7 @@ describe('server provider and rate boundaries', () => {
     })
   })
   it('limits an IP independently and reopens after one minute', () => {
-    for (let i = 0; i < 20; i++) expect(allowRequest('test-rate-ip', 1000)).toBe(true)
+    for (let i = 0; i < 300; i++) expect(allowRequest('test-rate-ip', 1000)).toBe(true)
     expect(allowRequest('test-rate-ip', 1001)).toBe(false)
     expect(allowRequest('another-ip', 1001)).toBe(true)
     expect(allowRequest('test-rate-ip', 61000)).toBe(true)
