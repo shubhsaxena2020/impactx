@@ -1840,3 +1840,9 @@
     scroll-behavior: auto !important;
   }
 }
+
+.ix-brand-logo {
+  display: block;
+  height: 34px;
+  width: auto;
+}
