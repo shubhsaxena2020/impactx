@@ -1,0 +1,76 @@
+import { test, expect } from './test'
+import AxeBuilder from '@axe-core/playwright'
+import { reviewCapture } from './ui-review-capture'
+
+async function seriousIssues(page: import('@playwright/test').Page) {
+  const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  return audit.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? ''))
+    .map((v) => ({ id: v.id, targets: v.nodes.map((n) => n.target) }))
+}
+
+test('marketplace search combines words across project fields', async ({ page }) => {
+  await page.goto('/projects')
+  await page.getByRole('searchbox', { name: 'Search', exact: true }).fill('Lucknow digital')
+  await expect(page.getByRole('link', { name: 'Women’s digital confidence desk', exact: true })).toBeVisible()
+})
+
+test('mobile volunteering dialog keeps actions visible while the fields scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/signup/volunteer')
+  await page.getByLabel('First name').fill('Review')
+  await page.getByLabel('Last name').fill('Volunteer')
+  await page.getByLabel('Email', { exact: true }).fill('review@example.com')
+  await page.getByLabel('Password', { exact: true }).fill('longenough1')
+  await page.getByLabel('District').selectOption('Lucknow')
+  await page.getByLabel(/agree to the SevaSetu terms/).check()
+  await page.getByRole('button', { name: 'Create my account' }).click()
+  await expect(page).toHaveURL(/create-profile\/start/)
+  await page.goto('/create-profile/experience')
+  await page.getByRole('button', { name: 'Add volunteering', exact: true }).click()
+  const save = page.getByRole('button', { name: 'Save', exact: true })
+  await reviewCapture(page, 'dialog-actions-mobile', false)
+  expect(await save.evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(812)
+  await save.click()
+  await expect(page.getByText('Enter your role.')).toBeVisible()
+  expect(await save.evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(812)
+  await page.getByLabel('Your role', { exact: true }).fill('Weekend tutor')
+  await page.getByLabel('What did you do?').fill('Helped children practise reading.')
+  expect(await save.evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(812)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Add volunteering', exact: true })).toBeFocused()
+})
+
+test('account menu and modal sheets have usable focus and pass axe', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'Verified volunteer Aarav Sharma', exact: true }).click()
+  const account = page.getByRole('button', { name: 'Account menu for Aarav Sharma', exact: true }).filter({ visible: true })
+  await account.click()
+  await reviewCapture(page, 'account-menu-desktop', false)
+  expect(await seriousIssues(page)).toEqual([])
+  await page.keyboard.press('Escape')
+  await expect(account).toBeFocused()
+  const saathi = page.getByRole('navigation', { name: 'Main' }).filter({ visible: true })
+    .getByRole('button', { name: 'Saathi', exact: true })
+  await saathi.click()
+  await expect(page.getByRole('dialog', { name: 'Saathi', exact: true })).toBeVisible()
+  await reviewCapture(page, 'modal-focus-desktop', false)
+  expect(await page.locator('#main').evaluate((el) => !!el.closest('[inert]'))).toBe(true)
+  expect(await seriousIssues(page)).toEqual([])
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(saathi).toBeFocused()
+})
+
+test('every home banner keeps readable headings on its dark surface', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'Verified volunteer Aarav Sharma', exact: true }).click()
+  for (let slide = 1; slide <= 3; slide++) {
+    await page.getByRole('button', { name: new RegExp(`^Show slide ${slide}:`) }).click()
+    await expect(page.locator('.sv-slide[data-active="true"] h2')).toHaveCSS('color', 'rgb(255, 255, 255)')
+  }
+  expect(await seriousIssues(page)).toEqual([])
+})

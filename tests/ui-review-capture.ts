@@ -10,7 +10,8 @@ export async function reviewCapture(page: Page, name: string, fullPage = true) {
   const dir = `docs/upwork-ui/shots/codex-${phase}`
   await mkdir(dir, { recursive: true })
   await page.evaluate(() => document.fonts.ready)
-  await page.waitForTimeout(200)
+  // Motion animates opacity in JS even under reduced motion. Include staggered cards.
+  await page.waitForTimeout(800)
   await page.screenshot({ path: `${dir}/${name}.png`, fullPage })
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   const audit = {
@@ -24,8 +25,8 @@ export async function reviewCapture(page: Page, name: string, fullPage = true) {
   }
   await writeFile(`${dir}/${name}.json`, JSON.stringify(audit, null, 2) + '\n')
   if (phase === 'after') {
-    expect(audit.overflow, name).toBe(false)
-    expect(audit.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')), name).toEqual([])
+    expect.soft(audit.overflow, name).toBe(false)
+    expect.soft(audit.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')), name).toEqual([])
   }
   return true
 }

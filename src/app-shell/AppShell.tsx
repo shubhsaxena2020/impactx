@@ -39,7 +39,7 @@ function AccountMenu({ mobile = false }: { mobile?: boolean }) {
   const name = role === 'org' ? orgContact || ORG_ADMIN : role === 'community' ? COMMUNITY_MEMBER : v.name
   const isVol = role === 'volunteer' || role === 'new'
   return (
-    <DropdownMenu.Root>
+    <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger className="sv-avatar-btn" aria-label={`Account menu for ${name}`}>
         <Initials name={name} size={mobile ? 40 : 46} />
       </DropdownMenu.Trigger>
@@ -147,12 +147,12 @@ export function AppShell() {
   return (
     <ShellContext.Provider value={{ open: setPanel, root }}>
       <div className="sv-light sv-app" data-signed-in={!!role} ref={setRoot}>
-        <a className="skip-link" href="#main">
+        <a className="skip-link" href="#main" inert={panel !== null}>
           Skip to content
         </a>
         {role ? (
           <>
-            <nav className="sv-rail" aria-label="Main">
+            <nav className="sv-rail" aria-label="Main" inert={panel !== null}>
               <Link to="/" className="sv-rail-logo" aria-label="SevaSetu intro">
                 <img src="/logo-icon.png" alt="" width="40" height="40" />
               </Link>
@@ -178,7 +178,7 @@ export function AppShell() {
                 </button>
               </div>
             </nav>
-            <header className="sv-topbar">
+            <header className="sv-topbar" inert={panel !== null}>
               <Link to="/" aria-label="SevaSetu intro">
                 <img src="/logo-dark.png" alt="SevaSetu" height="30" />
               </Link>
@@ -205,7 +205,7 @@ export function AppShell() {
             </header>
           </>
         ) : (
-          <header className="sv-public">
+          <header className="sv-public" inert={panel !== null}>
             <Link to="/" aria-label="SevaSetu intro">
               <img src="/logo-dark.png" alt="SevaSetu" height="34" />
             </Link>
@@ -217,11 +217,11 @@ export function AppShell() {
             </nav>
           </header>
         )}
-        <main id="main" className="sv-main">
+        <main id="main" className="sv-main" inert={panel !== null}>
           <Outlet />
         </main>
         {role && (
-          <nav className="sv-tabbar" aria-label="Main">
+          <nav className="sv-tabbar" aria-label="Main" inert={panel !== null}>
             {items
               .filter((i) => i.mobile)
               .map((item) => (
@@ -230,7 +230,7 @@ export function AppShell() {
           </nav>
         )}
         <Panels panel={panel} onClose={() => setPanel(null)} container={root} />
-        <Toaster theme="light" richColors position="top-center" />
+        <Toaster theme="light" richColors position="bottom-right" mobileOffset={{ bottom: 88 }} />
       </div>
     </ShellContext.Provider>
   )

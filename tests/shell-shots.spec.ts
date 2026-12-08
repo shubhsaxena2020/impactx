@@ -24,6 +24,7 @@ for (const [size, viewport] of sizes) {
   test(`shots ${size}`, async ({ page }) => {
     test.setTimeout(360000)
     await page.setViewportSize(viewport)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/projects')
     await snap(page, 'public-projects', size)
     await login(page, 'Verified volunteer Aarav Sharma')
