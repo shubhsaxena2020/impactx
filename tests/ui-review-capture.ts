@@ -12,6 +12,7 @@ export async function reviewCapture(page: Page, name: string, fullPage = true) {
   await page.evaluate(() => document.fonts.ready)
   // Motion animates opacity in JS even under reduced motion. Include staggered cards.
   await page.waitForTimeout(800)
+  if (fullPage) await page.evaluate(() => window.scrollTo(0, 0))
   await page.screenshot({ path: `${dir}/${name}.png`, fullPage })
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   const audit = {

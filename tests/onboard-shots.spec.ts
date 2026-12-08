@@ -14,6 +14,7 @@ for (const [tag, viewport] of sizes) {
   test(`shots ${tag}`, async ({ page }) => {
     test.setTimeout(360000)
     await page.setViewportSize(viewport)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     const shot = async (name: string, full = true) => {
       if (await reviewCapture(page, `${name}-${tag}`, full)) return
       await page.waitForTimeout(450)
