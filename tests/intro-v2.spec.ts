@@ -60,6 +60,7 @@ test('deck framing keeps a group of volunteers visible and every section within 
 test('bridge dissection reverses exactly in one context and keeps the reference scene', async ({
   page,
 }) => {
+  test.setTimeout(180_000) // software WebGL in headless Chromium is slow under load
   await page.goto('/')
   await page.waitForFunction(() => !!(window as any).__ocean)
   const bounds = await page.locator('#bridge-story').evaluate((element) => ({
@@ -82,11 +83,12 @@ test('bridge dissection reverses exactly in one context and keeps the reference 
   await seek(1)
   const afterExit = await page.evaluate(() => (window as any).__ocean.project('pylons'))
   expect(Math.hypot(beforeExit.x - afterExit.x, beforeExit.y - afterExit.y)).toBeLessThan(5)
-  await expect.poll(async () => (await inspect()).bridge.spread).toBe(0)
+  // seek() accepts progress within 0.005 of the target, so the tail of the reassembly can be a hair above 0.
+  await expect.poll(async () => (await inspect()).bridge.spread).toBeLessThan(0.01)
   await seek(0.5)
   expect((await inspect()).bridge).toEqual(forward)
   await seek(0)
-  await expect.poll(async () => (await inspect()).bridge.spread).toBe(0)
+  await expect.poll(async () => (await inspect()).bridge.spread).toBeLessThan(0.01)
   const scene = await inspect()
   expect(scene.volunteers).toHaveLength(14)
   expect(scene.waterSegments).toBe(720)

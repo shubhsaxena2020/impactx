@@ -29,10 +29,10 @@ const AgentConsole = lazy(() => import('./AgentConsole'))
 export function Actions() {
   return (
     <div className="ix-actions">
-      <Link className="ix-btn ix-primary" to="/volunteer/match">
+      <Link className="ix-btn ix-primary" to="/signup/volunteer">
         Find a project <ArrowRight size={17} />
       </Link>
-      <Link className="ix-btn" to="/org/post">
+      <Link className="ix-btn" to="/signup/organisation">
         Post a project
       </Link>
       <Link className="ix-plain-link" to="/help">
@@ -219,7 +219,7 @@ export function ProjectsSection() {
                 <MapPin size={28} />
                 <h3>A place for the next project.</h3>
                 <p>No seeded project in {selected} yet. An organisation can post the first one.</p>
-                <Link className="ix-arrow-link" to="/org/post">
+                <Link className="ix-arrow-link" to="/signup/organisation">
                   Post a project <ArrowRight size={16} />
                 </Link>
               </div>
@@ -628,7 +628,7 @@ export function OrganisationSection() {
             You know your community. SevaSetu helps turn that knowledge into roles, shifts and a
             team you can organise.
           </p>
-          <Link className="ix-btn" to="/org/post">
+          <Link className="ix-btn" to="/signup/organisation">
             Bring your next project <ArrowRight size={17} />
           </Link>
         </div>
@@ -810,8 +810,9 @@ export function Footer() {
         </div>
         <nav aria-label="Footer">
           <Link to="/projects">Projects</Link>
-          <Link to="/org/post">For organisations</Link>
+          <Link to="/signup/organisation">For organisations</Link>
           <Link to="/help">Ask for help</Link>
+          <Link to="/signup">Sign up</Link>
           <Link to="/login">Demo accounts</Link>
         </nav>
         <span className="ix-note">
