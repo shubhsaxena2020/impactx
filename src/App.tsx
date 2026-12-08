@@ -6,12 +6,22 @@ import { CommunityProvider, useCommunity } from './community/store'
 import { Accounts, Landing, Marketplace, ProjectDetail } from './community/pages'
 import { CommunityHelp } from './community/help'
 import { ProjectDashboard, ShiftCheckIn, VerifyCertificate } from './community/impact'
-import { VolunteerDashboard, VolunteerMatch, VolunteerOnboarding } from './community/volunteer'
+import { VolunteerMatch, VolunteerOnboarding } from './community/volunteer'
 import type { AccountRole } from './community/types'
-import { OrgPost, OrgTeam, OrgDashboard } from './community/organisation'
+import { OrgPost, OrgTeam } from './community/organisation'
+import { AppShell } from './app-shell/AppShell'
+import { VolunteerHome } from './app-shell/volunteer-home'
+import { OrgHome } from './app-shell/org-home'
+import {
+  Certificates,
+  CommunityHome,
+  Commitments,
+  OrgProjects,
+  OrgTeamIndex,
+} from './app-shell/extra-pages'
 import { Logo, PageTitle } from './components/shared'
 const IntroPage = lazy(() => import('./intro/IntroPage'))
-function Shell() {
+function PublicShell() {
   const { state } = useCommunity()
   const location = useLocation()
   useEffect(() => {
@@ -72,9 +82,11 @@ export default function App() {
                 </Suspense>
               }
             />
-            <Route element={<Shell />}>
+            <Route element={<PublicShell />}>
               <Route path="start" element={<Landing />} />
               <Route path="intro" element={<Navigate to="/" replace />} />
+            </Route>
+            <Route element={<AppShell />}>
               <Route path="login" element={<Accounts />} />
               <Route path="projects" element={<Marketplace />} />
               <Route path="projects/:id" element={<ProjectDetail />} />
@@ -82,7 +94,9 @@ export default function App() {
               <Route element={<Gate roles={['org']} />}>
                 {' '}
                 <Route path="org/post" element={<OrgPost />} />
-                <Route path="org/dashboard" element={<OrgDashboard />} />
+                <Route path="org/dashboard" element={<OrgHome />} />
+                <Route path="org/projects" element={<OrgProjects />} />
+                <Route path="org/team" element={<OrgTeamIndex />} />
                 <Route path="org/team/:id" element={<OrgTeam />} />
                 <Route path="org/project/:id" element={<ProjectDashboard />} />
               </Route>
@@ -90,11 +104,14 @@ export default function App() {
                 {' '}
                 <Route path="volunteer/match" element={<VolunteerMatch />} />
                 <Route path="volunteer/onboarding" element={<VolunteerOnboarding />} />
-                <Route path="volunteer/dashboard" element={<VolunteerDashboard />} />
+                <Route path="volunteer/dashboard" element={<VolunteerHome />} />
+                <Route path="volunteer/commitments" element={<Commitments />} />
+                <Route path="volunteer/certificates" element={<Certificates />} />
                 <Route path="check-in/:id" element={<ShiftCheckIn />} />
               </Route>
               <Route element={<Gate roles={['community']} />}>
                 {' '}
+                <Route path="community" element={<CommunityHome />} />
                 <Route path="help" element={<CommunityHelp />} />
               </Route>
               <Route

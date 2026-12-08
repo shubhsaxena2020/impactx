@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { AgentPane } from '../components/agent-pane'
 import { ArrowLink, Button, Field, PageTitle, Pill } from '../components/shared'
@@ -439,44 +439,6 @@ export function OrgTeam() {
         )}
       </section>
       <ArrowLink to={`/org/project/${p.id}`}>Project dashboard</ArrowLink>
-    </>
-  )
-}
-export function OrgDashboard() {
-  const { state } = useCommunity()
-  return (
-    <>
-      <PageTitle
-        eyebrow="ORGANISATION"
-        title="Projects, powered by people"
-        description="Staffing, check-in and verified service in one place."
-        action={<ArrowLink to="/org/post">Post a project</ArrowLink>}
-      />
-      <div className="grid three">
-        {state.projects.map((p) => (
-          <section className="panel project-card" key={p.id}>
-            <Pill good>{p.status}</Pill>
-            <h2>{p.title}</h2>
-            <p>
-              {p.district} · {p.shifts[0].date}
-            </p>
-            <p className="small muted">
-              {
-                state.assignments.filter((a) => a.projectId === p.id && a.status === 'accepted')
-                  .length
-              }{' '}
-              accepted role/shift assignments /{' '}
-              {p.roles.reduce((n, r) => n + r.count, 0) * p.shifts.length} needed
-            </p>
-            <Link className="text-link" to={`/org/team/${p.id}`}>
-              Build team ↗
-            </Link>
-            <Link className="text-link" to={`/org/project/${p.id}`}>
-              Attendance and impact ↗
-            </Link>
-          </section>
-        ))}
-      </div>
     </>
   )
 }

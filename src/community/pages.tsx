@@ -190,10 +190,26 @@ export function Marketplace() {
     [cause, setCause] = useState(''),
     [mode, setMode] = useState(''),
     [skill, setSkill] = useState(''),
-    [date, setDate] = useState('')
+    [date, setDate] = useState(''),
+    [params] = useSearchParams(),
+    [q, setQ] = useState(params.get('q') ?? '')
+  const words = q.toLowerCase().split(/s+/).filter(Boolean)
   const rows = state.projects.filter(
     (p) =>
       p.status !== 'draft' &&
+      words.every((w) =>
+        [
+          p.title,
+          p.cause,
+          p.district,
+          p.locality,
+          p.mode,
+          ...p.roles.flatMap((r) => [r.name, ...r.skills]),
+        ]
+          .join(' ')
+          .toLowerCase()
+          .includes(w),
+      ) &&
       (!district || p.district === district) &&
       (!cause || p.cause === cause) &&
       (!mode || p.mode === mode) &&
@@ -207,6 +223,14 @@ export function Marketplace() {
         description="Small, local, doable. Find your next opportunity to serve."
       />
       <section className="panel filters grid three">
+        <Field label="Search">
+          <input
+            type="search"
+            placeholder="Title, cause, skill or place"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
+        </Field>
         <Field label="District">
           <select value={district} onChange={(e) => setDistrict(e.target.value)}>
             <option value="">All districts</option>
@@ -249,6 +273,7 @@ export function Marketplace() {
             setMode('')
             setSkill('')
             setDate('')
+            setQ('')
           }}
         >
           Clear filters
@@ -282,63 +307,65 @@ export function ProjectDetail() {
         title={p.title}
         description={`${p.district} · ${p.locality} · ${p.mode}`}
       />
-      <section className="panel">
-        <h2>About this project</h2>
-        <p>{p.description}</p>
-        <p>{state.organisations.find((o) => o.id === p.organisationId)?.name}</p>
-        <h3>Roles and shifts</h3>
-        {p.roles.map((r) => (
-          <p key={r.id}>
-            {r.name} · {r.count} places per shift · {r.skills.join(', ')} ·{' '}
-            {r.languages.join(' / ')} · age {r.minimumAge}+ {r.womenOnly ? '· Women only' : ''}
-          </p>
-        ))}
-        {p.shifts.map((s) => (
-          <p key={s.id}>
-            {s.date} · {s.start}–{s.end} IST · {s.hours} hours
-          </p>
-        ))}
-        <h3>Safety</h3>
-        {p.safety.map((s) => (
-          <p key={s}>{s}</p>
-        ))}
-      </section>
-      <section className="panel">
-        <h2>Apply for a role and shift</h2>
-        <div className="grid two">
-          <Field label="Role">
-            <select value={role.id} onChange={(e) => setRoleId(e.target.value)}>
-              {p.roles.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Shift">
-            <select value={shift.id} onChange={(e) => setShiftId(e.target.value)}>
-              {p.shifts.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.date} {s.start}–{s.end}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
-        {state.account === 'volunteer' || state.account === 'new' ? (
-          safety.ok ? (
-            <Apply projectId={p.id} roleId={role.id} shiftId={shift.id} />
+      <div className="sv-detail">
+        <section className="panel">
+          <h2>About this project</h2>
+          <p>{p.description}</p>
+          <p>{state.organisations.find((o) => o.id === p.organisationId)?.name}</p>
+          <h3>Roles and shifts</h3>
+          {p.roles.map((r) => (
+            <p key={r.id}>
+              {r.name} · {r.count} places per shift · {r.skills.join(', ')} ·{' '}
+              {r.languages.join(' / ')} · age {r.minimumAge}+ {r.womenOnly ? '· Women only' : ''}
+            </p>
+          ))}
+          {p.shifts.map((s) => (
+            <p key={s.id}>
+              {s.date} · {s.start}–{s.end} IST · {s.hours} hours
+            </p>
+          ))}
+          <h3>Safety</h3>
+          {p.safety.map((s) => (
+            <p key={s}>{s}</p>
+          ))}
+        </section>
+        <section className="panel">
+          <h2>Apply for a role and shift</h2>
+          <div className="grid two">
+            <Field label="Role">
+              <select value={role.id} onChange={(e) => setRoleId(e.target.value)}>
+                {p.roles.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Shift">
+              <select value={shift.id} onChange={(e) => setShiftId(e.target.value)}>
+                {p.shifts.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.date} {s.start}–{s.end}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
+          {state.account === 'volunteer' || state.account === 'new' ? (
+            safety.ok ? (
+              <Apply projectId={p.id} roleId={role.id} shiftId={shift.id} />
+            ) : (
+              <p className="error-text">{safety.reasons.join(' · ')}</p>
+            )
           ) : (
-            <p className="error-text">{safety.reasons.join(' · ')}</p>
-          )
-        ) : (
-          <ArrowLink to="/login">Choose a volunteer account to apply</ArrowLink>
-        )}
-        <p className="small muted">
-          Applications need organisation confirmation. Your age, consent and availability are
-          checked again before confirmation.
-        </p>
-      </section>
+            <ArrowLink to="/login">Choose a volunteer account to apply</ArrowLink>
+          )}
+          <p className="small muted">
+            Applications need organisation confirmation. Your age, consent and availability are
+            checked again before confirmation.
+          </p>
+        </section>
+      </div>
     </>
   )
 }

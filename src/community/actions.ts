@@ -226,3 +226,36 @@ export function serviceCsv(s: CommunityState, projectId: string) {
   ]
   return rows.map((row) => row.map(quote).join(',')).join('\r\n')
 }
+export function inviteVolunteer(
+  s: CommunityState,
+  projectId: string,
+  volunteerId: string,
+  roleId: string,
+  shiftId: string,
+) {
+  const { p, shift } = validatePlace(s, { projectId, volunteerId, roleId, shiftId })
+  if (
+    s.assignments.some(
+      (a) =>
+        a.projectId === projectId &&
+        a.volunteerId === volunteerId &&
+        a.shiftId === shiftId &&
+        a.status !== 'declined',
+    )
+  )
+    throw new Error('This volunteer already has an application or invite for this shift.')
+  s.assignments.push({
+    id: crypto.randomUUID(),
+    projectId,
+    volunteerId,
+    roleId,
+    shiftId,
+    status: 'invited',
+  })
+  s.notices.push({
+    id: crypto.randomUUID(),
+    recipient: volunteerId,
+    text: `Invitation: ${p.title}, ${shift.date}`,
+    href: '/volunteer/dashboard',
+  })
+}

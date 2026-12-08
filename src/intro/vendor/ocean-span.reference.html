@@ -1,148 +1,217 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Ocean Span — a bridge adrift</title>
-<style>
-  :root { color-scheme: dark; }
-  * { margin:0; padding:0; box-sizing:border-box; }
-  html,body { width:100%; height:100%; overflow:hidden; background:#05080c; }
-  canvas { display:block; width:100%; height:100%; }
-  #hud {
-    position:fixed; left:28px; bottom:26px; pointer-events:none;
-    font:400 12px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;
-    color:rgba(255,236,222,.72); letter-spacing:.16em; text-transform:uppercase;
-    text-shadow:0 1px 14px rgba(0,0,0,.85); transition:opacity 1.2s ease;
-  }
-  #hud b {
-    display:block; font-size:15px; letter-spacing:.34em; font-weight:500;
-    color:rgba(255,246,236,.96); margin-bottom:7px;
-  }
-  #hud .hint { font-size:10px; letter-spacing:.2em; opacity:.5; margin-top:9px; }
-  #loader {
-    position:fixed; inset:0; display:grid; place-items:center; background:#05080c;
-    color:#7d8f9f; font:400 11px/1 ui-sans-serif,sans-serif; letter-spacing:.38em;
-    text-transform:uppercase; transition:opacity 1.1s ease; z-index:10;
-  }
-  #loader.hide { opacity:0; pointer-events:none; }
-  #err {
-    position:fixed; inset:0; display:none; place-items:center; padding:40px; text-align:center;
-    background:#05080c; color:#ffb4a2; font:13px/1.7 ui-monospace,monospace; z-index:20;
-  }
-</style>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Ocean Span — a bridge adrift</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #05080c;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      #hud {
+        position: fixed;
+        left: 28px;
+        bottom: 26px;
+        pointer-events: none;
+        font:
+          400 12px/1.55 ui-sans-serif,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+        color: rgba(255, 236, 222, 0.72);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        text-shadow: 0 1px 14px rgba(0, 0, 0, 0.85);
+        transition: opacity 1.2s ease;
+      }
+      #hud b {
+        display: block;
+        font-size: 15px;
+        letter-spacing: 0.34em;
+        font-weight: 500;
+        color: rgba(255, 246, 236, 0.96);
+        margin-bottom: 7px;
+      }
+      #hud .hint {
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        opacity: 0.5;
+        margin-top: 9px;
+      }
+      #loader {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: #05080c;
+        color: #7d8f9f;
+        font:
+          400 11px/1 ui-sans-serif,
+          sans-serif;
+        letter-spacing: 0.38em;
+        text-transform: uppercase;
+        transition: opacity 1.1s ease;
+        z-index: 10;
+      }
+      #loader.hide {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #err {
+        position: fixed;
+        inset: 0;
+        display: none;
+        place-items: center;
+        padding: 40px;
+        text-align: center;
+        background: #05080c;
+        color: #ffb4a2;
+        font:
+          13px/1.7 ui-monospace,
+          monospace;
+        z-index: 20;
+      }
+    </style>
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
-  }
-}
-</script>
-</head>
-<body>
-<canvas id="c"></canvas>
-<div id="hud">
-  <b>Ocean Span</b>
-  Open sea &middot; no land &middot; dusk
-  <div class="hint">drag to orbit &middot; scroll to zoom</div>
-</div>
-<div id="loader">building the sea</div>
-<div id="err"></div>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <div id="hud">
+      <b>Ocean Span</b>
+      Open sea &middot; no land &middot; dusk
+      <div class="hint">drag to orbit &middot; scroll to zoom</div>
+    </div>
+    <div id="loader">building the sea</div>
+    <div id="err"></div>
 
-<script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+    <script type="module">
+      import * as THREE from 'three'
+      import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+      import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+      import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+      import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
+      import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js'
+      import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
-/* ═══════════════════════════════════════════════════════════════════
+      /* ═══════════════════════════════════════════════════════════════════
    0. DESIGN CONSTANTS
    ═══════════════════════════════════════════════════════════════════ */
 
-const CFG = {
-  sun: new THREE.Vector3(-0.55, 0.176, -0.85).normalize(),
-  deckTop: 6.0,          // world y of the road surface
-  deckWidth: 22,
-  halfLength: 1100,      // bridge runs -1100..+1100 on X
-  towerX: [-300, 300],
-  towerTop: 152,
-  cableZ: 9.2,
-  waterSize: 3400,
-  waterSegs: 600,
-  fogDensity: 0.00130,
-  fogColor: new THREE.Color(0.235, 0.190, 0.172),
-};
+      const CFG = {
+        sun: new THREE.Vector3(-0.55, 0.176, -0.85).normalize(),
+        deckTop: 6.0, // world y of the road surface
+        deckWidth: 22,
+        halfLength: 1100, // bridge runs -1100..+1100 on X
+        towerX: [-300, 300],
+        towerTop: 152,
+        cableZ: 9.2,
+        waterSize: 3400,
+        waterSegs: 600,
+        fogDensity: 0.0013,
+        fogColor: new THREE.Color(0.235, 0.19, 0.172),
+      }
 
-// Gerstner wave bank. Longer waves only here — fine chop is added per-fragment.
-const WAVES = [
-  { dir: [ 1.00,  0.32], len: 190, amp: 1.55, q: 0.55 },
-  { dir: [ 0.72,  1.00], len: 104, amp: 0.85, q: 0.50 },
-  { dir: [-0.45,  0.88], len:  58, amp: 0.42, q: 0.50 },
-  { dir: [ 0.25, -1.00], len:  31, amp: 0.22, q: 0.45 },
-  { dir: [ 0.92,  0.40], len:  17, amp: 0.11, q: 0.40 },
-].map(w => {
-  const l = Math.hypot(w.dir[0], w.dir[1]);
-  return { ...w, dx: w.dir[0] / l, dz: w.dir[1] / l };
-});
+      // Gerstner wave bank. Longer waves only here — fine chop is added per-fragment.
+      const WAVES = [
+        { dir: [1.0, 0.32], len: 190, amp: 1.55, q: 0.55 },
+        { dir: [0.72, 1.0], len: 104, amp: 0.85, q: 0.5 },
+        { dir: [-0.45, 0.88], len: 58, amp: 0.42, q: 0.5 },
+        { dir: [0.25, -1.0], len: 31, amp: 0.22, q: 0.45 },
+        { dir: [0.92, 0.4], len: 17, amp: 0.11, q: 0.4 },
+      ].map((w) => {
+        const l = Math.hypot(w.dir[0], w.dir[1])
+        return { ...w, dx: w.dir[0] / l, dz: w.dir[1] / l }
+      })
 
-const HALF_PI = Math.PI / 2;
+      const HALF_PI = Math.PI / 2
 
-/* ═══════════════════════════════════════════════════════════════════
+      /* ═══════════════════════════════════════════════════════════════════
    1. RENDERER / SCENE / CAMERA
    ═══════════════════════════════════════════════════════════════════ */
 
-const canvas = document.getElementById('c');
-let renderer;
-try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false });
-} catch (e) {
-  document.getElementById('err').style.display = 'grid';
-  document.getElementById('err').textContent = 'WebGL is not available in this browser.';
-  throw e;
-}
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.NoToneMapping;              // graded manually at the end
-renderer.outputColorSpace = THREE.LinearSRGBColorSpace;   // ditto
+      const canvas = document.getElementById('c')
+      let renderer
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas,
+          antialias: true,
+          powerPreference: 'high-performance',
+          stencil: false,
+        })
+      } catch (e) {
+        document.getElementById('err').style.display = 'grid'
+        document.getElementById('err').textContent = 'WebGL is not available in this browser.'
+        throw e
+      }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+      renderer.setSize(window.innerWidth, window.innerHeight)
+      renderer.shadowMap.enabled = true
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap
+      renderer.toneMapping = THREE.NoToneMapping // graded manually at the end
+      renderer.outputColorSpace = THREE.LinearSRGBColorSpace // ditto
 
-const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(CFG.fogColor.getHex(), CFG.fogDensity);
+      const scene = new THREE.Scene()
+      scene.fog = new THREE.FogExp2(CFG.fogColor.getHex(), CFG.fogDensity)
 
-const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.5, 30000);
-camera.position.set(165, 95, 577);
+      const camera = new THREE.PerspectiveCamera(
+        40,
+        window.innerWidth / window.innerHeight,
+        0.5,
+        30000,
+      )
+      camera.position.set(165, 95, 577)
 
-const controls = new OrbitControls(camera, canvas);
-controls.target.set(0, 55, 0);
-controls.enableDamping = true;
-controls.dampingFactor = 0.055;
-controls.rotateSpeed = 0.55;
-controls.zoomSpeed = 0.75;
-controls.panSpeed = 0.5;
-controls.minDistance = 30;
-controls.maxDistance = 1400;
-controls.maxPolarAngle = Math.PI * 0.497;   // never dive under the sea
-controls.minPolarAngle = 0.12;
-controls.autoRotate = false;          // opt-in with R; the hero framing holds still
-controls.autoRotateSpeed = 0.22;
-controls.update();
+      const controls = new OrbitControls(camera, canvas)
+      controls.target.set(0, 55, 0)
+      controls.enableDamping = true
+      controls.dampingFactor = 0.055
+      controls.rotateSpeed = 0.55
+      controls.zoomSpeed = 0.75
+      controls.panSpeed = 0.5
+      controls.minDistance = 30
+      controls.maxDistance = 1400
+      controls.maxPolarAngle = Math.PI * 0.497 // never dive under the sea
+      controls.minPolarAngle = 0.12
+      controls.autoRotate = false // opt-in with R; the hero framing holds still
+      controls.autoRotateSpeed = 0.22
+      controls.update()
 
-const HERO = {
-  pos: new THREE.Vector3(165, 95, 577),
-  target: new THREE.Vector3(0, 55, 0),
-};
+      const HERO = {
+        pos: new THREE.Vector3(165, 95, 577),
+        target: new THREE.Vector3(0, 55, 0),
+      }
 
-/* ═══════════════════════════════════════════════════════════════════
+      /* ═══════════════════════════════════════════════════════════════════
    2. SHARED GLSL
    ═══════════════════════════════════════════════════════════════════ */
 
-const GLSL_NOISE = /* glsl */`
+      const GLSL_NOISE = /* glsl */ `
   float hash21(vec2 p){
     p = fract(p * vec2(123.34, 456.21));
     p += dot(p, p + 45.32);
@@ -162,32 +231,32 @@ const GLSL_NOISE = /* glsl */`
     for (int i = 0; i < 5; i++){ s += a * vnoise(p); p = p * 2.03 + 11.7; a *= 0.5; }
     return s;
   }
-`;
+`
 
-/* ═══════════════════════════════════════════════════════════════════
+      /* ═══════════════════════════════════════════════════════════════════
    3. SKY DOME
    ═══════════════════════════════════════════════════════════════════ */
 
-const skyUniforms = {
-  uSunDir:   { value: CFG.sun.clone() },
-  uTime:     { value: 0 },
-  uSunColor: { value: new THREE.Color(1.0, 0.72, 0.44) },
-  uTurbidity: { value: 1.0 },
-};
+      const skyUniforms = {
+        uSunDir: { value: CFG.sun.clone() },
+        uTime: { value: 0 },
+        uSunColor: { value: new THREE.Color(1.0, 0.72, 0.44) },
+        uTurbidity: { value: 1.0 },
+      }
 
-const skyMaterial = new THREE.ShaderMaterial({
-  uniforms: skyUniforms,
-  side: THREE.BackSide,
-  depthWrite: false,
-  fog: false,
-  vertexShader: /* glsl */`
+      const skyMaterial = new THREE.ShaderMaterial({
+        uniforms: skyUniforms,
+        side: THREE.BackSide,
+        depthWrite: false,
+        fog: false,
+        vertexShader: /* glsl */ `
     varying vec3 vDir;
     void main(){
       vDir = normalize(position);
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     }
   `,
-  fragmentShader: /* glsl */`
+        fragmentShader: /* glsl */ `
     varying vec3 vDir;
     uniform vec3  uSunDir;
     uniform vec3  uSunColor;
@@ -248,151 +317,161 @@ const skyMaterial = new THREE.ShaderMaterial({
       gl_FragColor = vec4(max(col, 0.0), 1.0);
     }
   `,
-});
+      })
 
-const skyMesh = new THREE.Mesh(new THREE.SphereGeometry(6000, 64, 40), skyMaterial);
-skyMesh.frustumCulled = false;
-skyMesh.renderOrder = -1;
-scene.add(skyMesh);
+      const skyMesh = new THREE.Mesh(new THREE.SphereGeometry(6000, 64, 40), skyMaterial)
+      skyMesh.frustumCulled = false
+      skyMesh.renderOrder = -1
+      scene.add(skyMesh)
 
-/* ── environment map for PBR reflections ─────────────────────────── */
-{
-  const envScene = new THREE.Scene();
-  const envSky = new THREE.Mesh(new THREE.SphereGeometry(10, 48, 32), skyMaterial);
-  envScene.add(envSky);
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  pmrem.compileEquirectangularShader();
-  scene.environment = pmrem.fromScene(envScene, 0, 0.5, 60).texture;
-  scene.environmentIntensity = 0.85;
-  pmrem.dispose();
-}
+      /* ── environment map for PBR reflections ─────────────────────────── */
+      {
+        const envScene = new THREE.Scene()
+        const envSky = new THREE.Mesh(new THREE.SphereGeometry(10, 48, 32), skyMaterial)
+        envScene.add(envSky)
+        const pmrem = new THREE.PMREMGenerator(renderer)
+        pmrem.compileEquirectangularShader()
+        scene.environment = pmrem.fromScene(envScene, 0, 0.5, 60).texture
+        scene.environmentIntensity = 0.85
+        pmrem.dispose()
+      }
 
-/* ═══════════════════════════════════════════════════════════════════
+      /* ═══════════════════════════════════════════════════════════════════
    4. LIGHTS
    ═══════════════════════════════════════════════════════════════════ */
 
-const sun = new THREE.DirectionalLight(0xffb277, 3.5);
-sun.position.copy(CFG.sun).multiplyScalar(1200);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.near = 100;
-sun.shadow.camera.far = 3200;
-sun.shadow.camera.left = -420;
-sun.shadow.camera.right = 420;
-sun.shadow.camera.top = 260;
-sun.shadow.camera.bottom = -120;
-sun.shadow.bias = -0.0006;
-sun.shadow.normalBias = 0.6;
-scene.add(sun);
-scene.add(sun.target);
+      const sun = new THREE.DirectionalLight(0xffb277, 3.5)
+      sun.position.copy(CFG.sun).multiplyScalar(1200)
+      sun.castShadow = true
+      sun.shadow.mapSize.set(2048, 2048)
+      sun.shadow.camera.near = 100
+      sun.shadow.camera.far = 3200
+      sun.shadow.camera.left = -420
+      sun.shadow.camera.right = 420
+      sun.shadow.camera.top = 260
+      sun.shadow.camera.bottom = -120
+      sun.shadow.bias = -0.0006
+      sun.shadow.normalBias = 0.6
+      scene.add(sun)
+      scene.add(sun.target)
 
-const fill = new THREE.HemisphereLight(0x88aacc, 0x1c2b30, 0.45);
-scene.add(fill);
+      const fill = new THREE.HemisphereLight(0x88aacc, 0x1c2b30, 0.45)
+      scene.add(fill)
 
-/* ═══════════════════════════════════════════════════════════════════
+      /* ═══════════════════════════════════════════════════════════════════
    5. OCEAN
    ═══════════════════════════════════════════════════════════════════ */
 
-const waveUniform = WAVES.map(w => {
-  const k = 2 * Math.PI / w.len;
-  return new THREE.Vector4(w.dx, w.dz, w.amp, k);
-});
-const waveOmega = WAVES.map(w => {
-  const k = 2 * Math.PI / w.len;
-  return new THREE.Vector2(Math.sqrt(9.8 * k), w.q);
-});
+      const waveUniform = WAVES.map((w) => {
+        const k = (2 * Math.PI) / w.len
+        return new THREE.Vector4(w.dx, w.dz, w.amp, k)
+      })
+      const waveOmega = WAVES.map((w) => {
+        const k = (2 * Math.PI) / w.len
+        return new THREE.Vector2(Math.sqrt(9.8 * k), w.q)
+      })
 
-const reflectRT = new THREE.WebGLRenderTarget(1024, 512, {
-  minFilter: THREE.LinearFilter,
-  magFilter: THREE.LinearFilter,
-  type: THREE.HalfFloatType,
-  colorSpace: THREE.NoColorSpace,
-  depthBuffer: true,
-});
-reflectRT.texture.wrapS = reflectRT.texture.wrapT = THREE.ClampToEdgeWrapping;
+      const reflectRT = new THREE.WebGLRenderTarget(1024, 512, {
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+        type: THREE.HalfFloatType,
+        colorSpace: THREE.NoColorSpace,
+        depthBuffer: true,
+      })
+      reflectRT.texture.wrapS = reflectRT.texture.wrapT = THREE.ClampToEdgeWrapping
 
-/* ── procedural tileable wave normal map (pure JS, no assets) ────── */
-function makeWaterNormalTexture(S = 256) {
-  const height = new Float32Array(S * S);
-  const sinA = new Float32Array(S), cosA = new Float32Array(S);
-  const sinB = new Float32Array(S), cosB = new Float32Array(S);
+      /* ── procedural tileable wave normal map (pure JS, no assets) ────── */
+      function makeWaterNormalTexture(S = 256) {
+        const height = new Float32Array(S * S)
+        const sinA = new Float32Array(S),
+          cosA = new Float32Array(S)
+        const sinB = new Float32Array(S),
+          cosB = new Float32Array(S)
 
-  for (let g = 0; g < 26; g++) {
-    let kx = Math.round((Math.random() * 2 - 1) * 13);
-    let ky = Math.round((Math.random() * 2 - 1) * 13);
-    if (kx === 0 && ky === 0) kx = 1;
-    const amp = 1 / Math.pow(Math.hypot(kx, ky), 1.3);
-    const phase = Math.random() * Math.PI * 2;
+        for (let g = 0; g < 26; g++) {
+          let kx = Math.round((Math.random() * 2 - 1) * 13)
+          let ky = Math.round((Math.random() * 2 - 1) * 13)
+          if (kx === 0 && ky === 0) kx = 1
+          const amp = 1 / Math.pow(Math.hypot(kx, ky), 1.3)
+          const phase = Math.random() * Math.PI * 2
 
-    for (let x = 0; x < S; x++) {
-      const a = (x / S) * kx * Math.PI * 2;
-      sinA[x] = Math.sin(a); cosA[x] = Math.cos(a);
-    }
-    for (let y = 0; y < S; y++) {
-      const b = (y / S) * ky * Math.PI * 2 + phase;
-      sinB[y] = Math.sin(b); cosB[y] = Math.cos(b);
-    }
-    for (let y = 0; y < S; y++) {
-      const sb = sinB[y], cb = cosB[y], row = y * S;
-      for (let x = 0; x < S; x++) {
-        height[row + x] += amp * (sinA[x] * cb + cosA[x] * sb);  // sin(a+b), no trig in the loop
+          for (let x = 0; x < S; x++) {
+            const a = (x / S) * kx * Math.PI * 2
+            sinA[x] = Math.sin(a)
+            cosA[x] = Math.cos(a)
+          }
+          for (let y = 0; y < S; y++) {
+            const b = (y / S) * ky * Math.PI * 2 + phase
+            sinB[y] = Math.sin(b)
+            cosB[y] = Math.cos(b)
+          }
+          for (let y = 0; y < S; y++) {
+            const sb = sinB[y],
+              cb = cosB[y],
+              row = y * S
+            for (let x = 0; x < S; x++) {
+              height[row + x] += amp * (sinA[x] * cb + cosA[x] * sb) // sin(a+b), no trig in the loop
+            }
+          }
+        }
+
+        const cv = document.createElement('canvas')
+        cv.width = cv.height = S
+        const ctx = cv.getContext('2d')
+        const img = ctx.createImageData(S, S)
+        const at = (x, y) => height[((y + S) % S) * S + ((x + S) % S)]
+        const STRENGTH = 30
+
+        for (let y = 0; y < S; y++) {
+          for (let x = 0; x < S; x++) {
+            const dx = (at(x + 1, y) - at(x - 1, y)) * 0.5 * STRENGTH
+            const dy = (at(x, y + 1) - at(x, y - 1)) * 0.5 * STRENGTH
+            let nx = -dx,
+              ny = -dy,
+              nz = 1
+            const len = Math.hypot(nx, ny, nz)
+            nx /= len
+            ny /= len
+            nz /= len
+            const i = (y * S + x) * 4
+            img.data[i] = (nx * 0.5 + 0.5) * 255
+            img.data[i + 1] = (ny * 0.5 + 0.5) * 255
+            img.data[i + 2] = (nz * 0.5 + 0.5) * 255
+            img.data[i + 3] = 255
+          }
+        }
+        ctx.putImageData(img, 0, 0)
+
+        const tex = new THREE.CanvasTexture(cv)
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping
+        tex.colorSpace = THREE.NoColorSpace
+        tex.minFilter = THREE.LinearMipmapLinearFilter
+        tex.magFilter = THREE.LinearFilter
+        tex.generateMipmaps = true
+        tex.anisotropy = renderer.capabilities.getMaxAnisotropy()
+        return tex
       }
-    }
-  }
+      const waterNormalTex = makeWaterNormalTexture(256)
 
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = S;
-  const ctx = cv.getContext('2d');
-  const img = ctx.createImageData(S, S);
-  const at = (x, y) => height[((y + S) % S) * S + ((x + S) % S)];
-  const STRENGTH = 30;
+      const waterUniforms = {
+        uTime: { value: 0 },
+        uWaves: { value: waveUniform },
+        uOmega: { value: waveOmega },
+        uSunDir: { value: CFG.sun.clone() },
+        uSunColor: { value: new THREE.Color(1.0, 0.7, 0.46) },
+        tReflect: { value: reflectRT.texture },
+        tNormal: { value: waterNormalTex },
+        uTexMatrix: { value: new THREE.Matrix4() },
+        uFogColor: { value: CFG.fogColor.clone() },
+        uFogDensity: { value: CFG.fogDensity },
+        uDeepColor: { value: new THREE.Color(0.006, 0.03, 0.043) },
+        uShallowColor: { value: new THREE.Color(0.03, 0.098, 0.112) },
+        uBridge: { value: new THREE.Vector4(CFG.halfLength, CFG.deckWidth * 0.5, CFG.deckTop, 0) },
+      }
 
-  for (let y = 0; y < S; y++) {
-    for (let x = 0; x < S; x++) {
-      const dx = (at(x + 1, y) - at(x - 1, y)) * 0.5 * STRENGTH;
-      const dy = (at(x, y + 1) - at(x, y - 1)) * 0.5 * STRENGTH;
-      let nx = -dx, ny = -dy, nz = 1;
-      const len = Math.hypot(nx, ny, nz);
-      nx /= len; ny /= len; nz /= len;
-      const i = (y * S + x) * 4;
-      img.data[i]     = (nx * 0.5 + 0.5) * 255;
-      img.data[i + 1] = (ny * 0.5 + 0.5) * 255;
-      img.data[i + 2] = (nz * 0.5 + 0.5) * 255;
-      img.data[i + 3] = 255;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-
-  const tex = new THREE.CanvasTexture(cv);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.colorSpace = THREE.NoColorSpace;
-  tex.minFilter = THREE.LinearMipmapLinearFilter;
-  tex.magFilter = THREE.LinearFilter;
-  tex.generateMipmaps = true;
-  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  return tex;
-}
-const waterNormalTex = makeWaterNormalTexture(256);
-
-const waterUniforms = {
-  uTime:        { value: 0 },
-  uWaves:       { value: waveUniform },
-  uOmega:       { value: waveOmega },
-  uSunDir:      { value: CFG.sun.clone() },
-  uSunColor:    { value: new THREE.Color(1.0, 0.70, 0.46) },
-  tReflect:     { value: reflectRT.texture },
-  tNormal:      { value: waterNormalTex },
-  uTexMatrix:   { value: new THREE.Matrix4() },
-  uFogColor:    { value: CFG.fogColor.clone() },
-  uFogDensity:  { value: CFG.fogDensity },
-  uDeepColor:   { value: new THREE.Color(0.006, 0.030, 0.043) },
-  uShallowColor:{ value: new THREE.Color(0.030, 0.098, 0.112) },
-  uBridge:      { value: new THREE.Vector4(CFG.halfLength, CFG.deckWidth * 0.5, CFG.deckTop, 0) },
-};
-
-const waterMaterial = new THREE.ShaderMaterial({
-  uniforms: waterUniforms,
-  vertexShader: /* glsl */`
+      const waterMaterial = new THREE.ShaderMaterial({
+        uniforms: waterUniforms,
+        vertexShader: /* glsl */ `
     #define NW 5
     uniform float uTime;
     uniform vec4  uWaves[NW];
@@ -444,7 +523,7 @@ const waterMaterial = new THREE.ShaderMaterial({
       gl_Position = projectionMatrix * viewMatrix * world;
     }
   `,
-  fragmentShader: /* glsl */`
+        fragmentShader: /* glsl */ `
     uniform float uTime;
     uniform vec3  uSunDir;
     uniform vec3  uSunColor;
@@ -542,406 +621,455 @@ const waterMaterial = new THREE.ShaderMaterial({
       gl_FragColor = vec4(col, 1.0);
     }
   `,
-});
+      })
 
-const waterGeo = new THREE.PlaneGeometry(CFG.waterSize, CFG.waterSize, CFG.waterSegs, CFG.waterSegs);
-const water = new THREE.Mesh(waterGeo, waterMaterial);
-water.rotation.x = -HALF_PI;          // rotation lives on the mesh; the shader works in local space
-water.frustumCulled = false;
-water.name = 'ocean';
-scene.add(water);
+      const waterGeo = new THREE.PlaneGeometry(
+        CFG.waterSize,
+        CFG.waterSize,
+        CFG.waterSegs,
+        CFG.waterSegs,
+      )
+      const water = new THREE.Mesh(waterGeo, waterMaterial)
+      water.rotation.x = -HALF_PI // rotation lives on the mesh; the shader works in local space
+      water.frustumCulled = false
+      water.name = 'ocean'
+      scene.add(water)
 
-/* ── planar reflection camera ────────────────────────────────────── */
-const mirrorCam = new THREE.PerspectiveCamera();
-const texMatrix = new THREE.Matrix4();
-const _dir = new THREE.Vector3();
-const _up = new THREE.Vector3();
-const _look = new THREE.Vector3();
+      /* ── planar reflection camera ────────────────────────────────────── */
+      const mirrorCam = new THREE.PerspectiveCamera()
+      const texMatrix = new THREE.Matrix4()
+      const _dir = new THREE.Vector3()
+      const _up = new THREE.Vector3()
+      const _look = new THREE.Vector3()
 
-function updateReflection() {
-  const p = camera.position;
-  mirrorCam.position.set(p.x, -p.y, p.z);
+      function updateReflection() {
+        const p = camera.position
+        mirrorCam.position.set(p.x, -p.y, p.z)
 
-  camera.getWorldDirection(_dir);
-  _up.set(0, 1, 0).applyQuaternion(camera.quaternion);
-  _up.y *= -1;
-  mirrorCam.up.copy(_up.normalize());
-  _look.set(p.x + _dir.x, -(p.y + _dir.y), p.z + _dir.z);
-  mirrorCam.lookAt(_look);
+        camera.getWorldDirection(_dir)
+        _up.set(0, 1, 0).applyQuaternion(camera.quaternion)
+        _up.y *= -1
+        mirrorCam.up.copy(_up.normalize())
+        _look.set(p.x + _dir.x, -(p.y + _dir.y), p.z + _dir.z)
+        mirrorCam.lookAt(_look)
 
-  mirrorCam.fov = camera.fov;
-  mirrorCam.aspect = camera.aspect;
-  mirrorCam.near = camera.near;
-  mirrorCam.far = camera.far;
-  mirrorCam.updateProjectionMatrix();
-  mirrorCam.updateMatrixWorld(true);
+        mirrorCam.fov = camera.fov
+        mirrorCam.aspect = camera.aspect
+        mirrorCam.near = camera.near
+        mirrorCam.far = camera.far
+        mirrorCam.updateProjectionMatrix()
+        mirrorCam.updateMatrixWorld(true)
 
-  texMatrix.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
-  texMatrix.multiply(mirrorCam.projectionMatrix);
-  texMatrix.multiply(mirrorCam.matrixWorldInverse);
+        texMatrix.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1)
+        texMatrix.multiply(mirrorCam.projectionMatrix)
+        texMatrix.multiply(mirrorCam.matrixWorldInverse)
 
-  waterUniforms.uTexMatrix.value.copy(texMatrix);
+        waterUniforms.uTexMatrix.value.copy(texMatrix)
 
-  water.visible = false;
-  const prev = renderer.getRenderTarget();
-  renderer.setRenderTarget(reflectRT);
-  renderer.clear();
-  renderer.render(scene, mirrorCam);
-  renderer.setRenderTarget(prev);
-  water.visible = true;
-}
+        water.visible = false
+        const prev = renderer.getRenderTarget()
+        renderer.setRenderTarget(reflectRT)
+        renderer.clear()
+        renderer.render(scene, mirrorCam)
+        renderer.setRenderTarget(prev)
+        water.visible = true
+      }
 
-/* ═══════════════════════════════════════════════════════════════════
+      /* ═══════════════════════════════════════════════════════════════════
    6. MATERIALS
    ═══════════════════════════════════════════════════════════════════ */
 
-function asphaltTexture() {
-  const S = 512;
-  const cv = document.createElement('canvas');
-  cv.width = S; cv.height = S * 2;
-  const g = cv.getContext('2d');
-  g.fillStyle = '#2a2b2e';
-  g.fillRect(0, 0, cv.width, cv.height);
+      function asphaltTexture() {
+        const S = 512
+        const cv = document.createElement('canvas')
+        cv.width = S
+        cv.height = S * 2
+        const g = cv.getContext('2d')
+        g.fillStyle = '#2a2b2e'
+        g.fillRect(0, 0, cv.width, cv.height)
 
-  // aggregate speckle
-  const img = g.getImageData(0, 0, cv.width, cv.height);
-  const d = img.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const n = (Math.random() - 0.5) * 46;
-    d[i] = Math.max(0, Math.min(255, d[i] + n));
-    d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + n));
-    d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + n * 0.9));
-  }
-  g.putImageData(img, 0, 0);
+        // aggregate speckle
+        const img = g.getImageData(0, 0, cv.width, cv.height)
+        const d = img.data
+        for (let i = 0; i < d.length; i += 4) {
+          const n = (Math.random() - 0.5) * 46
+          d[i] = Math.max(0, Math.min(255, d[i] + n))
+          d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + n))
+          d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + n * 0.9))
+        }
+        g.putImageData(img, 0, 0)
 
-  // faint longitudinal wear
-  for (let i = 0; i < 26; i++) {
-    g.globalAlpha = 0.05 + Math.random() * 0.06;
-    g.fillStyle = Math.random() > 0.5 ? '#3a3b3f' : '#232427';
-    g.fillRect(Math.random() * cv.width, 0, 2 + Math.random() * 9, cv.height);
-  }
-  g.globalAlpha = 1;
+        // faint longitudinal wear
+        for (let i = 0; i < 26; i++) {
+          g.globalAlpha = 0.05 + Math.random() * 0.06
+          g.fillStyle = Math.random() > 0.5 ? '#3a3b3f' : '#232427'
+          g.fillRect(Math.random() * cv.width, 0, 2 + Math.random() * 9, cv.height)
+        }
+        g.globalAlpha = 1
 
-  // markings: centre dashes + lane lines + edge lines
-  const paint = '#d9d6c8';
-  g.fillStyle = paint;
-  // centre dash
-  g.fillRect(cv.width * 0.5 - 4, cv.height * 0.04, 8, cv.height * 0.44);
-  // lane divisions
-  g.globalAlpha = 0.75;
-  g.fillRect(cv.width * 0.25 - 3, 0, 6, cv.height);
-  g.fillRect(cv.width * 0.75 - 3, 0, 6, cv.height);
-  g.globalAlpha = 1;
-  // outer edge lines
-  g.fillRect(cv.width * 0.035, 0, 7, cv.height);
-  g.fillRect(cv.width * 0.965 - 7, 0, 7, cv.height);
+        // markings: centre dashes + lane lines + edge lines
+        const paint = '#d9d6c8'
+        g.fillStyle = paint
+        // centre dash
+        g.fillRect(cv.width * 0.5 - 4, cv.height * 0.04, 8, cv.height * 0.44)
+        // lane divisions
+        g.globalAlpha = 0.75
+        g.fillRect(cv.width * 0.25 - 3, 0, 6, cv.height)
+        g.fillRect(cv.width * 0.75 - 3, 0, 6, cv.height)
+        g.globalAlpha = 1
+        // outer edge lines
+        g.fillRect(cv.width * 0.035, 0, 7, cv.height)
+        g.fillRect(cv.width * 0.965 - 7, 0, 7, cv.height)
 
-  const tex = new THREE.CanvasTexture(cv);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.repeat.set(1, 56);
-  tex.rotation = 0;
-  return tex;
-}
+        const tex = new THREE.CanvasTexture(cv)
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping
+        tex.anisotropy = renderer.capabilities.getMaxAnisotropy()
+        tex.colorSpace = THREE.SRGBColorSpace
+        tex.repeat.set(1, 56)
+        tex.rotation = 0
+        return tex
+      }
 
-const MAT = {
-  deck: new THREE.MeshStandardMaterial({ color: 0x9a9c9f, roughness: 0.78, metalness: 0.12, envMapIntensity: 0.7 }),
-  road: new THREE.MeshStandardMaterial({ map: asphaltTexture(), roughness: 0.92, metalness: 0.0, envMapIntensity: 0.35 }),
-  steel: new THREE.MeshStandardMaterial({ color: 0xb4432f, roughness: 0.52, metalness: 0.55, envMapIntensity: 0.9 }),
-  steelDark: new THREE.MeshStandardMaterial({ color: 0x40474d, roughness: 0.45, metalness: 0.72, envMapIntensity: 1.0 }),
-  cable: new THREE.MeshStandardMaterial({ color: 0x6d757c, roughness: 0.42, metalness: 0.85, envMapIntensity: 1.1 }),
-  concrete: new THREE.MeshStandardMaterial({ color: 0xb9b6ad, roughness: 0.88, metalness: 0.04, envMapIntensity: 0.55 }),
-  lamp: new THREE.MeshBasicMaterial({ color: 0xffd9a0 }),
-};
+      const MAT = {
+        deck: new THREE.MeshStandardMaterial({
+          color: 0x9a9c9f,
+          roughness: 0.78,
+          metalness: 0.12,
+          envMapIntensity: 0.7,
+        }),
+        road: new THREE.MeshStandardMaterial({
+          map: asphaltTexture(),
+          roughness: 0.92,
+          metalness: 0.0,
+          envMapIntensity: 0.35,
+        }),
+        steel: new THREE.MeshStandardMaterial({
+          color: 0xb4432f,
+          roughness: 0.52,
+          metalness: 0.55,
+          envMapIntensity: 0.9,
+        }),
+        steelDark: new THREE.MeshStandardMaterial({
+          color: 0x40474d,
+          roughness: 0.45,
+          metalness: 0.72,
+          envMapIntensity: 1.0,
+        }),
+        cable: new THREE.MeshStandardMaterial({
+          color: 0x6d757c,
+          roughness: 0.42,
+          metalness: 0.85,
+          envMapIntensity: 1.1,
+        }),
+        concrete: new THREE.MeshStandardMaterial({
+          color: 0xb9b6ad,
+          roughness: 0.88,
+          metalness: 0.04,
+          envMapIntensity: 0.55,
+        }),
+        lamp: new THREE.MeshBasicMaterial({ color: 0xffd9a0 }),
+      }
 
-/* ═══════════════════════════════════════════════════════════════════
+      /* ═══════════════════════════════════════════════════════════════════
    7. THE BRIDGE
    ═══════════════════════════════════════════════════════════════════ */
 
-const bridge = new THREE.Group();
-scene.add(bridge);
+      const bridge = new THREE.Group()
+      scene.add(bridge)
 
-const L = CFG.halfLength;
-const W = CFG.deckWidth;
+      const L = CFG.halfLength
+      const W = CFG.deckWidth
 
-/* ── 7a. deck: extruded cross-section ────────────────────────────── */
-{
-  const s = new THREE.Shape();
-  const hw = W / 2;         // 13
-  const rw = hw - 1.6;      // road half width
-  s.moveTo(-hw, -3.0);
-  s.lineTo(-hw, 0.95);
-  s.lineTo(-rw, 0.95);
-  s.lineTo(-rw, 0.0);
-  s.lineTo( rw, 0.0);
-  s.lineTo( rw, 0.95);
-  s.lineTo( hw, 0.95);
-  s.lineTo( hw, -3.0);
-  s.lineTo(-hw, -3.0);
+      /* ── 7a. deck: extruded cross-section ────────────────────────────── */
+      {
+        const s = new THREE.Shape()
+        const hw = W / 2 // 13
+        const rw = hw - 1.6 // road half width
+        s.moveTo(-hw, -3.0)
+        s.lineTo(-hw, 0.95)
+        s.lineTo(-rw, 0.95)
+        s.lineTo(-rw, 0.0)
+        s.lineTo(rw, 0.0)
+        s.lineTo(rw, 0.95)
+        s.lineTo(hw, 0.95)
+        s.lineTo(hw, -3.0)
+        s.lineTo(-hw, -3.0)
 
-  const geo = new THREE.ExtrudeGeometry(s, { depth: L * 2, bevelEnabled: false, steps: 1, curveSegments: 1 });
-  geo.translate(0, 0, -L);
-  geo.rotateY(HALF_PI);
-  geo.computeVertexNormals();
+        const geo = new THREE.ExtrudeGeometry(s, {
+          depth: L * 2,
+          bevelEnabled: false,
+          steps: 1,
+          curveSegments: 1,
+        })
+        geo.translate(0, 0, -L)
+        geo.rotateY(HALF_PI)
+        geo.computeVertexNormals()
 
-  const deck = new THREE.Mesh(geo, MAT.deck);
-  deck.position.y = CFG.deckTop;
-  deck.castShadow = true;
-  deck.receiveShadow = true;
-  bridge.add(deck);
-}
+        const deck = new THREE.Mesh(geo, MAT.deck)
+        deck.position.y = CFG.deckTop
+        deck.castShadow = true
+        deck.receiveShadow = true
+        bridge.add(deck)
+      }
 
-/* ── 7b. road surface ────────────────────────────────────────────── */
-{
-  const roadW = W - 3.2;
-  const g = new THREE.PlaneGeometry(roadW, L * 2, 1, 1);
-  g.rotateX(-HALF_PI);
-  g.rotateY(HALF_PI);
-  const road = new THREE.Mesh(g, MAT.road);
-  road.position.y = CFG.deckTop + 0.015;
-  road.receiveShadow = true;
-  bridge.add(road);
-}
+      /* ── 7b. road surface ────────────────────────────────────────────── */
+      {
+        const roadW = W - 3.2
+        const g = new THREE.PlaneGeometry(roadW, L * 2, 1, 1)
+        g.rotateX(-HALF_PI)
+        g.rotateY(HALF_PI)
+        const road = new THREE.Mesh(g, MAT.road)
+        road.position.y = CFG.deckTop + 0.015
+        road.receiveShadow = true
+        bridge.add(road)
+      }
 
-/* ── 7c. under-deck girders & cross bracing ──────────────────────── */
-{
-  const girders = [];
-  for (const gz of [-8.5, -3.2, 3.2, 8.5]) {
-    const g = new THREE.BoxGeometry(L * 2, 1.5, 1.1);
-    g.translate(0, CFG.deckTop - 3.7, gz);
-    girders.push(g);
-  }
-  const gGeo = mergeGeometries(girders);
-  const gm = new THREE.Mesh(gGeo, MAT.steelDark);
-  gm.castShadow = true;
-  bridge.add(gm);
+      /* ── 7c. under-deck girders & cross bracing ──────────────────────── */
+      {
+        const girders = []
+        for (const gz of [-8.5, -3.2, 3.2, 8.5]) {
+          const g = new THREE.BoxGeometry(L * 2, 1.5, 1.1)
+          g.translate(0, CFG.deckTop - 3.7, gz)
+          girders.push(g)
+        }
+        const gGeo = mergeGeometries(girders)
+        const gm = new THREE.Mesh(gGeo, MAT.steelDark)
+        gm.castShadow = true
+        bridge.add(gm)
 
-  const braceCount = Math.floor((L * 2) / 16);
-  const braceGeo = new THREE.BoxGeometry(1.0, 1.05, 17.2);
-  const braces = new THREE.InstancedMesh(braceGeo, MAT.steelDark, braceCount);
-  const m = new THREE.Matrix4();
-  for (let i = 0; i < braceCount; i++) {
-    m.makeTranslation(-L + 8 + i * 16, CFG.deckTop - 4.1, 0);
-    braces.setMatrixAt(i, m);
-  }
-  braces.instanceMatrix.needsUpdate = true;
-  braces.castShadow = true;
-  bridge.add(braces);
-}
+        const braceCount = Math.floor((L * 2) / 16)
+        const braceGeo = new THREE.BoxGeometry(1.0, 1.05, 17.2)
+        const braces = new THREE.InstancedMesh(braceGeo, MAT.steelDark, braceCount)
+        const m = new THREE.Matrix4()
+        for (let i = 0; i < braceCount; i++) {
+          m.makeTranslation(-L + 8 + i * 16, CFG.deckTop - 4.1, 0)
+          braces.setMatrixAt(i, m)
+        }
+        braces.instanceMatrix.needsUpdate = true
+        braces.castShadow = true
+        bridge.add(braces)
+      }
 
-/* ── 7d. railings ────────────────────────────────────────────────── */
-{
-  const railY = CFG.deckTop + 0.95;
-  const postGeo = new THREE.BoxGeometry(0.16, 1.5, 0.16);
-  postGeo.translate(0, 0.75, 0);
-  const perSide = Math.floor((L * 2) / 3.2);
-  const posts = new THREE.InstancedMesh(postGeo, MAT.steelDark, perSide * 2);
-  const m = new THREE.Matrix4();
-  let n = 0;
-  for (const sgn of [-1, 1]) {
-    for (let i = 0; i < perSide; i++) {
-      m.makeTranslation(-L + 2 + i * 3.2, railY, sgn * (W / 2 - 0.35));
-      posts.setMatrixAt(n++, m);
-    }
-  }
-  posts.instanceMatrix.needsUpdate = true;
-  bridge.add(posts);
+      /* ── 7d. railings ────────────────────────────────────────────────── */
+      {
+        const railY = CFG.deckTop + 0.95
+        const postGeo = new THREE.BoxGeometry(0.16, 1.5, 0.16)
+        postGeo.translate(0, 0.75, 0)
+        const perSide = Math.floor((L * 2) / 3.2)
+        const posts = new THREE.InstancedMesh(postGeo, MAT.steelDark, perSide * 2)
+        const m = new THREE.Matrix4()
+        let n = 0
+        for (const sgn of [-1, 1]) {
+          for (let i = 0; i < perSide; i++) {
+            m.makeTranslation(-L + 2 + i * 3.2, railY, sgn * (W / 2 - 0.35))
+            posts.setMatrixAt(n++, m)
+          }
+        }
+        posts.instanceMatrix.needsUpdate = true
+        bridge.add(posts)
 
-  for (const sgn of [-1, 1]) {
-    for (const yy of [1.42, 0.95, 0.48]) {
-      const r = new THREE.Mesh(new THREE.BoxGeometry(L * 2, 0.11, 0.11), MAT.steelDark);
-      r.position.set(0, railY + yy, sgn * (W / 2 - 0.35));
-      bridge.add(r);
-    }
-  }
-}
+        for (const sgn of [-1, 1]) {
+          for (const yy of [1.42, 0.95, 0.48]) {
+            const r = new THREE.Mesh(new THREE.BoxGeometry(L * 2, 0.11, 0.11), MAT.steelDark)
+            r.position.set(0, railY + yy, sgn * (W / 2 - 0.35))
+            bridge.add(r)
+          }
+        }
+      }
 
-/* ── 7e. street lamps ────────────────────────────────────────────── */
-{
-  const parts = [];
-  const post = new THREE.CylinderGeometry(0.16, 0.26, 10, 10);
-  post.translate(0, 5, 0);
-  parts.push(post);
-  const arm = new THREE.BoxGeometry(3.4, 0.24, 0.24);
-  arm.translate(1.7, 10.05, 0);
-  parts.push(arm);
-  const head = new THREE.BoxGeometry(1.5, 0.26, 0.85);
-  head.translate(3.1, 9.9, 0);
-  parts.push(head);
+      /* ── 7e. street lamps ────────────────────────────────────────────── */
+      {
+        const parts = []
+        const post = new THREE.CylinderGeometry(0.16, 0.26, 10, 10)
+        post.translate(0, 5, 0)
+        parts.push(post)
+        const arm = new THREE.BoxGeometry(3.4, 0.24, 0.24)
+        arm.translate(1.7, 10.05, 0)
+        parts.push(arm)
+        const head = new THREE.BoxGeometry(1.5, 0.26, 0.85)
+        head.translate(3.1, 9.9, 0)
+        parts.push(head)
 
-  const lampGeo = mergeGeometries(parts);
-  const spacing = 46;
-  const perSide = Math.floor((L * 2) / spacing) - 1;
-  const lamps = new THREE.InstancedMesh(lampGeo, MAT.steelDark, perSide * 2);
-  const lens = new THREE.InstancedMesh(
-    new THREE.BoxGeometry(1.25, 0.09, 0.66),
-    MAT.lamp,
-    perSide * 2
-  );
-  const m = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
-  const v = new THREE.Vector3();
-  const sc = new THREE.Vector3(1, 1, 1);
-  let n = 0;
-  for (const sgn of [-1, 1]) {
-    for (let i = 0; i < perSide; i++) {
-      const lx = -L + spacing * (i + 1);
-      const lz = sgn * (W / 2 - 0.6);
-      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), sgn > 0 ? Math.PI : 0);
-      v.set(lx, CFG.deckTop + 0.95, lz);
-      m.compose(v, q, sc);
-      lamps.setMatrixAt(n, m);
-      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), sgn > 0 ? Math.PI : 0);
-      v.set(lx - sgn * 3.1, CFG.deckTop + 10.72, lz);
-      m.compose(v, q, sc);
-      lens.setMatrixAt(n, m);
-      n++;
-    }
-  }
-  lamps.instanceMatrix.needsUpdate = true;
-  lens.instanceMatrix.needsUpdate = true;
-  bridge.add(lamps, lens);
-}
+        const lampGeo = mergeGeometries(parts)
+        const spacing = 46
+        const perSide = Math.floor((L * 2) / spacing) - 1
+        const lamps = new THREE.InstancedMesh(lampGeo, MAT.steelDark, perSide * 2)
+        const lens = new THREE.InstancedMesh(
+          new THREE.BoxGeometry(1.25, 0.09, 0.66),
+          MAT.lamp,
+          perSide * 2,
+        )
+        const m = new THREE.Matrix4()
+        const q = new THREE.Quaternion()
+        const v = new THREE.Vector3()
+        const sc = new THREE.Vector3(1, 1, 1)
+        let n = 0
+        for (const sgn of [-1, 1]) {
+          for (let i = 0; i < perSide; i++) {
+            const lx = -L + spacing * (i + 1)
+            const lz = sgn * (W / 2 - 0.6)
+            q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), sgn > 0 ? Math.PI : 0)
+            v.set(lx, CFG.deckTop + 0.95, lz)
+            m.compose(v, q, sc)
+            lamps.setMatrixAt(n, m)
+            q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), sgn > 0 ? Math.PI : 0)
+            v.set(lx - sgn * 3.1, CFG.deckTop + 10.72, lz)
+            m.compose(v, q, sc)
+            lens.setMatrixAt(n, m)
+            n++
+          }
+        }
+        lamps.instanceMatrix.needsUpdate = true
+        lens.instanceMatrix.needsUpdate = true
+        bridge.add(lamps, lens)
+      }
 
-/* ── 7f. towers ──────────────────────────────────────────────────── */
-function buildTower(x0) {
-  const g = new THREE.Group();
-  const baseY = -14;
-  const topY = CFG.towerTop;
-  const h = topY - baseY;
-  const lean = 2.2 * Math.PI / 180;
+      /* ── 7f. towers ──────────────────────────────────────────────────── */
+      function buildTower(x0) {
+        const g = new THREE.Group()
+        const baseY = -14
+        const topY = CFG.towerTop
+        const h = topY - baseY
+        const lean = (2.2 * Math.PI) / 180
 
-  for (const sgn of [-1, 1]) {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 2.9, h, 4, 1), MAT.steel);
-    leg.rotation.y = Math.PI / 4;
-    leg.scale.z = 1.15;
-    leg.position.set(0, baseY + h / 2, sgn * (W / 2 + 1.4));
-    leg.rotation.z = 0;
-    leg.rotation.x = sgn * -lean;
-    leg.castShadow = true;
-    leg.receiveShadow = true;
-    // nudge the top inward to match the lean
-    leg.position.z += Math.sin(lean) * h * 0.5 * -sgn;
-    g.add(leg);
-  }
+        for (const sgn of [-1, 1]) {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 2.9, h, 4, 1), MAT.steel)
+          leg.rotation.y = Math.PI / 4
+          leg.scale.z = 1.15
+          leg.position.set(0, baseY + h / 2, sgn * (W / 2 + 1.4))
+          leg.rotation.z = 0
+          leg.rotation.x = sgn * -lean
+          leg.castShadow = true
+          leg.receiveShadow = true
+          // nudge the top inward to match the lean
+          leg.position.z += Math.sin(lean) * h * 0.5 * -sgn
+          g.add(leg)
+        }
 
-  // portal beams
-  const beams = [[18, 3.0], [46, 2.4], [74, 2.2], [94, 3.4]];
-  for (const [y, thick] of beams) {
-    const w = W + 2.8 - (y / topY) * 2.0;
-    const b = new THREE.Mesh(new THREE.BoxGeometry(2.6, thick, w), MAT.steel);
-    b.position.set(0, y, 0);
-    b.castShadow = true;
-    g.add(b);
-  }
+        // portal beams
+        const beams = [
+          [18, 3.0],
+          [46, 2.4],
+          [74, 2.2],
+          [94, 3.4],
+        ]
+        for (const [y, thick] of beams) {
+          const w = W + 2.8 - (y / topY) * 2.0
+          const b = new THREE.Mesh(new THREE.BoxGeometry(2.6, thick, w), MAT.steel)
+          b.position.set(0, y, 0)
+          b.castShadow = true
+          g.add(b)
+        }
 
-  // saddle caps
-  for (const sgn of [-1, 1]) {
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.0, 5.0), MAT.steelDark);
-    cap.position.set(0, topY + 0.4, sgn * CFG.cableZ);
-    cap.castShadow = true;
-    g.add(cap);
-  }
+        // saddle caps
+        for (const sgn of [-1, 1]) {
+          const cap = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.0, 5.0), MAT.steelDark)
+          cap.position.set(0, topY + 0.4, sgn * CFG.cableZ)
+          cap.castShadow = true
+          g.add(cap)
+        }
 
-  g.position.x = x0;
-  return g;
-}
-for (const x of CFG.towerX) bridge.add(buildTower(x));
+        g.position.x = x0
+        return g
+      }
+      for (const x of CFG.towerX) bridge.add(buildTower(x))
 
-/* ── 7g. main cables + hangers ───────────────────────────────────── */
-function cableY(x) {
-  const tx = Math.abs(CFG.towerX[1]);
-  const ax = Math.abs(x);
-  const saddle = CFG.towerTop + 1.2;
-  if (ax <= tx) {
-    // main span parabola, low point just over the deck
-    const low = CFG.deckTop + 3.6;
-    const t = ax / tx;
-    return low + (saddle - low) * t * t;
-  }
-  // side span: steep drop past the tower, anchored at deck level near the ends
-  const over = ax - tx;
-  const endX = L;
-  const t = over / (endX - tx);
-  return saddle - (saddle - (CFG.deckTop + 0.6)) * (2 * t - t * t);
-}
+      /* ── 7g. main cables + hangers ───────────────────────────────────── */
+      function cableY(x) {
+        const tx = Math.abs(CFG.towerX[1])
+        const ax = Math.abs(x)
+        const saddle = CFG.towerTop + 1.2
+        if (ax <= tx) {
+          // main span parabola, low point just over the deck
+          const low = CFG.deckTop + 3.6
+          const t = ax / tx
+          return low + (saddle - low) * t * t
+        }
+        // side span: steep drop past the tower, anchored at deck level near the ends
+        const over = ax - tx
+        const endX = L
+        const t = over / (endX - tx)
+        return saddle - (saddle - (CFG.deckTop + 0.6)) * (2 * t - t * t)
+      }
 
-{
-  const pts = [];
-  const steps = 220;
-  for (let i = 0; i <= steps; i++) {
-    const x = -L + (2 * L) * (i / steps);
-    pts.push(new THREE.Vector3(x, cableY(x), 0));
-  }
-  const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.05);
+      {
+        const pts = []
+        const steps = 220
+        for (let i = 0; i <= steps; i++) {
+          const x = -L + 2 * L * (i / steps)
+          pts.push(new THREE.Vector3(x, cableY(x), 0))
+        }
+        const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.05)
 
-  for (const sgn of [-1, 1]) {
-    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 240, 0.62, 8, false), MAT.cable);
-    tube.position.z = sgn * CFG.cableZ;
-    tube.castShadow = true;
-    bridge.add(tube);
-  }
+        for (const sgn of [-1, 1]) {
+          const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 240, 0.62, 8, false), MAT.cable)
+          tube.position.z = sgn * CFG.cableZ
+          tube.castShadow = true
+          bridge.add(tube)
+        }
 
-  // hangers
-  const spacing = 9.0;
-  const xs = [];
-  for (let x = -L + 12; x <= L - 12; x += spacing) xs.push(x);
-  const hangerGeo = new THREE.CylinderGeometry(0.10, 0.10, 1, 5);
-  hangerGeo.translate(0, 0.5, 0);
-  const hangers = new THREE.InstancedMesh(hangerGeo, MAT.cable, xs.length * 2);
-  const m = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
-  const v = new THREE.Vector3();
-  const sc = new THREE.Vector3();
-  let n = 0;
-  for (const sgn of [-1, 1]) {
-    for (const x of xs) {
-      const top = cableY(x);
-      const bottom = CFG.deckTop + 0.95;
-      const len = top - bottom;
-      if (len < 0.4) { n++; continue; }
-      v.set(x, bottom, sgn * CFG.cableZ);
-      sc.set(1, len, 1);
-      m.compose(v, q, sc);
-      hangers.setMatrixAt(n++, m);
-    }
-  }
-  hangers.instanceMatrix.needsUpdate = true;
-  bridge.add(hangers);
-}
+        // hangers
+        const spacing = 9.0
+        const xs = []
+        for (let x = -L + 12; x <= L - 12; x += spacing) xs.push(x)
+        const hangerGeo = new THREE.CylinderGeometry(0.1, 0.1, 1, 5)
+        hangerGeo.translate(0, 0.5, 0)
+        const hangers = new THREE.InstancedMesh(hangerGeo, MAT.cable, xs.length * 2)
+        const m = new THREE.Matrix4()
+        const q = new THREE.Quaternion()
+        const v = new THREE.Vector3()
+        const sc = new THREE.Vector3()
+        let n = 0
+        for (const sgn of [-1, 1]) {
+          for (const x of xs) {
+            const top = cableY(x)
+            const bottom = CFG.deckTop + 0.95
+            const len = top - bottom
+            if (len < 0.4) {
+              n++
+              continue
+            }
+            v.set(x, bottom, sgn * CFG.cableZ)
+            sc.set(1, len, 1)
+            m.compose(v, q, sc)
+            hangers.setMatrixAt(n++, m)
+          }
+        }
+        hangers.instanceMatrix.needsUpdate = true
+        bridge.add(hangers)
+      }
 
-/* ═══════════════════════════════════════════════════════════════════
+      /* ═══════════════════════════════════════════════════════════════════
    8. POST PROCESSING
    ═══════════════════════════════════════════════════════════════════ */
 
-const composer = new EffectComposer(renderer);
-composer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-composer.setSize(window.innerWidth, window.innerHeight);
-composer.addPass(new RenderPass(scene, camera));
+      const composer = new EffectComposer(renderer)
+      composer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+      composer.setSize(window.innerWidth, window.innerHeight)
+      composer.addPass(new RenderPass(scene, camera))
 
-const bloom = new UnrealBloomPass(
-  new THREE.Vector2(window.innerWidth, window.innerHeight),
-  0.30,   // strength
-  0.72,   // radius
-  1.35    // threshold
-);
-composer.addPass(bloom);
+      const bloom = new UnrealBloomPass(
+        new THREE.Vector2(window.innerWidth, window.innerHeight),
+        0.3, // strength
+        0.72, // radius
+        1.35, // threshold
+      )
+      composer.addPass(bloom)
 
-const GradeShader = {
-  uniforms: {
-    tDiffuse:  { value: null },
-    uTime:     { value: 0 },
-    uRes:      { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
-    uExposure: { value: 0.92 },
-    uVignette: { value: 0.85 },
-    uGrain:    { value: 0.028 },
-  },
-  vertexShader: /* glsl */`
+      const GradeShader = {
+        uniforms: {
+          tDiffuse: { value: null },
+          uTime: { value: 0 },
+          uRes: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+          uExposure: { value: 0.92 },
+          uVignette: { value: 0.85 },
+          uGrain: { value: 0.028 },
+        },
+        vertexShader: /* glsl */ `
     varying vec2 vUv;
     void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
   `,
-  fragmentShader: /* glsl */`
+        fragmentShader: /* glsl */ `
     varying vec2 vUv;
     uniform sampler2D tDiffuse;
     uniform float uTime;
@@ -983,107 +1111,118 @@ const GradeShader = {
       gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
     }
   `,
-};
-const gradePass = new ShaderPass(GradeShader);
-composer.addPass(gradePass);
+      }
+      const gradePass = new ShaderPass(GradeShader)
+      composer.addPass(gradePass)
 
-/* ═══════════════════════════════════════════════════════════════════
+      /* ═══════════════════════════════════════════════════════════════════
    9. LOOP
    ═══════════════════════════════════════════════════════════════════ */
 
-function waveHeightAt(x, z, t) {
-  let h = 0;
-  for (const w of WAVES) {
-    const k = 2 * Math.PI / w.len;
-    const omega = Math.sqrt(9.8 * k);
-    h += w.amp * Math.sin(k * (w.dx * x + w.dz * z) - omega * t);
-  }
-  return h;
-}
+      function waveHeightAt(x, z, t) {
+        let h = 0
+        for (const w of WAVES) {
+          const k = (2 * Math.PI) / w.len
+          const omega = Math.sqrt(9.8 * k)
+          h += w.amp * Math.sin(k * (w.dx * x + w.dz * z) - omega * t)
+        }
+        return h
+      }
 
-const clock = new THREE.Clock();
-let elapsed = 0;
-let frames = 0;
-let fpsT = 0;
-window.__fps = 0;
+      const clock = new THREE.Clock()
+      let elapsed = 0
+      let frames = 0
+      let fpsT = 0
+      window.__fps = 0
 
-function frame() {
-  requestAnimationFrame(frame);
-  const dt = Math.min(clock.getDelta(), 0.05);
-  elapsed += dt;
+      function frame() {
+        requestAnimationFrame(frame)
+        const dt = Math.min(clock.getDelta(), 0.05)
+        elapsed += dt
 
-  waterUniforms.uTime.value = elapsed;
-  skyUniforms.uTime.value = elapsed;
-  gradePass.uniforms.uTime.value = elapsed;
+        waterUniforms.uTime.value = elapsed
+        skyUniforms.uTime.value = elapsed
+        gradePass.uniforms.uTime.value = elapsed
 
-  // floating deck: sample the swell under the bridge and follow it
-  const hCenter = waveHeightAt(0, 0, elapsed);
-  const hLeft = waveHeightAt(-160, 0, elapsed);
-  const hRight = waveHeightAt(160, 0, elapsed);
-  const hFwd = waveHeightAt(0, 40, elapsed);
-  const hAft = waveHeightAt(0, -40, elapsed);
+        // floating deck: sample the swell under the bridge and follow it
+        const hCenter = waveHeightAt(0, 0, elapsed)
+        const hLeft = waveHeightAt(-160, 0, elapsed)
+        const hRight = waveHeightAt(160, 0, elapsed)
+        const hFwd = waveHeightAt(0, 40, elapsed)
+        const hAft = waveHeightAt(0, -40, elapsed)
 
-  bridge.position.y = hCenter * 0.55;
-  bridge.rotation.z = (hRight - hLeft) * 0.00055;
-  bridge.rotation.x = (hFwd - hAft) * 0.00085;
+        bridge.position.y = hCenter * 0.55
+        bridge.rotation.z = (hRight - hLeft) * 0.00055
+        bridge.rotation.x = (hFwd - hAft) * 0.00085
 
-  controls.update();
-  updateReflection();
-  composer.render();
+        controls.update()
+        updateReflection()
+        composer.render()
 
-  frames++;
-  fpsT += dt;
-  if (fpsT > 0.5) { window.__fps = frames / fpsT; frames = 0; fpsT = 0; }
-}
+        frames++
+        fpsT += dt
+        if (fpsT > 0.5) {
+          window.__fps = frames / fpsT
+          frames = 0
+          fpsT = 0
+        }
+      }
 
-/* ── resize ──────────────────────────────────────────────────────── */
-function onResize() {
-  const w = window.innerWidth, h = window.innerHeight;
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
-  renderer.setSize(w, h);
-  composer.setSize(w, h);
-  bloom.setSize(w, h);
-  gradePass.uniforms.uRes.value.set(w, h);
-}
-window.addEventListener('resize', onResize);
+      /* ── resize ──────────────────────────────────────────────────────── */
+      function onResize() {
+        const w = window.innerWidth,
+          h = window.innerHeight
+        camera.aspect = w / h
+        camera.updateProjectionMatrix()
+        renderer.setSize(w, h)
+        composer.setSize(w, h)
+        bloom.setSize(w, h)
+        gradePass.uniforms.uRes.value.set(w, h)
+      }
+      window.addEventListener('resize', onResize)
 
-/* ── go ──────────────────────────────────────────────────────────── */
-frame();
-requestAnimationFrame(() => {
-  document.getElementById('loader').classList.add('hide');
-  window.__ready = true;
-});
+      /* ── go ──────────────────────────────────────────────────────────── */
+      frame()
+      requestAnimationFrame(() => {
+        document.getElementById('loader').classList.add('hide')
+        window.__ready = true
+      })
 
-// stop the drift as soon as the user grabs the scene
-let idleTimer = null;
-controls.addEventListener('start', () => {
-  controls.autoRotate = false;
-  if (idleTimer) clearTimeout(idleTimer);
-});
-controls.addEventListener('end', () => {
-  if (idleTimer) clearTimeout(idleTimer);
-  idleTimer = setTimeout(() => { controls.autoRotate = userWantsOrbit; }, 9000);
-});
+      // stop the drift as soon as the user grabs the scene
+      let idleTimer = null
+      controls.addEventListener('start', () => {
+        controls.autoRotate = false
+        if (idleTimer) clearTimeout(idleTimer)
+      })
+      controls.addEventListener('end', () => {
+        if (idleTimer) clearTimeout(idleTimer)
+        idleTimer = setTimeout(() => {
+          controls.autoRotate = userWantsOrbit
+        }, 9000)
+      })
 
-let userWantsOrbit = false;
-window.addEventListener('keydown', (e) => {
-  if (e.key === 'r' || e.key === 'R') userWantsOrbit = !userWantsOrbit, controls.autoRotate = userWantsOrbit;
-});
+      let userWantsOrbit = false
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'r' || e.key === 'R')
+          ((userWantsOrbit = !userWantsOrbit), (controls.autoRotate = userWantsOrbit))
+      })
 
-// deterministic view hook (used for verifying renders and for camera presets)
-window.__setView = (px, py, pz, tx, ty, tz, fov) => {
-  controls.autoRotate = false;
-  userWantsOrbit = false;
-  camera.position.set(px, py, pz);
-  controls.target.set(tx, ty, tz);
-  if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
-  controls.update();
-};
+      // deterministic view hook (used for verifying renders and for camera presets)
+      window.__setView = (px, py, pz, tx, ty, tz, fov) => {
+        controls.autoRotate = false
+        userWantsOrbit = false
+        camera.position.set(px, py, pz)
+        controls.target.set(tx, ty, tz)
+        if (fov) {
+          camera.fov = fov
+          camera.updateProjectionMatrix()
+        }
+        controls.update()
+      }
 
-window.__scene = scene;
-window.__camera = camera;
-window.__controls = controls;
-</script>
-</body>
+      window.__scene = scene
+      window.__camera = camera
+      window.__controls = controls
+    </script>
+  </body>
 </html>

@@ -37,6 +37,7 @@ test('organisation project and team agents, invite, volunteer matching, check-in
   await page.getByRole('button', { name: 'Confirm team and send invites' }).click()
   await expect(page.getByText('Simulated invitations sent')).toBeVisible()
   await login(page, 'Verified volunteer Aarav Sharma')
+  await page.getByRole('tab', { name: /Invites/ }).click()
   await page.getByRole('button', { name: 'Accept invite', exact: true }).first().click()
   await page.goto('/volunteer/match')
   await send(
