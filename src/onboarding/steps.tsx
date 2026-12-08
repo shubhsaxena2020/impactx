@@ -555,7 +555,7 @@ function EducationModal({
             label="To year (or expected)"
             value={x.to}
             onChange={(v) => set({ to: v })}
-            options={[...YEARS, '2036']}
+            options={YEARS}
             placeholder="Year"
             error={e.to}
           />

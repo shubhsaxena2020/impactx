@@ -912,6 +912,11 @@
 /* modal */
 .sv-light .ob-modal,
 dialog.ob-modal {
+  /* Tailwind preflight zeroes margins; restore native dialog centring */
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
   border: 0;
   padding: 0;
   border-radius: 24px;
