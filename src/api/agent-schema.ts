@@ -1,7 +1,7 @@
-﻿import { z } from 'zod'
+import { z } from 'zod'
 import type { Assignment, HelpTask, Project, Volunteer } from '../community/types'
 import type { DraftFields, ProjectDraft, ProjectMatch, TeamDraft } from '../community/engine'
-import { CAUSES } from '../community/seed'
+import { CAUSES } from '../community/seed.ts'
 const short=z.string().trim().max(200), text=z.string().trim().max(4000)
 const date=short.regex(/^\d{4}-\d{2}-\d{2}$/).refine(v=>!Number.isNaN(Date.parse(v+'T12:00:00Z')),'Invalid date')
 const time=short.regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/)

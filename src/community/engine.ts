@@ -1,5 +1,5 @@
-﻿import type { Assignment, Cause, Project, ProjectRole, Shift, Volunteer } from './types'
-import { projects as seedProjects } from './seed'
+import type { Assignment, Cause, Project, ProjectRole, Shift, Volunteer } from './types'
+import { projects as seedProjects } from './seed.ts'
 // Approximate district-centre coordinates, not live GPS or route distance.
 const locations:Record<string,[number,number]>={Lucknow:[26.85,80.95],Barabanki:[26.93,81.19],Kanpur:[26.45,80.35],Prayagraj:[25.44,81.85],Varanasi:[25.32,82.97],Gorakhpur:[26.76,83.37],Agra:[27.18,78.01],Meerut:[28.98,77.71],Noida:[28.54,77.39],Bareilly:[28.37,79.43],Jhansi:[25.45,78.57],Bahraich:[27.57,81.6],Aligarh:[27.9,78.08],Hardoi:[27.4,80.13],Ayodhya:[26.8,82.2],Shravasti:[27.5,82.05],Ghaziabad:[28.67,77.45],Sitapur:[27.57,80.68],Banda:[25.48,80.33],Mathura:[27.49,77.67],Delhi:[28.61,77.21],Patna:[25.6,85.14],Bengaluru:[12.97,77.59]}
 export const DISTRICTS=Object.keys(locations)
