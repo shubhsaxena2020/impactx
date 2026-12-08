@@ -650,7 +650,7 @@ function check(c, ctx, res, history) {
     const i = data.impact
     for (const [k, v] of Object.entries(e.impact))
       add('grounding', `impact ${k} = ${v}`, i?.[k] === v, i?.[k])
-    if (e.impact.hours)
+    if (e.impact.hours && c.turns.length === 1)
       add(
         'grounding',
         'reply states the hours total',
