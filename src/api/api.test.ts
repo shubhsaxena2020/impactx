@@ -121,4 +121,19 @@ describe('persisted mock REST workflows', () => {
     await assertion
     expect((await run(api.bootstrap())).organization.members).toHaveLength(30)
   })
+  it('saves a reviewed group draft without losing manual moves and rejects duplicate membership', async () => {
+    await run(api.login('demo-org'))
+    await run(api.selectGuides(['guide-1', 'guide-11']))
+    const original = await run(api.createGroups(3))
+    const groups = structuredClone(original.groups)
+    const moved = groups[0].memberIds.pop()!
+    groups[1].memberIds.push(moved)
+    await run(api.confirmGroupDraft({ members: original.members, groups }))
+    expect((await run(api.bootstrap())).organization.groups[1].memberIds).toContain(moved)
+    groups[0].memberIds.push(moved)
+    const invalid = api.confirmGroupDraft({ members: original.members, groups })
+    const assertion = expect(invalid).rejects.toMatchObject({ status: 422 })
+    await vi.runAllTimersAsync()
+    await assertion
+  })
 })

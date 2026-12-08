@@ -9,6 +9,7 @@ import type {
   Guide,
   GuideFilters,
   GuideFormalities,
+  Group,
   Intake,
   Member,
   Notification,
@@ -626,6 +627,32 @@ export const api = {
         throw new ApiError(422, (e as Error).message)
       }
       return o
+    }),
+  confirmGroupDraft: (input: { members: Member[]; groups: Group[] }) =>
+    request((db) => {
+      const o = org(db)
+      if (db.sessions.some(s => s.orgId === o.id && !['completed', 'declined'].includes(s.status)))
+        throw new ApiError(409, 'Finish scheduled group sessions before regrouping.')
+      input.members.forEach(validMember)
+      const memberIds = input.members.map(m => m.id)
+      const assigned = input.groups.flatMap(g => g.memberIds)
+      if (!input.members.length || !input.groups.length || input.members.length > 200 || input.groups.length > 100 ||
+        new Set(memberIds).size !== memberIds.length || new Set(input.members.map(m => m.email.toLowerCase())).size !== memberIds.length ||
+        new Set(input.groups.map(g => g.id)).size !== input.groups.length || assigned.length !== memberIds.length ||
+        new Set(assigned).size !== assigned.length || assigned.some(id => !memberIds.includes(id)) ||
+        input.groups.some(g => !db.guides.some(guide => guide.id === g.guideId && guide.verified && guide.published)))
+        throw new ApiError(422, 'Place every member once and assign a verified published guide to every group.')
+      o.members = input.members
+      o.groups = input.groups
+      o.selectedGuideIds = [...new Set(input.groups.map(g => g.guideId))]
+      return o
+    }),
+  learnerBrief: (sessionId: string) =>
+    request((db) => {
+      const s = session(db, sessionId)
+      if (s.guideId !== role(db, 'guide').guideId) throw new ApiError(403, 'Only the assigned guide can read this brief.')
+      const intake = db.intakes[s.learnerId]
+      return { name: s.learnerName, goal: s.goal, level: intake?.level, language: intake?.language }
     }),
   moveMember: (memberId: string, targetGroupId: string) =>
     request((db) => {

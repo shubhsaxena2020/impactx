@@ -36,6 +36,9 @@ describe('deterministic agent tools', () => {
     expect(result.unparsed).toEqual(['Line 2: ???'])
     expect(result.issues.some(i => i.includes('guardian consent'))).toBe(true)
   })
+  it('separates an instruction sentence from an inline member row', () => {
+    expect(parseCohort('Make 2 groups for this cohort. Asha, asha@example.com, Beginner, Python, Sat morning', 'Python').members[0].name).toBe('Asha')
+  })
   it('balances real members once each and flags unavailable times', () => {
     const db = seedDatabase()
     const members = db.organizations[0].members.map((m, i) => i === 0 ? { ...m, availability: ['Tue morning'] } : m)

@@ -1,9 +1,9 @@
-import { matchGuides, makeGroups } from './engine'
-import { parseMembers } from './import'
-import { LANGUAGES, LEVELS, SLOTS, SUBJECTS, seedDatabase } from './seed'
-import { profileSchema } from './agent-schema'
-import type { AgentContext, AgentData, Confidence } from './agent-schema'
-import type { Guide, GuideFormalities, Intake, Member } from './types'
+import { matchGuides, makeGroups } from './engine.ts'
+import { parseMembers } from './import.ts'
+import { LANGUAGES, LEVELS, SLOTS, SUBJECTS, seedDatabase } from './seed.ts'
+import { profileSchema } from './agent-schema.ts'
+import type { AgentContext, AgentData, Confidence } from './agent-schema.ts'
+import type { Guide, GuideFormalities, Intake, Member } from './types.ts'
 
 export const missingPreferences = (profile: Partial<Intake>) =>
   ['goal', 'level', 'language', 'availability', 'budget'].filter(key => {
@@ -51,7 +51,7 @@ export function parseCohort(text: string, goal: string) {
   const issues: string[] = []
   const seen = new Set<string>()
   for (const [index, raw] of text.split(/\r?\n/).entries()) {
-    const line = raw.trim()
+    const line = raw.trim().replace(/^(?:make|create|split|use|please)\b.*?[.!:]\s*/i, '')
     if (!line || /^name[,\t]/i.test(line)) continue
     const email = line.match(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i)?.[0]
     if (!email) { unparsed.push(`Line ${index + 1}: ${line}`); continue }

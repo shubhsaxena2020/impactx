@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { ArrowRight, Sparkles, Check, Phone, Clock, ArrowLeftRight, Radio, X } from 'lucide-react'
 import { api, LANGUAGES, LEVELS, SLOTS, SUBJECTS } from '@/api'
 import type { Intake, Level, Match, Mode } from '@/api'
+import type { AgentResponse } from '@/api/agent-schema'
+import { AgentPane } from '@/components/agent-pane'
 import { useApp, useQuery } from '@/store'
 import {
   ArrowLink,
@@ -32,6 +34,7 @@ export function LearnerStart() {
   const { data, act, busy } = useApp()
   const [form, setForm] = useState<Intake>(data!.intake)
   const [error, setError] = useState('')
+  const [agentResult, setAgentResult] = useState<AgentResponse | null>(null)
   const navigate = useNavigate()
   const set = <K extends keyof Intake>(key: K, value: Intake[K]) =>
     setForm((f) => ({ ...f, [key]: value }))
@@ -51,6 +54,24 @@ export function LearnerStart() {
         title="What’s your next chapter?"
         description="You bring the curiosity. We’ll help you find the right person to guide it."
       />
+      <AgentPane agent="match"
+        greeting="Tell me what you want to learn, your experience level, preferred language, free time and budget. I’ll ask if anything is missing, search verified guides and explain the best fits."
+        placeholder="I’m in class 11 in Lucknow. I want Python from scratch, Hindi or English, weekend mornings. I can’t pay much."
+        example="I’m in class 11 in Lucknow, want to learn Python from scratch. Hindi or English is fine, I’m free on weekend mornings and can’t pay much."
+        onResult={result => { setAgentResult(result); if (result.data.profile) setForm(f => ({ ...f, ...result.data.profile })) }} />
+      {Boolean(agentResult?.data.matches?.length) && <section className="agent-result" aria-label="Recommended guides">
+        <div className="section-heading"><h2>Your top three connections</h2><Pill good>You choose your guide</Pill></div>
+        <div className="chips agent-profile-chips">
+          <Pill>{form.goal} · {form.level}</Pill><Pill>{form.language}</Pill><Pill>{form.budget === 0 ? 'Free sessions' : `Up to Rs ${form.budget}`}</Pill><Pill>{form.availability.join(', ')} · IST</Pill>
+        </div>
+        <div className="grid match-grid">{agentResult!.data.matches!.map(m => <GuideCard key={m.guide.id} guide={m.guide} match={m} />)}</div>
+        <div className="agent-confirm"><Button disabled={busy} onClick={async () => {
+          const saved = await act(() => api.saveIntake({ ...form, why: form.why || 'Learn with a guide' }))
+          if (saved) navigate('/learn/match', { state: { agentResult } })
+        }}>Review these matches <ArrowRight size={16} /></Button><p className="small muted">Confirm these preferences to compare guides and request a session.</p></div>
+      </section>}
+      <details className="form-fallback">
+      <summary>Prefer a form?</summary>
       <div className="intake-layout">
         <Panel>
           <form className="form-stack" onSubmit={submit}>
@@ -166,22 +187,26 @@ export function LearnerStart() {
             ))}
           </ul>
           <p className="small muted">
-            This demo uses an explainable, deterministic matching engine. Same goal, same
-            recommendations.
+            Every score comes from the same explainable engine, whether you use the assistant or
+            this form. You choose who to contact.
           </p>
         </aside>
       </div>
+      </details>
     </>
   )
 }
 export function MatchExplorer({ organization = false }: { organization?: boolean }) {
   const { data, act, busy, refresh } = useApp()
   const navigate = useNavigate()
+  const location = useLocation()
+  const agentResult = !organization ? (location.state?.agentResult as AgentResponse | undefined) : undefined
   const query = useQuery(
     () => api.matches(organization),
     [organization, data?.account?.id, data?.intake.goal, data?.organization.goal],
   )
   const [compared, setCompared] = useState<string[]>([])
+  const matches = agentResult?.data.matches ? query.value?.filter(m => agentResult.data.matches!.some(a => a.guide.id === m.guide.id)).slice(0, 3) : query.value
   const [compareOpen, setCompareOpen] = useState(false)
   const [selected, setSelected] = useState<string[]>(data?.organization.selectedGuideIds ?? [])
   const sessions = data?.sessions ?? []
@@ -310,7 +335,7 @@ export function MatchExplorer({ organization = false }: { organization?: boolean
         <Scene compact />
       </div>
       <div className="results-toolbar">
-        <p className="small muted">{query.value?.length ?? 0} ranked matches · scores out of 100</p>
+        <p className="small muted">{matches?.length ?? 0} ranked matches · scores out of 100</p>
         <Button
           variant="outline"
           size="sm"
@@ -325,9 +350,9 @@ export function MatchExplorer({ organization = false }: { organization?: boolean
         <Loading label="Matching subject, level, language, time and budget…" />
       ) : query.error ? (
         <ErrorState message={query.error} retry={query.reload} />
-      ) : query.value?.length ? (
+      ) : matches?.length ? (
         <div className="grid match-grid">
-          {query.value.map((m, i) => (
+          {matches.map((m, i) => (
             <div key={m.guide.id} className="match-wrapper">
               {i === 0 && (
                 <div className="best-match">

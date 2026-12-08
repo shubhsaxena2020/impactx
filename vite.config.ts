@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath, URL } from 'node:url'
-import agentHandler from './api/agent'
+import agentHandler from './api/agent.ts'
 export default defineConfig({
   plugins: [react(), tailwindcss(), {
     name: 'sevasetu-agent-dev',

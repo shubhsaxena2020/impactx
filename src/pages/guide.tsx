@@ -20,7 +20,9 @@ import { motion, useReducedMotion } from 'motion/react'
 import { toast } from 'sonner'
 import { api, LANGUAGES, LEVELS, SLOTS, SUBJECTS } from '@/api'
 import type { GuideFormalities, Level, Mode } from '@/api'
-import { useApp } from '@/store'
+import type { GuideDraft } from '@/api/agent-schema'
+import { AgentPane } from '@/components/agent-pane'
+import { useApp, useQuery } from '@/store'
 import { AnimatedList } from '@/components/ui/animated-list'
 import { Confetti } from '@/components/ui/confetti'
 import {
@@ -53,6 +55,9 @@ export function GuideOnboarding() {
   const [step, setStep] = useState(0)
   const [submitted, setSubmitted] = useState(false)
   const [validation, setValidation] = useState('')
+  const [aiDraft, setAiDraft] = useState<GuideDraft | null>(null)
+  const [formalities, setFormalities] = useState<string[]>([])
+  const [draftApplied, setDraftApplied] = useState(false)
   const reduced = useReducedMotion()
   const [form, setForm] = useState<GuideFormalities>({
     name: guide?.name ?? data?.account?.name ?? '',
@@ -141,6 +146,26 @@ export function GuideOnboarding() {
         title="Great guides start here."
         description="A few formalities. A world of possibilities. Tell us about the experience you want to share."
       />
+      <AgentPane agent="onboarding" context={{ guide: { name: form.name, title: form.title, city: form.city, bio: form.bio, subjects: form.subjects, levels: form.levels, languages: form.languages, availability: form.availability, rate: form.rate, mode: form.mode }, formalities: { idProvided: form.idNumber.length >= 4, idFileProvided: Boolean(form.idFile), credentialProvided: Boolean(form.credentialFile) } }}
+        greeting="Paste a short introduction or CV text. I’ll draft your subjects, teaching levels, languages, free slots, headline and bio, with confidence labels. You edit and confirm; verification stays a separate step."
+        placeholder="I’m a software engineer in Lucknow. I teach Python to beginners in Hindi and English, free on weekend mornings…"
+        example="I am Kavya Singh from Lucknow, a software engineer with 5 years of Python teaching. I teach beginners in Hindi and English, online on weekend mornings, for free sessions. I help learners build practical projects."
+        onResult={result => { if (result.data.guideDraft) { setAiDraft(result.data.guideDraft); setFormalities(result.data.formalities ?? []); setDraftApplied(false) } }} />
+      {aiDraft && <Panel className="agent-result">
+        <Pill good>AI draft, you confirm</Pill>
+        <h2>Make this profile yours.</h2>
+        <p className="small muted">Edit the extracted fields, then apply them to your onboarding steps. Low-confidence fields need a closer look.</p>
+        <div className="form-stack">
+          {Object.entries(aiDraft.fields).map(([key, value]) => <Field key={key} label={`Draft ${key === 'title' ? 'headline' : key}`} hint={`${aiDraft.confidence[key] ?? 'low'} confidence${Array.isArray(value) ? ' · separate values with commas' : ''}`}>
+            {key === 'bio' ? <textarea rows={3} value={String(value)} onChange={e => setAiDraft(d => d && ({ ...d, fields: { ...d.fields, bio: e.target.value } }))} /> : <input type={key === 'rate' ? 'number' : 'text'} min={key === 'rate' ? 0 : undefined} value={Array.isArray(value) ? value.join(', ') : String(value)} onChange={e => {
+              const edited = Array.isArray(value) ? e.target.value.split(',').map(s => s.trim()).filter(Boolean) : key === 'rate' ? Number(e.target.value) : e.target.value
+              setAiDraft(d => d && ({ ...d, fields: { ...d.fields, [key]: edited } }))
+            }} />}
+          </Field>)}
+        </div>
+        {formalities.length > 0 && <div className="review-decisions"><h3>Still to complete</h3><ul>{formalities.map(item => <li key={item}>{item}</li>)}</ul></div>}
+        <div className="agent-confirm"><Button onClick={() => { setForm(f => ({ ...f, ...aiDraft.fields })); setStep(0); setDraftApplied(true) }}><Check size={16} />Apply draft to my profile</Button>{draftApplied && <p role="status" className="small accent">Draft applied. Review each step below before submitting.</p>}</div>
+      </Panel>}
       <StepNav items={steps} current={step} />
       <Panel className="onboarding-panel">
         <div className="row between">
@@ -448,6 +473,11 @@ export function GuideListing() {
     </>
   )
 }
+function IncomingBrief({ sessionId }: { sessionId: string }) {
+  const query = useQuery(() => api.learnerBrief(sessionId), [sessionId])
+  if (!query.value) return <p className="small muted">Preparing learner details…</p>
+  return <AgentPane agent="onboarding" compact context={{ learner: query.value }} greeting="I’ll check the learner’s goal, level and preferred language before you answer." initialMessage="Use brief_for_guide to prepare a concise incoming-call brief from the supplied learner facts." />
+}
 export function GuideDashboard() {
   const { data, act, busy, refresh } = useApp()
   const navigate = useNavigate()
@@ -571,6 +601,7 @@ export function GuideDashboard() {
                     <p className="muted small">Wants to explore {s.goal}</p>
                   </div>
                 </div>
+                <IncomingBrief key={s.id} sessionId={s.id} />
                 <div className="row wrap">
                   <Button disabled={busy} onClick={() => void answer(s.id, true)}>
                     <Phone size={16} />

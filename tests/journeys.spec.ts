@@ -86,6 +86,7 @@ test('learner intake to match, comparison, guide handoff, call, summary, rating 
   page,
 }) => {
   await login(page, /Learner Sneha/)
+  await page.getByText('Prefer a form?', { exact: true }).click()
   await page.getByRole('button', { name: 'Find my people' }).click()
   await expect(page.locator('.match-wrapper')).toHaveCount(40)
   await page.locator('.compare-check input').nth(0).check()
