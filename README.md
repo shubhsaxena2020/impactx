@@ -1,65 +1,84 @@
-# SevaSetu
+# SevaSetu · Team Strangers
 
-A complete browser-only learning marketplace for individuals, guides and organizations. Includes explained matching, balanced learning circles, session requests, a mock call room, progress, QR certificates and organization exports. No backend, API keys, external runtime services or real device calls.
+**Bridge of service.** A learning marketplace with three tool-calling AI agents: find a guide, form balanced learning groups, and turn a guide’s introduction into an editable profile. Built for AI Kaushal 2026 at IIIT Lucknow.
+
+The interface follows the supplied AI Kaushal references: black, navy, self-hosted Poppins, pink/purple/blue gradients, flowing Motion curves, Magic UI components and a lazy Three.js constellation. Dark theme only, responsive to 375 px, with reduced-motion support.
 
 ## Run
 
-Node.js 22.12+ (or current Node 24+) and npm:
+Node 22.12+ and npm:
 
 ```sh
 npm install
-npm run dev
+npm run dev -- --port 5180 --strictPort
 ```
 
-Open the local Vite URL. Build with `npm run build`; inspect the production build with `npm run preview`. `vercel.json` provides static SPA rewrites. Nothing has been deployed or pushed.
+Open **http://127.0.0.1:5180**. Port 5173 belongs to another app and is never used here. `npm run dev` runs both the frontend and `/api/agent`; do not use `vercel dev`.
 
 ```sh
+npm run build
 npm test
 npx playwright install chromium
 npm run test:e2e
 ```
 
-The Playwright tests launch/reuse Vite on port 5180. Screenshots are saved under `docs/screenshots/`. Playwright artifacts/reports are ignored by git.
+Playwright uses port 5180 and mocks `/api/agent` for every browser test, including incoming-call briefs. Screenshots are under `docs/screenshots/`. See [verification evidence](docs/VERIFICATION.md) and the [demo walkthrough](docs/DEMO-SCRIPT.md).
 
-## Demo accounts and connected journeys
+## Model configuration
 
-Choose an account on `/login` (no passwords):
+Credentials stay on the server. Do not use a `VITE_` prefix for secrets or put credentials in files, logs, commits or chat.
 
-| Account            | Person        | Start                                                    |
-| ------------------ | ------------- | -------------------------------------------------------- |
-| Verified guide     | Aarav Sharma  | Dashboard; Python guide, free sessions                   |
-| New guide          | Shubh Kumar   | Seven-step formalities → review → verified → publish     |
-| Learner            | Sneha Kapoor  | Intake → explained matches → request → session → results |
-| Organization admin | Ritika Sharma | PSIT Learning Collective, 30 prefilled members           |
+Provider priority:
 
-Sign up creates additional local accounts. Switch account from the sidebar or settings. From a learner’s waiting request, **Open guide’s demo workspace** signs in as that exact guide: accept the request, start the room, save notes, end the session and write the summary. Switch back to the learner and open the journal to rate the guide and verify the certificate. Requests are never silently auto-accepted.
+1. `LLM_BASE_URL` → OpenAI-compatible provider, `LLM_API_KEY`, `LLM_MODEL` (default `cc/claude-sonnet-5-5`).
+2. Otherwise `AI_GATEWAY_API_KEY` or `VERCEL_OIDC_TOKEN` → AI Gateway, `AI_MODEL` (default `openai/gpt-5.4-mini`).
+3. Without a provider, `/api/agent` returns `503 { error: 'llm_unavailable' }` and the browser displays **Offline demo agent (AI unavailable)**.
 
-Guide onboarding accepts sample image/PDF files; only filenames and the masked ID’s last four digits are saved. Review completes after about 3.5 seconds. Publish explicitly, then try Simulate a call; another incoming request is simulated about every 45 seconds while on the published guide dashboard.
+During Vite development, an existing `NINEROUTER_API_KEY` environment variable enables the team’s 9Router at `http://127.0.0.1:20128/v1`. Vite supplies the compatible-provider defaults in memory without overwriting explicit configuration. The value is never written or logged. Requests use `generateText`, explicit `stream: false`, 2,200 maximum output tokens, up to eight steps and a 24-second generation deadline inside a 25-second server budget.
 
-Organization: save details → add/edit/import people → pick several guides → create circles by size or count → move members using their menu → schedule a session → dashboard → record attendance → Complete demo session. Only attendees receive certificates. The dashboard shows results and exports CSV. The seed also contains Udaan Skills Foundation and Northstar Technologies; PSIT is the populated demo admin’s organization. New organization signups receive their own empty workspace.
+`npm run preview` serves the static bundle only. To exercise the live agent locally, use `npm run dev`. Vercel configuration includes a Node function and SPA rewrites; nothing has been deployed or pushed.
 
-All activity persists in localStorage through `src/api/` only. Settings includes light/dark themes and **Reset demo data**, which restores the seed and logs out. QR verification works against this device’s saved data; demo certificates are not qualifications.
+## Three visible agents
 
-## Routes
+- **Learner:** `/learn/start` opens with chat. Describe a goal, level, language, availability and budget. Missing information gets one clarifying question. Tools update the profile, search verified guides, score with the existing engine and explain the top three. Review preferences, compare guides and choose whom to request. **Prefer a form?** preserves the original intake.
+- **Organisation:** `/org/groups` accepts a cohort description or member rows. Tools parse actual records, match guides, make balanced groups and flag consent/schedule issues and skipped rows. Drafts stay unsaved; move members, fill missing times, acknowledge decisions and **Confirm and create groups**. Imported drafts replace the current member list only on explicit confirmation. Existing manual controls remain available.
+- **Guide:** `/guide/onboarding` accepts an intro or CV. Tools draft editable fields with confidence labels and check missing formalities. **Apply draft to my profile** prefills the existing steps; identity review and publication remain explicit. Incoming requests on `/guide/dashboard` include a tool-backed learner brief with known goal, level and language.
 
-- Public: `/`, `/login`, `/guides`, `/guides/:id`, `/verify/:id`.
-- Guide: `/guide/onboarding`, `/guide/listing`, `/guide/dashboard`.
-- Learner: `/learn/start`, `/learn/match`, `/learn/results`.
-- Organization: `/org/start`, `/org/people`, `/org/match`, `/org/groups`, `/org/dashboard`.
-- Shared signed-in: `/session/:id`, `/results/:sessionId`, `/settings`.
-- Unknown routes show a 404 with recovery links. Signed-out visitors go to the account picker with the intended destination. A different role sees a link to choose a matching account.
+Every agent uses the same chat and **Agent at work** panel with named tools, short results, durations, the model name and “AI suggests, you decide.” Non-streaming results reveal sequentially using Magic UI Animated List; reduced-motion users see the full list immediately. The activity shows public action summaries, never private reasoning. Network failures use the same pure deterministic tools in the browser and are labelled offline.
 
-## Stack and source map
+## Connected demo journeys
 
-Vite, React, strict TypeScript, Tailwind CSS v4, React Router, React context, Motion, Three.js / React Three Fiber / drei, shadcn/ui and Radix dialogs/buttons, Magic UI (Animated Beam, Animated List, Number Ticker, Marquee, Bento Grid, Confetti), Sonner, Lucide, qrcode.react, local Manrope and Space Grotesk variable fonts. Motion is library-driven; 3D is lazy-loaded and skipped for reduced-motion preferences, with a fallback for unsupported WebGL. No custom animation loops or authored CSS keyframes.
+Choose an account on `/login`; no password is needed:
 
-- `src/api/`: typed mock REST API, versioned storage, seed, matching, grouping and member import.
-- `src/pages/`: connected role journeys and public pages.
-- `src/components/`: shared shell, UI and 3D scene.
-- `src/store.tsx`: UI context, query lifecycle, mutation/error feedback.
-- [`docs/BACKEND-CONTRACT.md`](docs/BACKEND-CONTRACT.md): every implemented operation, payload, response, error and lifecycle rule.
-- [`docs/IMPLEMENTATION-PLAN.md`](docs/IMPLEMENTATION-PLAN.md): scope, architecture and verification plan.
+| Account            | Person        | Journey                                                            |
+| ------------------ | ------------- | ------------------------------------------------------------------ |
+| Verified guide     | Aarav Sharma  | Dashboard → incoming request → accept/decline → session            |
+| New guide          | Shubh Kumar   | AI draft or manual formalities → review → verified → publish       |
+| Learner            | Sneha Kapoor  | Chat or form → matches → request → session → results → certificate |
+| Organisation admin | Ritika Sharma | PSIT Learning Collective → 30 members → groups → outcomes → CSV    |
 
-Registry components were installed non-interactively with `npx shadcn@latest add -y`. Official references: [Magic UI](https://magicui.design/docs/installation), [Animated Beam](https://magicui.design/docs/components/animated-beam), [Motion accessibility](https://motion.dev/docs/react-accessibility), [drei MeshDistortMaterial](https://drei.docs.pmnd.rs/shaders/mesh-distort-material). The CSS keyframes for Marquee were supplied by the registry, not hand-written. Registry imports were normalized to the local `cn` utility.
+From a waiting learner request, **Open guide’s demo workspace** switches to that exact guide. Accept, start the room, save notes, end the session and write a summary. Switch back to the learner to rate the guide and verify the certificate. Requests are never silently accepted.
 
-Known demo boundaries: no real authentication, video/audio, money transfer, identity verification or external AI; scheduling uses relative mock dates rather than a calendar reservation service; data and certificates do not sync across devices. The lazy 3D chunk is about 1 MB before compression. Functional operation remains available without 3D.
+Guide verification accepts sample image/PDF files up to 5 MB. Only filenames and masked ID digits stay in browser storage; document contents are not uploaded or sent to AI. Review completes after approximately 3.5 seconds; publish explicitly. **Simulate a call** creates an incoming request, and published guides also receive one about every 45 seconds while on the dashboard.
+
+Organisation sessions support attendance, completion, outcomes and certificates for attendees. Export downloads `sevasetu-learning-outcomes.csv`. Two additional seeded organisations are Udaan Skills Foundation and Northstar Technologies; new organisation accounts have empty workspaces.
+
+Activity is stored through `src/api/` under `sevasetu.v1`; round-one browser data has a separate namespace. Settings includes **Reset demo data**. Certificate IDs use `SS-`; the seeded public verification example is `/verify/SS-DEMO-2026`.
+
+## Logo slot
+
+The wordmark is **SevaSetu**. Place the designer’s small mark at `public/logo.png`; the UI displays it alongside the wordmark when the image loads, otherwise the wordmark stands alone. No government logo or external image request is used.
+
+## Source and boundaries
+
+- `api/agent.ts`: real Node HTTP endpoint; validation, provider selection, bounded tool loop, safe error responses and per-IP throttling.
+- `src/api/agent-*.ts`: schemas, pure tools, deterministic offline fallback and HTTP adapter.
+- `src/api/index.ts`: typed local API, storage, draft confirmation and session access rules.
+- `src/api/engine.ts`, `seed.ts`, `import.ts`: reproducible scores, grouping, real demo catalogue and CSV import.
+- `src/components/agent-pane.tsx`: shared chat/activity interface; `src/pages/` connects existing journeys.
+- [Backend contract](docs/BACKEND-CONTRACT.md): implemented agent HTTP API and the future HTTP mapping of local operations.
+- [Round-two plan](docs/ROUND2-PLAN.md): scope and architecture. `BRIEF.md` preserves the original round-one brief; `SEVASETU_BRIEF.md` is round two.
+
+AI SDK tool calling follows the [official tool documentation](https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling) and [OpenAI-compatible provider documentation](https://ai-sdk.dev/providers/openai-compatible-providers). Motion, Magic UI and drei provide animations; the only CSS keyframes are registry-supplied Marquee/Tailwind library motion.
+
+Demo boundaries: accounts, calls, payments, verification, certificates and organisation outcomes remain simulated on one device. The agent endpoint has validation, a per-instance in-memory rate limit and no production authentication; it is not a production backend. A browser-provided public catalogue supports locally published demo guides, not trusted verification in a real service. A production backend must authenticate users and supply authoritative records. The lazy 3D chunk remains about 1 MB before compression; every journey works without WebGL.

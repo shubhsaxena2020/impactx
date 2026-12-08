@@ -2,7 +2,7 @@
 
 The supplied BRIEF.md is the approved product specification. Execution is autonomous, in this repository, on main; no deployment, remote, or push.
 
-Design: graphite #101410, raised forest #1b231b, lime #d4f77d, paper #f5f7ef, muted sage #a9b4a7. Space Grotesk display and Manrope body, locally bundled variable fonts. The signature is a constellation of people connected through an AI core, repeated as an explained matching diagram. Light mode uses paper surfaces and dark green text. All motion uses installed library components or built-in Motion/drei APIs.
+Historical round-one implementation plan. The current product is SevaSetu; the round-two design and agent architecture are documented in [ROUND2-PLAN.md](ROUND2-PLAN.md). The original design has been replaced by black/navy, self-hosted Poppins and the AI Kaushal gradient palette. Dark theme only. All motion uses library components or built-in Motion/drei APIs.
 
 1. Establish Vite, strict TypeScript, Tailwind v4, registry components, local assets. Verify npm installation and registry provenance.
 2. Build typed src/api models, seed data, persistence, deterministic scoring and balanced grouping. Test invariants, request state transitions, certificate issuance and role ownership.

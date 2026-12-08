@@ -6,13 +6,114 @@ The mock stores a versioned database under `sevasetu.v1` in localStorage. Writes
 
 ## Types
 
+### Real agent endpoint (round two)
+
+`POST /api/agent` is the only real domain HTTP operation. The same Node handler runs as a Vercel function and in Vite's development middleware on port 5180. Use `npm run dev -- --port 5180 --strictPort`, not `vercel dev`. Production SPA rewrites exclude API paths.
+
+```ts
+type AgentRequest = {
+  agent: 'match' | 'group' | 'onboarding'
+  messages: { role: 'user' | 'assistant'; content: string }[]
+  context?: {
+    profile?: Partial<Intake>
+    cohort?: { goal: string; members: Member[]; selectedGuideIds: string[]; count: number }
+    guide?: Partial<
+      Pick<
+        GuideFormalities,
+        | 'name'
+        | 'title'
+        | 'city'
+        | 'bio'
+        | 'subjects'
+        | 'levels'
+        | 'languages'
+        | 'availability'
+        | 'rate'
+        | 'mode'
+      >
+    >
+    formalities?: { idProvided: boolean; idFileProvided: boolean; credentialProvided: boolean }
+    learner?: { name: string; goal: string; level?: Level; language?: string }
+    catalogue?: PublicGuide[]
+  }
+}
+type AgentResponse = {
+  reply: string
+  steps: { kind: 'thought' | 'tool'; name: string; input: unknown; summary: string; ms: number }[]
+  data: {
+    profile?: Partial<Intake>
+    missing?: string[]
+    question?: string
+    matches?: Match[]
+    members?: Member[]
+    unparsed?: string[]
+    groups?: Group[]
+    issues?: string[]
+    guideDraft?: {
+      fields: Partial<GuideFormalities>
+      confidence: Record<string, 'high' | 'medium' | 'low'>
+    }
+    formalities?: string[]
+    brief?: string
+  }
+  model: string
+  offline?: boolean // browser fallback only; never asserted by the real HTTP server
+}
+```
+
+Canonical runtime schemas are in `src/api/agent-schema.ts`. `PublicGuide` contains only the public profile, ID, subjects, levels, languages, slots, price, rating/counts, mode, color and published/verified flags; no ID number, document filename, credential or review metadata. The browser adapter strips private fields before requesting AI. The current demo accepts this bounded catalogue so newly published local guides can be matched. A production service must use authenticated server-owned records instead.
+
+Validation: 1–20 messages, each 1–4,000 trimmed characters; only user/assistant roles; strict top-level/context fields; body at most 256,000 bytes; at most 200 cohort members, 100 groups and 80 public guides. Strings, array lengths, enum values, emails and numeric ranges are bounded by zod. Context is optional. The API never accepts identity-number contents or files. An age may be supplied on imported member records to flag guardian consent.
+
+| Status | JSON error                         | Meaning                                                 |
+| ------ | ---------------------------------- | ------------------------------------------------------- |
+| 400    | `invalid_body` / `invalid_request` | Malformed JSON or invalid payload                       |
+| 405    | `method_not_allowed`               | Only POST is accepted; `Allow: POST`                    |
+| 413    | `invalid_body`                     | Body exceeds the size limit                             |
+| 429    | `rate_limited`                     | 20 requests per IP per minute; `Retry-After: 60`        |
+| 503    | `llm_unavailable`                  | No configured compatible provider or gateway credential |
+| 502    | `agent_unavailable`                | Provider failure, generation timeout or tool failure    |
+
+Responses use `Cache-Control: no-store`. Provider exception bodies and headers are never logged or returned. Throttling is per process/instance and resets with a server restart, not a production distributed rate limiter.
+
+Provider priority: explicit `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` (default `cc/claude-sonnet-5-5`); otherwise AI Gateway when `AI_GATEWAY_API_KEY` or `VERCEL_OIDC_TOKEN` exists, with `AI_MODEL` (default `openai/gpt-5.4-mini`); otherwise 503. Vite supplies 9Router defaults in memory when `NINEROUTER_API_KEY` exists: `http://127.0.0.1:20128/v1`, matching server-only key and the default compatible model. No credential is stored in source or exposed through Vite's public environment.
+
+Generation uses `generateText`, `stopWhen: isStepCount(8)`, `maxOutputTokens: 2200`, no automatic retries and `AbortSignal.timeout(24000)`. Compatible-provider requests explicitly include `stream: false` because 9Router defaults to SSE if the field is omitted. Vercel function duration is 25 seconds. The model extracts intent into validated tool inputs and reasons over results; deterministic scores and groups come from `engine.ts` only. The next required tool is selected from the completed workflow, then the model writes a concise final recommendation. Display steps are assembled from `result.steps` tool calls/results and public completion summaries, with measured tool durations; hidden model reasoning is never returned.
+
+| Agent      | Tool                      | Result / mutation                                                                          |
+| ---------- | ------------------------- | ------------------------------------------------------------------------------------------ |
+| Match      | `update_learner_profile`  | Merge extracted preferences in the current workbench; return missing fields                |
+| Match      | `ask_learner`             | One clarifying question; no matching until required fields exist                           |
+| Match      | `search_guides`           | Filter actual verified/published catalogue records                                         |
+| Match      | `score_guides`            | Engine scores and breakdowns; top three matches                                            |
+| Match      | `explain_match`           | Engine reason for a known scored guide ID; unknown IDs rejected                            |
+| Group      | `parse_members`           | Parse original user rows or load the existing cohort; no fabricated names/emails           |
+| Group      | `match_guides_for_cohort` | Engine ranking of real selected/available guides                                           |
+| Group      | `make_groups`             | Engine's balanced split and one assigned guide per group                                   |
+| Group      | `flag_for_review`         | Skipped rows, missing times, schedule conflicts, shared-guide timing and consent decisions |
+| Onboarding | `draft_guide_profile`     | Editable public profile fields and per-field confidence; no verification claims            |
+| Onboarding | `check_formalities`       | Missing fields, ID-number presence and document-presence checks                            |
+| Onboarding | `brief_for_guide`         | Actual learner goal, level and language; unknown values are flagged                        |
+
+Tools modify only the ephemeral workbench, not browser/domain storage. Learners confirm before saving preferences; admins acknowledge decisions before saving draft groups; guides apply a draft and complete existing verification/publication steps. Any HTTP/network failure triggers the same deterministic tool functions in the browser, with `offline: true`, model `deterministic offline engine` and the explicit **Offline demo agent (AI unavailable)** label. This fallback never claims to be a live model.
+
+Additional local-to-HTTP mappings:
+
+| Local method               | Future HTTP path                      | Request                                           | Response / errors                                                                   |
+| -------------------------- | ------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `agent(input)`             | POST `/api/agent` (implemented)       | `AgentRequest`; adapter attaches public catalogue | `AgentResponse`, or labelled offline response                                       |
+| `confirmGroupDraft(input)` | PUT `/api/organization/groups/draft`  | `{ members: Member[], groups: Group[] }`          | Updated organisation; 422 invalid membership/guide/member, 409 active org sessions  |
+| `learnerBrief(sessionId)`  | GET `/api/sessions/:id/learner-brief` | Session ID                                        | `{ name, goal, level?, language? }`; 403 unless assigned guide, 404 unknown session |
+
+Draft confirmation preserves manual moves, atomically saves the reviewed member list and groups, validates unique IDs/emails and places every member exactly once. Every group must have a real verified published guide. Imported drafts replace the current member list only after confirmation. Active/scheduled organisation sessions block regrouping. Empty availability must be filled before confirmation; guardian consent remains an explicit human review, not an inferred approval.
+
 Canonical definitions: [`src/api/types.ts`](../src/api/types.ts). Optional fields below are marked `?`.
 
 ```ts
 type Role = 'guide' | 'learner' | 'org'
 type Level = 'Beginner' | 'Intermediate' | 'Advanced'
 type Mode = 'online' | 'in-person'
-type Theme = 'dark' | 'light'
+type Theme = 'dark'
 type Account = {
   id: string
   name: string
@@ -190,7 +291,6 @@ An HTTP implementation should serialize errors as `{ "status": 422, "message": "
 | `enterGuideDemo(guideId)` | POST `/api/demo/guide-account`  | `{ guideId: string }`                         | `Snapshot`; selects or creates a demo account for that guide        | 404                                         |
 | `signup(input)`           | POST `/api/accounts`            | `{ name: string, email: string, role: Role }` | `Snapshot`; selects the new account, creates organization if needed | 422 invalid name/email; 409 duplicate email |
 | `logout()`                | POST `/api/logout`              | None                                          | `Snapshot` with account null                                        | None                                        |
-| `setTheme(theme)`         | PATCH `/api/preferences/theme`  | `{ theme: Theme }`                            | `Theme`                                                             | None                                        |
 | `reset()`                 | POST `/api/demo/reset`          | None                                          | Fresh seeded `Snapshot`, logged out, dark theme                     | None                                        |
 | `readNotifications()`     | PATCH `/api/notifications/read` | None                                          | `Notification[]`; marks all current account notifications read      | 401                                         |
 
@@ -292,5 +392,5 @@ CSV columns: Group, Member, Email, Level, Guide, Progress, Attendance, Certifica
 
 - Guide dashboard: bootstrap every 5 s, mock incoming request every 45 s while a published guide is on that screen; immediate simulation button also available.
 - Learner waiting: bootstrap every 2.5 s. Results awaiting summary: session fetch every 4 s. Guide review: bootstrap every 1.2 s.
-- Storage and window focus events refresh the account snapshot. Browser tabs share the selected local account. There is no multi-device sync; no sockets, media, payments, email or external AI calls.
+- Storage and window focus events refresh the account snapshot. Browser tabs share the selected local account. There is no multi-device sync, real media, payment or email service. The agent endpoint makes real server-side model calls when configured; other domain operations remain local.
 - Replace polling with server events if desired when building a real service; the existing request and response shapes remain the UI contract.
