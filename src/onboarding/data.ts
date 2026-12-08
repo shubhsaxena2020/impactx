@@ -198,8 +198,13 @@ export const initials = (name: string) =>
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
-    .map((w) => w[0]!.toUpperCase())
+    .map((w) => Array.from(w)[0]!.toUpperCase())
     .join('') || 'SV'
+/** Keeps only digits and drops a pasted +91 or 0 prefix, so "+91 98765 43210" becomes 9876543210. */
+export const cleanPhone = (v: string) => {
+  const digits = v.replace(/\D/g, '')
+  return (digits.length > 10 ? digits.replace(/^(91|0)/, '') : digits).slice(0, 10)
+}
 export const monthYear = (iso: string) => {
   if (!iso) return ''
   const [y, m] = iso.split('-')

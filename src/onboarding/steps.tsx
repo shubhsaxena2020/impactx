@@ -14,6 +14,7 @@ import {
   TRAVEL_OPTIONS,
   UP_DISTRICTS,
   WEEKDAYS,
+  cleanPhone,
   monthYear,
 } from './data'
 import type { StepSlug } from './data'
@@ -219,8 +220,9 @@ export function SkillsStep({ p, set, errors }: StepProps) {
   const [custom, setCustom] = useState('')
   const all = [...SKILLS, ...p.skills.filter((s) => !SKILLS.includes(s))]
   function add() {
-    const v = custom.trim()
-    if (!v || p.skills.length >= MAX_SKILLS) return
+    const typed = custom.trim()
+    if (!typed || p.skills.length >= MAX_SKILLS) return
+    const v = SKILLS.find((s) => s.toLowerCase() === typed.toLowerCase()) ?? typed
     if (!p.skills.some((s) => s.toLowerCase() === v.toLowerCase()))
       set({ skills: [...p.skills, v] })
     setCustom('')
@@ -252,6 +254,7 @@ export function SkillsStep({ p, set, errors }: StepProps) {
           required={false}
           value={custom}
           onChange={setCustom}
+          onEnter={add}
           maxLength={30}
           placeholder="For example, Cooking"
         />
@@ -344,6 +347,7 @@ function ExperienceModal({
           value={x.title}
           onChange={(v) => set({ title: v })}
           error={e.title}
+          maxLength={80}
           placeholder="For example, Class tutor"
         />
         <TextField
@@ -352,6 +356,7 @@ function ExperienceModal({
           value={x.organisation}
           onChange={(v) => set({ organisation: v })}
           error={e.organisation}
+          maxLength={80}
         />
         <TextField
           id="ex-place"
@@ -523,6 +528,7 @@ function EducationModal({
           value={x.school}
           onChange={(v) => set({ school: v })}
           error={e.school}
+          maxLength={80}
         />
         <SelectField
           id="ed-level"
@@ -799,13 +805,17 @@ function readPhoto(file: File): Promise<string> {
       const img = new Image()
       img.onerror = () => reject(new Error('image'))
       img.onload = () => {
-        const side = 256
-        const c = document.createElement('canvas')
-        c.width = c.height = side
-        const ctx = c.getContext('2d')!
-        const s = Math.min(img.width, img.height)
-        ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, side, side)
-        resolve(c.toDataURL('image/jpeg', 0.85))
+        try {
+          const side = 256
+          const c = document.createElement('canvas')
+          c.width = c.height = side
+          const ctx = c.getContext('2d')!
+          const s = Math.min(img.width, img.height)
+          ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, side, side)
+          resolve(c.toDataURL('image/jpeg', 0.85))
+        } catch {
+          reject(new Error('image'))
+        }
       }
       img.src = String(r.result)
     }
@@ -917,6 +927,7 @@ export function LocationStep({ p, set, errors, name }: StepProps) {
           value={p.locality}
           onChange={(v) => set({ locality: v })}
           error={errors.locality}
+          maxLength={60}
           autoComplete="address-level3"
         />
       </div>
@@ -925,7 +936,7 @@ export function LocationStep({ p, set, errors, name }: StepProps) {
         label="Mobile number"
         required={false}
         value={p.phone}
-        onChange={(v) => set({ phone: v.replace(/\D/g, '').slice(0, 10) })}
+        onChange={(v) => set({ phone: cleanPhone(v) })}
         error={errors.phone}
         inputMode="tel"
         autoComplete="tel-national"
