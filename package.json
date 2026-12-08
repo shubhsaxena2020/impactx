@@ -9,7 +9,9 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "format:check": "prettier --check src tests *.json *.ts README.md docs/*.md"
+    "format:check": "prettier --check src tests *.json *.ts README.md docs/*.md",
+    "eval": "node eval/run.mjs",
+    "eval:cases": "node eval/build-cases.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.100",

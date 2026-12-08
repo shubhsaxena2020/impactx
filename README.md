@@ -49,3 +49,16 @@ See [verification](docs/VERIFICATION.md), [backend contract](docs/BACKEND-CONTRA
 ## Demo boundaries
 
 Browser storage (`sevasetu-community-v3`) is the local database. Accounts, ID checks, invitations, QR scanning and notifications are simulated. District-centre distances are approximate, not GPS or travel routes. A check-in represents the full scheduled shift in the demo. Certificate verification works in this browser's local register; it is not a shared production registry. Production needs authenticated tenancy, authoritative database tools, actual verification/consent, check-in evidence and a signed certificate register. No deployment or push was performed.
+
+## Agent evaluation
+
+`eval/` holds a 186-case benchmark for the six agents (English, Hindi, Hinglish, vague, adversarial and multi-turn inputs) and a harness that runs it against the live `/api/agent`. Run it with a dev server that has `NINEROUTER_API_KEY` in its environment:
+
+```
+LLM_MODEL=cx/gpt-5.6-luna npx vite --host 127.0.0.1 --port 5183 --strictPort
+node eval/run.mjs --base http://127.0.0.1:5183 --label my-run --concurrency 2
+node eval/run.mjs --offline true --label offline     # deterministic engine only, no server, seconds
+node eval/compare.mjs eval/results/<before>.json eval/results/<after>.json
+```
+
+The pipeline lives in `src/api/agent-core.ts` and `src/api/agent-safety.ts` and is shared by `api/agent.ts` and the offline browser agent. See `docs/AGENT-EVAL-REPORT.md` for results and `eval/DATASETS.md` for data sources.

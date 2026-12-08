@@ -134,11 +134,14 @@ export function buildTeam(
       ),
     )
     .map((v) => v.id)
-  const preferred = /bhojpuri|भोजपुरी/i.test(instruction)
-    ? 'Bhojpuri'
-    : /awadhi|अवधी/i.test(instruction)
-      ? 'Awadhi'
-      : null
+  const preferred =
+    ([
+      ['Bhojpuri', /bhojpuri|भोजपुरी/i],
+      ['Awadhi', /awadhi|अवधी/i],
+      ['Braj', /braj|ब्रज/i],
+      ['Urdu', /urdu|उर्दू/i],
+      ['English', /english|अंग्रेज़ी|अंग्रेजी/i],
+    ].find(([, re]) => (re as RegExp).test(instruction))?.[0] as string | undefined) ?? null
   for (const shift of p.shifts)
     for (const role of [...p.roles].sort(
       (a, b) => Number(b.skills.includes('First aid')) - Number(a.skills.includes('First aid')),

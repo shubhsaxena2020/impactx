@@ -174,5 +174,6 @@ export interface AgentResponse {
   data: AgentData
   model: string
   offline?: boolean
+  notice?: string
 }
 export type { DraftFields, Assignment, Project }
