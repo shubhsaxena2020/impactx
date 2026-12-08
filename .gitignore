@@ -7,3 +7,6 @@ playwright-report/
 .vercel
 
 .env*
+eval/raw/
+eval/results/*.json
+!eval/results/.gitkeep
