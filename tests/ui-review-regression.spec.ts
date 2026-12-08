@@ -74,13 +74,15 @@ test('mobile volunteering dialog keeps actions visible while the fields scroll',
   await expect(page.getByRole('button', { name: 'Add volunteering', exact: true })).toBeFocused()
 })
 
-test('account menu and modal sheets have usable focus and pass axe', async ({ page }) => {
+for (const width of [1440, 375]) {
+test(`account menu and modal sheets have usable focus and pass axe at ${width}px`, async ({ page }) => {
+  await page.setViewportSize({ width, height: width === 375 ? 812 : 900 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/login')
   await page.getByRole('button', { name: 'Verified volunteer Aarav Sharma', exact: true }).click()
   const account = page.getByRole('button', { name: 'Account menu for Aarav Sharma', exact: true }).filter({ visible: true })
   await account.click()
-  await reviewCapture(page, 'account-menu-desktop', false)
+  await reviewCapture(page, `account-menu-${width}`, false)
   expect(await seriousIssues(page)).toEqual([])
   await page.keyboard.press('Escape')
   await expect(account).toBeFocused()
@@ -88,13 +90,18 @@ test('account menu and modal sheets have usable focus and pass axe', async ({ pa
     .getByRole('button', { name: 'Saathi', exact: true })
   await saathi.click()
   await expect(page.getByRole('dialog', { name: 'Saathi', exact: true })).toBeVisible()
-  await reviewCapture(page, 'modal-focus-desktop', false)
+  await reviewCapture(page, `modal-focus-${width}`, false)
   expect(await page.locator('#main').evaluate((el) => !!el.closest('[inert]'))).toBe(true)
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press('Tab')
+    expect(await page.getByRole('dialog').evaluate((el) => el.contains(document.activeElement))).toBe(true)
+  }
   expect(await seriousIssues(page)).toEqual([])
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(saathi).toBeFocused()
 })
+}
 
 test('every home banner keeps readable headings on its dark surface', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
