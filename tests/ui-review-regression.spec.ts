@@ -42,7 +42,13 @@ for (const width of [1440, 375]) {
 
 test('marketplace search combines words across project fields', async ({ page }) => {
   await page.goto('/projects')
-  await page.getByRole('searchbox', { name: 'Search', exact: true }).fill('Lucknow digital')
+  const search = page.getByRole('searchbox', { name: 'Search', exact: true })
+  await search.fill('  Lucknow   digital  ')
+  await expect(page.getByRole('link', { name: 'Women’s digital confidence desk', exact: true })).toBeVisible()
+  await search.fill('no-such-project')
+  await expect(page.getByText(/Try fewer search words/)).toBeVisible()
+  await page.getByRole('button', { name: 'Clear filters', exact: true }).click()
+  await expect(search).toBeEmpty()
   await expect(page.getByRole('link', { name: 'Women’s digital confidence desk', exact: true })).toBeVisible()
 })
 
