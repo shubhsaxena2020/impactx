@@ -9,9 +9,10 @@ for (const [size, viewport] of [
 ] as const) {
   test(`review additional routes and states ${size}`, async ({ page }) => {
     test.setTimeout(480000)
+    page.setDefaultTimeout(15000)
     await page.setViewportSize(viewport)
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    const snap = (name: string) => reviewCapture(page, `${name}-${size}`)
+    const snap = async (name: string) => reviewCapture(page, `${name}-${size}`, await page.getByRole('dialog').count() === 0)
     const login = async (name: string) => {
       await page.goto('/login')
       await page.getByRole('button', { name, exact: true }).click()
@@ -71,16 +72,24 @@ for (const [size, viewport] of [
     await expect(page.getByText('Offline demo agent (AI unavailable)', { exact: true })).toBeVisible()
     await snap('saathi-offline')
     await page.keyboard.press('Escape')
-    await page.getByRole('button', { name: 'Notifications', exact: true }).filter({ visible: true }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await page.getByRole('button', { name: /Notifications/ }).filter({ visible: true }).click()
     await snap('notifications')
     await page.keyboard.press('Escape')
     if (size === 'desktop') {
       for (const [button, name] of [['Search', 'search-panel'], ['Messages', 'messages'], ['Help', 'help-panel']]) {
-        await nav.getByRole('button', { name: button, exact: true }).click()
+        await nav.getByRole('button', { name: new RegExp(`${button}$`) }).click()
         await snap(name)
         await page.keyboard.press('Escape')
       }
     }
+    await page.goto('/volunteer/match')
+    await page.locator('summary').filter({ hasText: 'Prefer a form?' }).click()
+    await expect(page.getByLabel('Travel radius (km)')).toBeVisible()
+    await snap('match-form-fallback')
+    await page.getByRole('button', { name: 'Find eligible projects', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Top matches for your current profile' })).toBeVisible()
+    await snap('match-results')
     await page.goto('/volunteer/dashboard')
     await page.getByRole('searchbox', { name: 'Search for projects' }).fill('no-such-project')
     await snap('home-search-empty')
