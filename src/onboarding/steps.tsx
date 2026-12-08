@@ -692,8 +692,19 @@ export function BioStep({ p, set, errors }: StepProps) {
 }
 
 export function BioExample({ name, headline }: { name: string; headline: string }) {
+  const [expanded, setExpanded] = useState(false)
   return (
     <aside className="ob-example" aria-label="Example volunteer profile">
+      <button
+        type="button"
+        className="ob-example-toggle sv-link"
+        aria-expanded={expanded}
+        aria-controls="bio-example-content"
+        onClick={() => setExpanded(!expanded)}
+      >
+        See an example bio
+      </button>
+      <div id="bio-example-content" className="ob-example-content" data-expanded={expanded}>
       <p className="ob-example-tag">Example profile</p>
       <Avatar name="Meera K" size={84} />
       <h2>Meera K.</h2>
@@ -712,6 +723,7 @@ export function BioExample({ name, headline }: { name: string; headline: string 
         Yours will appear as <strong>{name || 'your name'}</strong>
         {headline ? `: ${headline}` : ''}.
       </p>
+      </div>
     </aside>
   )
 }
