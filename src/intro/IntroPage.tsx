@@ -1,64 +1,106 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
-import { motion, useMotionValue, useScroll } from 'motion/react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import OceanBackground from './OceanBackground'
 import Nav from './Nav'
-import { Anchored, MobilePinCard } from './Overlays'
-import { AgentsSection, FinalSection, Hero, HowSection, UpSection } from './sections'
+import {
+  AgentsSection,
+  ArchitectureSection,
+  FaqSection,
+  FinalSection,
+  Footer,
+  Hero,
+  HowSection,
+  KitStory,
+  OrganisationSection,
+  ProblemSection,
+  ProjectsSection,
+  ServiceSection,
+  TrustSection,
+} from './sections'
 import type { OceanSpanHandle } from './oceanSpan'
 import './intro.css'
 
+gsap.registerPlugin(ScrollTrigger)
+
 export default function IntroPage() {
-  const handleRef = useRef<OceanSpanHandle | null>(null)
-  const progress = useMotionValue(0)
-  const { scrollYProgress } = useScroll()
-  const reducedMotion = useMemo(
-    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-    [],
+  const root = useRef<HTMLDivElement>(null)
+  const handle = useRef<OceanSpanHandle | null>(null)
+  const [active, setActive] = useState(0)
+  const [failed, setFailed] = useState(false)
+  const [reduced, setReduced] = useState(
+    () => matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
-  const mobile = useMemo(() => window.innerWidth < 768, [])
-  const lowPower = mobile || (navigator.hardwareConcurrency ?? 8) <= 4
-
-  const onHandle = useCallback(
-    (h: OceanSpanHandle | null) => {
-      handleRef.current = h
-      h?.setProgress(progress.get())
-    },
-    [progress],
-  )
-
+  const lowPower = innerWidth < 768 || (navigator.hardwareConcurrency ?? 8) <= 4
+  const onHandle = useCallback((h: OceanSpanHandle | null) => {
+    handle.current = h
+    ScrollTrigger.refresh()
+  }, [])
+  const onFailure = useCallback(() => setFailed(true), [])
   useEffect(() => {
-    const update = (p: number) => {
-      progress.set(p)
-      handleRef.current?.setProgress(p)
-    }
-    update(scrollYProgress.get())
-    return scrollYProgress.on('change', update)
-  }, [scrollYProgress, progress])
-
+    const query = matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => setReduced(query.matches)
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
   useEffect(() => {
     const prev = document.title
-    document.title = 'SevaSetu: Bridge of service'
-    document.documentElement.style.background = '#05061a'
+    document.title = 'SevaSetu — Your time. Your community. Connected.'
+    const context = gsap.context(() => {
+      const chapters = gsap.utils.toArray<HTMLElement>('.ix-chapter')
+      chapters.forEach((chapter, i) =>
+        ScrollTrigger.create({
+          trigger: chapter,
+          start: 'top center',
+          end: 'bottom center',
+          onEnter: () => setActive(i),
+          onEnterBack: () => setActive(i),
+        }),
+      )
+      gsap.to('.ix-progress', {
+        scaleX: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: root.current,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: reduced ? true : 0.2,
+        },
+      })
+    }, root)
     return () => {
       document.title = prev
-      document.documentElement.style.background = ''
+      context.revert()
     }
-  }, [])
-
+  }, [reduced])
   return (
-    <div className="ix-root">
-      <OceanBackground onHandle={onHandle} reducedMotion={reducedMotion} lowPower={lowPower} />
-      <motion.div className="ix-progress" style={{ scaleX: scrollYProgress }} aria-hidden="true" />
+    <div ref={root} className="ix-root">
+      <a className="ix-skip" href="#main">
+        Skip to content
+      </a>
+      <OceanBackground
+        onHandle={onHandle}
+        onFailure={onFailure}
+        reducedMotion={reduced}
+        lowPower={lowPower}
+      />
+      <div className="ix-progress" aria-hidden="true" />
       <Nav />
-      {mobile ? <MobilePinCard progress={progress} /> : null}
-      <Anchored handleRef={handleRef} progress={progress} />
-      <main className="ix-main">
-        <Hero progress={progress} />
-        <UpSection progress={progress} />
-        <AgentsSection progress={progress} />
-        <HowSection progress={progress} />
-        <FinalSection progress={progress} />
+      <main id="main" className="ix-main">
+        <Hero />
+        <ProblemSection />
+        <KitStory active={active} fallback={true || failed || reduced} />
+        <ProjectsSection />
+        <AgentsSection />
+        <HowSection />
+        <TrustSection />
+        <ServiceSection />
+        <OrganisationSection />
+        <ArchitectureSection />
+        <FaqSection />
+        <FinalSection />
       </main>
+      <Footer />
     </div>
   )
 }

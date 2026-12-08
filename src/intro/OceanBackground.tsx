@@ -6,10 +6,12 @@ export default function OceanBackground({
   onHandle,
   reducedMotion,
   lowPower,
+  onFailure,
 }: {
   onHandle: (h: OceanSpanHandle | null) => void
   reducedMotion: boolean
   lowPower: boolean
+  onFailure: () => void
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [failed, setFailed] = useState(false)
@@ -25,22 +27,29 @@ export default function OceanBackground({
           handle = createOceanSpan(canvas, {
             lowPower,
             reducedMotion,
-            onError: () => setFailed(true),
+            onError: () => {
+              setFailed(true)
+              onFailure()
+            },
           })
           if (import.meta.env.DEV)
             (window as unknown as { __ocean?: OceanSpanHandle }).__ocean = handle
           onHandle(handle)
         } catch {
           setFailed(true)
+          onFailure()
         }
       })
-      .catch(() => setFailed(true))
+      .catch(() => {
+        setFailed(true)
+        onFailure()
+      })
     return () => {
       cancelled = true
       onHandle(null)
       handle?.dispose()
     }
-  }, [lowPower, reducedMotion, onHandle])
+  }, [lowPower, reducedMotion, onHandle, onFailure])
   return (
     <>
       <div className="ix-fallback" aria-hidden="true" />
