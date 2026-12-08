@@ -1,0 +1,70 @@
+{
+  "url": "/volunteer/dashboard",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "overflow": false,
+  "violations": [
+    {
+      "id": "aria-hidden-focus",
+      "impact": "serious",
+      "nodes": [
+        {
+          "target": [
+            ".skip-link"
+          ],
+          "summary": "Fix all of the following:\n  Focusable content should have tabindex=\"-1\", be removed from the DOM, or not be hidden with aria-hidden"
+        },
+        {
+          "target": [
+            ".sv-rail"
+          ],
+          "summary": "Fix all of the following:\n  Focusable content should be disabled, be removed from the DOM, or not be hidden with aria-hidden\n  Focusable content should have tabindex=\"-1\", be removed from the DOM, or not be hidden with aria-hidden"
+        },
+        {
+          "target": [
+            ".sv-banner.sv-banner-info[role=\"status\"]:nth-child(2)"
+          ],
+          "summary": "Fix all of the following:\n  Focusable content should be disabled, be removed from the DOM, or not be hidden with aria-hidden"
+        },
+        {
+          "target": [
+            ".sv-banner.sv-banner-info[role=\"status\"]:nth-child(3)"
+          ],
+          "summary": "Fix all of the following:\n  Focusable content should be disabled, be removed from the DOM, or not be hidden with aria-hidden\n  Focusable content should have tabindex=\"-1\", be removed from the DOM, or not be hidden with aria-hidden"
+        },
+        {
+          "target": [
+            ".sv-carousel-bar"
+          ],
+          "summary": "Fix all of the following:\n  Focusable content should be disabled, be removed from the DOM, or not be hidden with aria-hidden"
+        },
+        {
+          "target": [
+            "form"
+          ],
+          "summary": "Fix all of the following:\n  Focusable content should be disabled, be removed from the DOM, or not be hidden with aria-hidden\n  Focusable content should have tabindex=\"-1\", be removed from the DOM, or not be hidden with aria-hidden"
+        },
+        {
+          "target": [
+            ".sv-tabs"
+          ],
+          "summary": "Fix all of the following:\n  Focusable content should be disabled, be removed from the DOM, or not be hidden with aria-hidden"
+        },
+        {
+          "target": [
+            "#home-panel"
+          ],
+          "summary": "Fix all of the following:\n  Focusable content should be disabled, be removed from the DOM, or not be hidden with aria-hidden\n  Focusable content should have tabindex=\"-1\", be removed from the DOM, or not be hidden with aria-hidden"
+        },
+        {
+          "target": [
+            "aside"
+          ],
+          "summary": "Fix all of the following:\n  Focusable content should have tabindex=\"-1\", be removed from the DOM, or not be hidden with aria-hidden"
+        }
+      ]
+    }
+  ]
+}
