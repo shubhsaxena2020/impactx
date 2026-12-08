@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { ArrowRight, RotateCcw } from 'lucide-react'
 import { toast } from 'sonner'
 import { useCommunity } from '../community/store'
@@ -77,6 +77,7 @@ function VolunteerIllustration() {
 }
 
 export function RolePicker() {
+  const reduce = useReducedMotion()
   const cards = [
     {
       to: '/signup/organisation',
@@ -99,7 +100,7 @@ export function RolePicker() {
         {cards.map((c, i) => (
           <motion.div
             key={c.to}
-            initial={{ opacity: 0, y: 16 }}
+            initial={reduce ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, delay: i * 0.08 }}
             whileHover={{ y: -6 }}
