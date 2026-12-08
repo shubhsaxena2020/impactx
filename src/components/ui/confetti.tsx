@@ -1,4 +1,4 @@
-﻿import type { ReactNode } from "react"
+﻿import type { ReactNode } from 'react'
 import React, {
   createContext,
   forwardRef,
@@ -7,21 +7,21 @@ import React, {
   useImperativeHandle,
   useMemo,
   useRef,
-} from "react"
+} from 'react'
 import type {
   GlobalOptions as ConfettiGlobalOptions,
   CreateTypes as ConfettiInstance,
   Options as ConfettiOptions,
-} from "canvas-confetti"
-import confetti from "canvas-confetti"
+} from 'canvas-confetti'
+import confetti from 'canvas-confetti'
 
-import { Button } from "@/components/ui/button"
+import { Button } from '@/components/ui/button'
 
 export type ConfettiRef = {
   fire: (options?: ConfettiOptions) => Promise<void> | void
 }
 
-type Props = React.ComponentPropsWithRef<"canvas"> & {
+type Props = React.ComponentPropsWithRef<'canvas'> & {
   options?: ConfettiOptions
   globalOptions?: ConfettiGlobalOptions
   manualstart?: boolean
@@ -75,7 +75,7 @@ const ConfettiComponent = forwardRef<ConfettiRef, Props>((props, ref) => {
         ...opts,
       })
     } catch (error) {
-      console.error("Confetti error:", error)
+      console.error('Confetti error:', error)
     }
   }, [])
 
@@ -97,50 +97,46 @@ const ConfettiComponent = forwardRef<ConfettiRef, Props>((props, ref) => {
   )
 })
 
-ConfettiComponent.displayName = "Confetti"
+ConfettiComponent.displayName = 'Confetti'
 
 export const Confetti = ConfettiComponent
 
-export interface ConfettiButtonProps extends React.ComponentPropsWithoutRef<
-  typeof Button
-> {
-  options?: ConfettiOptions &
-    ConfettiGlobalOptions & { canvas?: HTMLCanvasElement }
+export interface ConfettiButtonProps extends React.ComponentPropsWithoutRef<typeof Button> {
+  options?: ConfettiOptions & ConfettiGlobalOptions & { canvas?: HTMLCanvasElement }
 }
 
-export const ConfettiButton = forwardRef<
-  HTMLButtonElement,
-  ConfettiButtonProps
->(({ options, children, onClick, ...props }, ref) => {
-  const handleClick: ConfettiButtonProps["onClick"] = async (event) => {
-    try {
-      onClick?.(event)
-      if (event?.defaultPrevented) return
+export const ConfettiButton = forwardRef<HTMLButtonElement, ConfettiButtonProps>(
+  ({ options, children, onClick, ...props }, ref) => {
+    const handleClick: ConfettiButtonProps['onClick'] = async (event) => {
+      try {
+        onClick?.(event)
+        if (event?.defaultPrevented) return
 
-      const target = event?.currentTarget
-      if (target && "getBoundingClientRect" in target) {
-        const rect = target.getBoundingClientRect()
-        const origin = {
-          x: (rect.left + rect.width / 2) / window.innerWidth,
-          y: (rect.top + rect.height / 2) / window.innerHeight,
+        const target = event?.currentTarget
+        if (target && 'getBoundingClientRect' in target) {
+          const rect = target.getBoundingClientRect()
+          const origin = {
+            x: (rect.left + rect.width / 2) / window.innerWidth,
+            y: (rect.top + rect.height / 2) / window.innerHeight,
+          }
+
+          await confetti({
+            zIndex: 9999,
+            ...options,
+            origin,
+          })
         }
-
-        await confetti({
-          zIndex: 9999,
-          ...options,
-          origin,
-        })
+      } catch (error) {
+        console.error('Confetti button error:', error)
       }
-    } catch (error) {
-      console.error("Confetti button error:", error)
     }
-  }
 
-  return (
-    <Button ref={ref} type="button" onClick={handleClick} {...props}>
-      {children}
-    </Button>
-  )
-})
+    return (
+      <Button ref={ref} type="button" onClick={handleClick} {...props}>
+        {children}
+      </Button>
+    )
+  },
+)
 
-ConfettiButton.displayName = "ConfettiButton"
+ConfettiButton.displayName = 'ConfettiButton'
