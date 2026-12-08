@@ -7,6 +7,7 @@ import '@fontsource/poppins/latin-600.css'
 import '@fontsource/poppins/latin-700.css'
 import '@fontsource/poppins/latin-800.css'
 import './index.css'
+import './styles/light.css'
 import App from './App'
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: string }> {
   state = { error: '' }
