@@ -23,8 +23,12 @@ export function Logo() {
   const [hasLogo, setHasLogo] = useState(true)
   return (
     <Link to="/" className="logo" aria-label="SevaSetu home">
-      {hasLogo && <img src="/logo.png" alt="" width="32" height="32" onError={() => setHasLogo(false)} />}
-      <span>Seva<span className="accent">Setu</span></span>
+      {hasLogo && (
+        <img src="/logo.png" alt="" width="32" height="32" onError={() => setHasLogo(false)} />
+      )}
+      <span>
+        Seva<span className="accent">Setu</span>
+      </span>
     </Link>
   )
 }
@@ -329,9 +333,13 @@ export function Scene({ compact = false }: { compact?: boolean }) {
 }
 export function StepNav({ items, current }: { items: string[]; current: number }) {
   return (
-    <ol className="step-nav">
+    <ol className="step-nav" tabIndex={0} aria-label="Onboarding steps">
       {items.map((s, i) => (
-        <li className={i <= current ? 'active' : ''} key={s}>
+        <li
+          className={i <= current ? 'active' : ''}
+          aria-current={i === current ? 'step' : undefined}
+          key={s}
+        >
           <span>{i < current ? <Check size={14} /> : i + 1}</span>
           {s}
         </li>

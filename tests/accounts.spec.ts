@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './test'
 
 test('sign up for each role, persist accounts, then restore the seed from settings', async ({
   page,

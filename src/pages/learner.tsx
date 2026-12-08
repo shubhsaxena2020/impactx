@@ -54,144 +54,178 @@ export function LearnerStart() {
         title="What’s your next chapter?"
         description="You bring the curiosity. We’ll help you find the right person to guide it."
       />
-      <AgentPane agent="match"
+      <AgentPane
+        agent="match"
         greeting="Tell me what you want to learn, your experience level, preferred language, free time and budget. I’ll ask if anything is missing, search verified guides and explain the best fits."
         placeholder="I’m in class 11 in Lucknow. I want Python from scratch, Hindi or English, weekend mornings. I can’t pay much."
         example="I’m in class 11 in Lucknow, want to learn Python from scratch. Hindi or English is fine, I’m free on weekend mornings and can’t pay much."
-        onResult={result => { setAgentResult(result); if (result.data.profile) setForm(f => ({ ...f, ...result.data.profile })) }} />
-      {Boolean(agentResult?.data.matches?.length) && <section className="agent-result" aria-label="Recommended guides">
-        <div className="section-heading"><h2>Your top three connections</h2><Pill good>You choose your guide</Pill></div>
-        <div className="chips agent-profile-chips">
-          <Pill>{form.goal} · {form.level}</Pill><Pill>{form.language}</Pill><Pill>{form.budget === 0 ? 'Free sessions' : `Up to Rs ${form.budget}`}</Pill><Pill>{form.availability.join(', ')} · IST</Pill>
-        </div>
-        <div className="grid match-grid">{agentResult!.data.matches!.map(m => <GuideCard key={m.guide.id} guide={m.guide} match={m} />)}</div>
-        <div className="agent-confirm"><Button disabled={busy} onClick={async () => {
-          const saved = await act(() => api.saveIntake({ ...form, why: form.why || 'Learn with a guide' }))
-          if (saved) navigate('/learn/match', { state: { agentResult } })
-        }}>Review these matches <ArrowRight size={16} /></Button><p className="small muted">Confirm these preferences to compare guides and request a session.</p></div>
-      </section>}
+        onResult={(result) => {
+          setAgentResult(result)
+          if (result.data.profile) setForm((f) => ({ ...f, ...result.data.profile }))
+        }}
+      />
+      {Boolean(agentResult?.data.matches?.length) && (
+        <section className="agent-result" aria-label="Recommended guides">
+          <div className="section-heading">
+            <h2>Your top three connections</h2>
+            <Pill good>You choose your guide</Pill>
+          </div>
+          <div className="chips agent-profile-chips">
+            <Pill>
+              {form.goal} · {form.level}
+            </Pill>
+            <Pill>{form.language}</Pill>
+            <Pill>{form.budget === 0 ? 'Free sessions' : `Up to Rs ${form.budget}`}</Pill>
+            <Pill>{form.availability.join(', ')} · IST</Pill>
+          </div>
+          <div className="grid match-grid">
+            {agentResult!.data.matches!.map((m) => (
+              <GuideCard key={m.guide.id} guide={m.guide} match={m} />
+            ))}
+          </div>
+          <div className="agent-confirm">
+            <Button
+              disabled={busy}
+              onClick={async () => {
+                const saved = await act(() =>
+                  api.saveIntake({ ...form, why: form.why || 'Learn with a guide' }),
+                )
+                if (saved) navigate('/learn/match', { state: { agentResult } })
+              }}
+            >
+              Review these matches <ArrowRight size={16} />
+            </Button>
+            <p className="small muted">
+              Confirm these preferences to compare guides and request a session.
+            </p>
+          </div>
+        </section>
+      )}
       <details className="form-fallback">
-      <summary>Prefer a form?</summary>
-      <div className="intake-layout">
-        <Panel>
-          <form className="form-stack" onSubmit={submit}>
-            <Field label="What would you like to learn?">
-              <input
-                required
-                list="subjects"
-                value={form.goal}
-                onChange={(e) => set('goal', e.target.value)}
-                placeholder="e.g. Python, design, communication…"
-              />
-              <datalist id="subjects">
-                {SUBJECTS.map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </datalist>
-            </Field>
-            <div className="grid two">
-              <Field label="Your current level">
-                <select value={form.level} onChange={(e) => set('level', e.target.value as Level)}>
-                  {LEVELS.map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-              </Field>
-              <Field label="Preferred language">
-                <select value={form.language} onChange={(e) => set('language', e.target.value)}>
-                  {LANGUAGES.map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-              </Field>
-            </div>
-            <Field label="What would this help you do?">
-              <textarea
-                required
-                rows={3}
-                value={form.why}
-                onChange={(e) => set('why', e.target.value)}
-                placeholder="A project, a career move, a little more confidence…"
-              />
-            </Field>
-            <div className="grid two">
-              <Field label="Budget per session (Rs)" hint="Enter 0 for free guides.">
+        <summary>Prefer a form?</summary>
+        <div className="intake-layout">
+          <Panel>
+            <form className="form-stack" onSubmit={submit}>
+              <Field label="What would you like to learn?">
                 <input
                   required
-                  type="number"
-                  min="0"
-                  max="100000"
-                  value={form.budget}
-                  onChange={(e) => set('budget', Number(e.target.value))}
+                  list="subjects"
+                  value={form.goal}
+                  onChange={(e) => set('goal', e.target.value)}
+                  placeholder="e.g. Python, design, communication…"
+                />
+                <datalist id="subjects">
+                  {SUBJECTS.map((s) => (
+                    <option key={s}>{s}</option>
+                  ))}
+                </datalist>
+              </Field>
+              <div className="grid two">
+                <Field label="Your current level">
+                  <select
+                    value={form.level}
+                    onChange={(e) => set('level', e.target.value as Level)}
+                  >
+                    {LEVELS.map((s) => (
+                      <option key={s}>{s}</option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Preferred language">
+                  <select value={form.language} onChange={(e) => set('language', e.target.value)}>
+                    {LANGUAGES.map((s) => (
+                      <option key={s}>{s}</option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+              <Field label="What would this help you do?">
+                <textarea
+                  required
+                  rows={3}
+                  value={form.why}
+                  onChange={(e) => set('why', e.target.value)}
+                  placeholder="A project, a career move, a little more confidence…"
                 />
               </Field>
-              <Field label="How would you like to meet?">
-                <select value={form.mode} onChange={(e) => set('mode', e.target.value as Mode)}>
-                  <option value="online">Online</option>
-                  <option value="in-person">In person</option>
-                </select>
+              <div className="grid two">
+                <Field label="Budget per session (Rs)" hint="Enter 0 for free guides.">
+                  <input
+                    required
+                    type="number"
+                    min="0"
+                    max="100000"
+                    value={form.budget}
+                    onChange={(e) => set('budget', Number(e.target.value))}
+                  />
+                </Field>
+                <Field label="How would you like to meet?">
+                  <select value={form.mode} onChange={(e) => set('mode', e.target.value as Mode)}>
+                    <option value="online">Online</option>
+                    <option value="in-person">In person</option>
+                  </select>
+                </Field>
+              </div>
+              <Field label="Your city">
+                <input
+                  required={form.mode === 'in-person'}
+                  value={form.city}
+                  onChange={(e) => set('city', e.target.value)}
+                  placeholder="e.g. Kanpur"
+                />
               </Field>
-            </div>
-            <Field label="Your city">
-              <input
-                required={form.mode === 'in-person'}
-                value={form.city}
-                onChange={(e) => set('city', e.target.value)}
-                placeholder="e.g. Kanpur"
+              <MultiSelect
+                label="When does learning fit your week? (IST)"
+                options={SLOTS}
+                value={form.availability}
+                onChange={(v) => set('availability', v)}
               />
-            </Field>
-            <MultiSelect
-              label="When does learning fit your week? (IST)"
-              options={SLOTS}
-              value={form.availability}
-              onChange={(v) => set('availability', v)}
-            />
-            {error && (
-              <p className="error-text" role="alert">
-                {error}
-              </p>
-            )}
-            <div className="form-actions">
-              <Button disabled={busy} type="submit">
-                {busy ? 'Saving your goal…' : 'Find my people'}
-                <Sparkles size={17} />
-              </Button>
+              {error && (
+                <p className="error-text" role="alert">
+                  {error}
+                </p>
+              )}
+              <div className="form-actions">
+                <Button disabled={busy} type="submit">
+                  {busy ? 'Saving your goal…' : 'Find my people'}
+                  <Sparkles size={17} />
+                </Button>
+              </div>
+            </form>
+          </Panel>
+          <aside className="intake-aside">
+            <div className="goal-art">
+              <span>YOU</span>
+              <Sparkles size={40} />
+              <span>WHAT’S NEXT</span>
             </div>
-          </form>
-        </Panel>
-        <aside className="intake-aside">
-          <div className="goal-art">
-            <span>YOU</span>
-            <Sparkles size={40} />
-            <span>WHAT’S NEXT</span>
-          </div>
-          <p className="eyebrow">A THOUGHTFUL INTRODUCTION</p>
-          <h2>
-            A good match
-            <br />
-            starts with you.
-          </h2>
-          <p className="muted">Every recommendation comes with a reason. Here’s what matters:</p>
-          <ul className="clean-list">
-            {[
-              ['Subject fit', '40 points'],
-              ['Experience level', '20 points'],
-              ['Shared availability', '20 points'],
-              ['Language + budget', '20 points'],
-            ].map(([l, v]) => (
-              <li key={l}>
-                <Check size={15} />
-                <span>{l}</span>
-                <strong>{v}</strong>
-              </li>
-            ))}
-          </ul>
-          <p className="small muted">
-            Every score comes from the same explainable engine, whether you use the assistant or
-            this form. You choose who to contact.
-          </p>
-        </aside>
-      </div>
+            <p className="eyebrow">A THOUGHTFUL INTRODUCTION</p>
+            <h2>
+              A good match
+              <br />
+              starts with you.
+            </h2>
+            <p className="muted">Every recommendation comes with a reason. Here’s what matters:</p>
+            <ul className="clean-list">
+              {[
+                ['Subject fit', '40 points'],
+                ['Experience level', '20 points'],
+                ['Shared availability', '20 points'],
+                ['Language + budget', '20 points'],
+              ].map(([l, v]) => (
+                <li key={l}>
+                  <Check size={15} />
+                  <span>{l}</span>
+                  <strong>{v}</strong>
+                </li>
+              ))}
+            </ul>
+            <p className="small muted">
+              Every score comes from the same explainable engine, whether you use the assistant or
+              this form. You choose who to contact.
+            </p>
+          </aside>
+        </div>
       </details>
     </>
   )
@@ -200,13 +234,19 @@ export function MatchExplorer({ organization = false }: { organization?: boolean
   const { data, act, busy, refresh } = useApp()
   const navigate = useNavigate()
   const location = useLocation()
-  const agentResult = !organization ? (location.state?.agentResult as AgentResponse | undefined) : undefined
+  const agentResult = !organization
+    ? (location.state?.agentResult as AgentResponse | undefined)
+    : undefined
   const query = useQuery(
     () => api.matches(organization),
     [organization, data?.account?.id, data?.intake.goal, data?.organization.goal],
   )
   const [compared, setCompared] = useState<string[]>([])
-  const matches = agentResult?.data.matches ? query.value?.filter(m => agentResult.data.matches!.some(a => a.guide.id === m.guide.id)).slice(0, 3) : query.value
+  const matches = agentResult?.data.matches
+    ? query.value
+        ?.filter((m) => agentResult.data.matches!.some((a) => a.guide.id === m.guide.id))
+        .slice(0, 3)
+    : query.value
   const [compareOpen, setCompareOpen] = useState(false)
   const [selected, setSelected] = useState<string[]>(data?.organization.selectedGuideIds ?? [])
   const sessions = data?.sessions ?? []

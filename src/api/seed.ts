@@ -167,7 +167,12 @@ export function seedDatabase(): Database {
         role: 'guide',
         guideId: 'guide-new',
       },
-      { id: 'demo-learner', name: 'Sneha Kapoor', email: 'sneha@sevasetu.example', role: 'learner' },
+      {
+        id: 'demo-learner',
+        name: 'Sneha Kapoor',
+        email: 'sneha@sevasetu.example',
+        role: 'learner',
+      },
       {
         id: 'demo-org',
         name: 'Ritika Sharma',

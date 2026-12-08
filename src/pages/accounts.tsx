@@ -162,8 +162,8 @@ export function Login() {
               })}
             </div>
             <p className="small muted">
-              Sessions are simulated and saved in this browser. AI assistance uses a model when available. Switch accounts to experience
-              both sides of a request.
+              Sessions are simulated and saved in this browser. AI assistance uses a model when
+              available. Switch accounts to experience both sides of a request.
             </p>
           </>
         )}

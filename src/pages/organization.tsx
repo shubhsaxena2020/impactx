@@ -442,24 +442,88 @@ export function OrgGroups() {
           </ArrowLink>
         }
       />
-      <AgentPane agent="group"
-        context={{ cohort: { goal: o.goal, members: o.members, selectedGuideIds: o.selectedGuideIds, count: mode === 'size' ? Math.max(1, Math.ceil(o.members.length / size)) : count } }}
+      <AgentPane
+        agent="group"
+        context={{
+          cohort: {
+            goal: o.goal,
+            members: o.members,
+            selectedGuideIds: o.selectedGuideIds,
+            count: mode === 'size' ? Math.max(1, Math.ceil(o.members.length / size)) : count,
+          },
+        }}
         greeting="Describe your cohort or paste member rows with names, emails, levels, interests and free times. I’ll find guides, draft balanced groups and flag decisions for you. Your current member list is available to me."
         placeholder="Make 6 balanced groups from our current Python cohort. Mix experience levels and flag any schedule conflicts."
         example="Make 6 balanced groups from our current cohort. Mix levels, use shared free time, and flag anything I need to decide."
-        onResult={result => { if (result.data.groups?.length) { setDraft(result.data); setReviewed(false) } }} />
-      {draft && <Panel className="review-decisions">
-        <Pill good>Draft groups · not created yet</Pill>
-        <h2>Needs your decision</h2>
-        <p className="small muted">Review the draft below. Move people using their menus. Confirming saves these groups and this {members.length}-person member list.</p>
-        <ul>{(draft.issues?.length ? draft.issues : ['No schedule issues detected. Please check the proposed split.']).map((issue, i) => <li key={i}>{issue}</li>)}</ul>
-        {members.filter(m => !m.availability.length).map(member => <MultiSelect key={member.id} label={`Confirm free time for ${member.name}`} options={SLOTS} value={member.availability} onChange={availability => setDraft(d => ({ ...d, members: members.map(m => m.id === member.id ? { ...m, availability } : m) }))} />)}
-        <label className="row small"><input type="checkbox" checked={reviewed} onChange={e => setReviewed(e.target.checked)} />I reviewed the decisions, schedules and consent requirements.</label>
-        <div className="agent-confirm"><Button disabled={busy || !reviewed || members.some(m => !m.availability.length)} onClick={async () => {
-          const saved = await act(() => api.confirmGroupDraft({ members, groups }), 'Your reviewed learning circles are ready.')
-          if (saved) { setDraft(null); setReviewed(false) }
-        }}>Confirm and create groups <Check size={16} /></Button><Button variant="outline" onClick={() => setDraft(null)}>Discard draft</Button></div>
-      </Panel>}
+        onResult={(result) => {
+          if (result.data.groups?.length) {
+            setDraft(result.data)
+            setReviewed(false)
+          }
+        }}
+      />
+      {draft && (
+        <Panel className="review-decisions">
+          <Pill good>Draft groups · not created yet</Pill>
+          <h2>Needs your decision</h2>
+          <p className="small muted">
+            Review the draft below. Move people using their menus. Confirming saves these groups and
+            this {members.length}-person member list.
+          </p>
+          <ul>
+            {(draft.issues?.length
+              ? draft.issues
+              : ['No schedule issues detected. Please check the proposed split.']
+            ).map((issue, i) => (
+              <li key={i}>{issue}</li>
+            ))}
+          </ul>
+          {members
+            .filter((m) => !m.availability.length)
+            .map((member) => (
+              <MultiSelect
+                key={member.id}
+                label={`Confirm free time for ${member.name}`}
+                options={SLOTS}
+                value={member.availability}
+                onChange={(availability) =>
+                  setDraft((d) => ({
+                    ...d,
+                    members: members.map((m) => (m.id === member.id ? { ...m, availability } : m)),
+                  }))
+                }
+              />
+            ))}
+          <label className="row small">
+            <input
+              type="checkbox"
+              checked={reviewed}
+              onChange={(e) => setReviewed(e.target.checked)}
+            />
+            I reviewed the decisions, schedules and consent requirements.
+          </label>
+          <div className="agent-confirm">
+            <Button
+              disabled={busy || !reviewed || members.some((m) => !m.availability.length)}
+              onClick={async () => {
+                const saved = await act(
+                  () => api.confirmGroupDraft({ members, groups }),
+                  'Your reviewed learning circles are ready.',
+                )
+                if (saved) {
+                  setDraft(null)
+                  setReviewed(false)
+                }
+              }}
+            >
+              Confirm and create groups <Check size={16} />
+            </Button>
+            <Button variant="outline" onClick={() => setDraft(null)}>
+              Discard draft
+            </Button>
+          </div>
+        </Panel>
+      )}
       <Panel className="group-controls">
         <div>
           <Pill good>
@@ -584,9 +648,24 @@ export function OrgGroups() {
                               onChange={(e) => {
                                 if (draft) {
                                   const target = e.target.value
-                                  setDraft(d => ({ ...d, groups: groups.map(group => ({ ...group, memberIds: [...group.memberIds.filter(id => id !== m.id), ...(group.id === target ? [m.id] : [])], explanation: 'Manually adjusted by your organization. Review shared availability before scheduling.' })) }))
+                                  setDraft((d) => ({
+                                    ...d,
+                                    groups: groups.map((group) => ({
+                                      ...group,
+                                      memberIds: [
+                                        ...group.memberIds.filter((id) => id !== m.id),
+                                        ...(group.id === target ? [m.id] : []),
+                                      ],
+                                      explanation:
+                                        'Manually adjusted by your organization. Review shared availability before scheduling.',
+                                    })),
+                                  }))
                                   setReviewed(false)
-                                } else void act(() => api.moveMember(m.id, e.target.value), 'Member moved.')
+                                } else
+                                  void act(
+                                    () => api.moveMember(m.id, e.target.value),
+                                    'Member moved.',
+                                  )
                               }}
                             >
                               <option value={g.id}>Move…</option>

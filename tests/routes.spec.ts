@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './test'
 import AxeBuilder from '@axe-core/playwright'
 test('all routes render at 375px with no page errors, overflow or external runtime requests', async ({
   page,
@@ -90,25 +90,20 @@ test('public and learner pages meet automated WCAG AA checks in dark mode', asyn
   await page.goto('/login')
   await page.getByRole('button', { name: 'Learner Sneha Kapoor', exact: true }).click()
   await expect(page).not.toHaveURL(/login/)
-    for (const path of [
-      '/learn/start',
-      '/learn/match',
-      '/learn/results',
-      '/results/session-demo',
-    ]) {
-      await page.goto(path)
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      if (path === '/learn/match') await expect(page.locator('.match-wrapper')).toHaveCount(40)
-      if (path.startsWith('/results/')) await expect(page.locator('#certificate')).toBeVisible()
-      const result = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
-        .analyze()
-      expect(
-        result.violations.map((v) => ({
-          id: v.id,
-          nodes: v.nodes.map((n) => ({ target: n.target, summary: n.failureSummary })),
-        })),
-        path,
-      ).toEqual([])
-    }
+  for (const path of ['/learn/start', '/learn/match', '/learn/results', '/results/session-demo']) {
+    await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    if (path === '/learn/match') await expect(page.locator('.match-wrapper')).toHaveCount(40)
+    if (path.startsWith('/results/')) await expect(page.locator('#certificate')).toBeVisible()
+    const result = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+      .analyze()
+    expect(
+      result.violations.map((v) => ({
+        id: v.id,
+        nodes: v.nodes.map((n) => ({ target: n.target, summary: n.failureSummary })),
+      })),
+      path,
+    ).toEqual([])
+  }
 })

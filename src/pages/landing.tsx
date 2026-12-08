@@ -155,7 +155,9 @@ export default function Landing() {
             <span className="status-dot" />
             TEAM STRANGERS · AI KAUSHAL 2026
           </p>
-          <div className="hero-wordmark"><Logo /></div>
+          <div className="hero-wordmark">
+            <Logo />
+          </div>
           <h1>
             You have potential.
             <br />
@@ -166,7 +168,9 @@ export default function Landing() {
             <br />
             AI finds the connection. People make the difference.
           </p>
-          <p className="hero-location">8–9 DECEMBER 2026 <span>✦</span> IIIT LUCKNOW</p>
+          <p className="hero-location">
+            8–9 DECEMBER 2026 <span>✦</span> IIIT LUCKNOW
+          </p>
           <div className="row hero-actions">
             <ArrowLink to="/learn/start">I want to learn</ArrowLink>
             <ArrowLink to="/login?role=guide" secondary>

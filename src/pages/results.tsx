@@ -36,7 +36,7 @@ function CertificateCard({ certificate }: { certificate: Certificate }) {
     <div className="certificate" id="certificate">
       <div className="row between">
         <span className="certificate-brand">
-          impact<span>x</span>
+          Seva<span>Setu</span>
         </span>
         <Award size={34} />
       </div>
