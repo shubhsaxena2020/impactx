@@ -129,3 +129,15 @@ test('every home banner keeps readable headings on its dark surface', async ({ p
   }
   expect(await seriousIssues(page)).toEqual([])
 })
+
+test('mobile profile notice leaves room for readable copy and actions', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'Verified volunteer Aarav Sharma', exact: true }).click()
+  const notice = page.locator('.sv-banner').first()
+  expect(await notice.locator('p').evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(230)
+  await expect(notice.getByRole('link', { name: 'Complete profile', exact: true })).toBeVisible()
+  await expect(notice.getByRole('button', { name: 'Dismiss notice' })).toBeVisible()
+  await reviewCapture(page, 'home-notice-mobile', false)
+})

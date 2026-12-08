@@ -508,6 +508,17 @@ body:has(.sv-light) {
   align-items: center;
   min-height: 44px;
 }
+@media (max-width: 700px) {
+  .sv-banner {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) 44px;
+    gap: 8px;
+    align-items: start;
+  }
+  .sv-banner-icon { padding-top: 3px; }
+  .sv-banner .sv-link { grid-column: 2; white-space: normal; }
+  .sv-banner .sv-icon-btn { grid-column: 3; grid-row: 1; }
+}
 
 /* ---------- Home layout ---------- */
 .sv-home {
