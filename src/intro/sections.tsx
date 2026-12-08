@@ -780,8 +780,7 @@ export function FinalSection() {
       <div className="ix-wrap">
         <span className="ix-eyebrow">FROM INTENTION TO ACTION</span>
         <h2>
-          Walk the
-          <br />
+          Walk the <br />
           bridge.
         </h2>
         <p>

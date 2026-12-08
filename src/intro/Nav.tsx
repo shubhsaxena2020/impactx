@@ -9,7 +9,7 @@ export default function Nav() {
           <img src="/logo.png" alt="SevaSetu" className="ix-brand-logo" width="163" height="34" />
         </Link>
         <nav aria-label="Primary">
-          <a href="#service-kit">The idea</a>
+          <a href="#bridge-story">The idea</a>
           <a href="#projects">Projects</a>
           <a href="#agents">Agents at work</a>
           <a href="#how-it-works">How it works</a>

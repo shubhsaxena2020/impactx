@@ -1339,7 +1339,7 @@ export function createOceanSpan(
 
   // A pedestrian lane separates service volunteers from six lanes of traffic.
   const lane = new THREE.Mesh(
-    new THREE.BoxGeometry(L * 2, 0.22, 8),
+    new THREE.BoxGeometry(L * 2, 0.22, 9),
     new THREE.MeshStandardMaterial({ color: 0x466566, roughness: 0.9 }),
   )
   lane.position.set(0, CFG.deckTop + 0.18, 16.5)
@@ -1354,7 +1354,7 @@ export function createOceanSpan(
   // Part-local anchor coordinates follow the assemblies, including during reverse scroll.
   const anchors: Record<string, { part: THREE.Object3D; local: THREE.Vector3 }> = {
     pylons: { part: partTowerR, local: new THREE.Vector3(0, 250, 26) },
-    cables: { part: partCableR, local: new THREE.Vector3(-620, cableY(-620), CFG.cableZ) },
+    cables: { part: partCableR, local: new THREE.Vector3(520, cableY(520), CFG.cableZ) },
     hangers: { part: partHangers, local: new THREE.Vector3(420, 170, CFG.cableZ) },
     road: { part: partRoad, local: new THREE.Vector3(40, CFG.deckTop, 0) },
     girders: { part: partGirders, local: new THREE.Vector3(-160, CFG.deckTop - 4.4, 10) },
@@ -1367,7 +1367,7 @@ export function createOceanSpan(
   const views = [
     { pos: V(1450, 420, 1450), look: V(100, 135, 0), fov: 45 }, // hero: twin red pylons
     { pos: V(700, 300, 400), look: V(200, 60, -80), fov: 48 }, // problem: deck run
-    { pos: V(0, 560, 2500), look: V(-400, 240, 0), fov: 53 }, // dissection
+    { pos: V(1100, 500, 1800), look: V(250, 260, 0), fov: 48 }, // dissection: layers and right pylon
     { pos: V(300, 1250, 1500), look: V(0, 60, 0), fov: 48 }, // UP: aerial
     { pos: V(260, 34, 250), look: V(760, 78, 0), fov: 56 }, // agents: under deck
     { pos: V(940, 108, 62), look: V(420, 78, 0), fov: 46 }, // how: road level
@@ -1402,16 +1402,19 @@ export function createOceanSpan(
       const spread = explodeAt(bridgeProgress)
       tempPos.copy(views[1].pos).lerp(views[2].pos, spread)
       tempLook.copy(views[1].look).lerp(views[2].look, spread)
-      camera.fov = THREE.MathUtils.lerp(48, 53, spread)
-      // Put the dissection in the open two-thirds beside the narrative.
+      camera.fov = 48
     }
     if (camera.aspect < 0.8) {
       const walking = index > 10.7
-      if (!walking)
-        tempPos
-          .sub(tempLook)
-          .multiplyScalar(storyActive ? 1.55 : 1.35)
-          .add(tempLook)
+      if (walking) {
+        const walkBlend = smooth(10.7, 11, index)
+        tempPos.lerp(V(-140, 110, 240), walkBlend)
+        tempLook.lerp(V(-145, 140, 16.5), walkBlend)
+      } else if (storyActive) {
+        const spread = explodeAt(bridgeProgress)
+        tempPos.lerp(V(1050, 620, 1850), spread)
+        tempLook.lerp(V(850, 250, 0), spread)
+      } else tempPos.sub(tempLook).multiplyScalar(1.35).add(tempLook)
       camera.fov = walking ? 64 : 58
     }
     camera.position.copy(tempPos)
@@ -1429,7 +1432,12 @@ export function createOceanSpan(
   function project(name: string): ScreenPoint | null {
     const anchor = anchors[name]
     if (!anchor) return null
-    anchor.part.localToWorld(projected.copy(anchor.local))
+    projected.copy(anchor.local)
+    if (camera.aspect < 0.8 && !['pylons', 'piers'].includes(name)) {
+      projected.x = name === 'cables' ? 700 : 850
+      if (name === 'cables') projected.y = cableY(projected.x)
+    }
+    anchor.part.localToWorld(projected)
     projected.project(camera)
     return {
       x: (projected.x * 0.5 + 0.5) * innerWidth,
@@ -1454,7 +1462,7 @@ export function createOceanSpan(
     skyUniforms.uTime.value = elapsed
     gradePass.uniforms.uTime.value = elapsed
     updateTraffic(dt)
-    walkers.update(elapsed)
+    walkers.update(elapsed, camera.aspect < 0.8 ? 1 + smooth(10.5, 11, progress * 11) * 0.8 : 1)
     applyCamera()
     scene.updateMatrixWorld(true)
     const chapter = bridgeChapter(bridgeProgress)
@@ -1463,8 +1471,26 @@ export function createOceanSpan(
       const selected = Number(label.dataset.pair) === chapter
       const visible = storyActive && spread > 0.25 && selected && point?.visible
       label.style.opacity = visible ? '1' : '0'
-      if (point)
+      if (point && visible) {
         label.style.transform = `translate3d(${point.x.toFixed(1)}px,${(point.y - (label.parentElement?.getBoundingClientRect().top ?? 0)).toFixed(1)}px,0)`
+        const tag = label.querySelector('span')!
+        const line = label.querySelector('line')!
+        const narrow = camera.aspect < 0.8
+        const tagWidth = tag.offsetWidth
+        const tagHeight = tag.offsetHeight
+        const narrativeTop =
+          document.querySelector('.ix-bridge-narrative')?.getBoundingClientRect().top ?? innerHeight
+        // Dots stay on their 3D parts. Leaders place phone captions in two clear lanes.
+        const x = narrow
+          ? (label.dataset.side === '0' ? 20 : innerWidth - tagWidth - 20) - point.x
+          : Math.min(26, innerWidth - point.x - tagWidth - 20)
+        const y = narrow
+          ? Math.min(-tagHeight - 12, narrativeTop - tagHeight - 14 - point.y)
+          : -tagHeight / 2
+        tag.style.transform = `translate(${x}px, ${y}px)`
+        line.setAttribute('x2', String(x + (narrow ? tagWidth / 2 : x < 0 ? tagWidth : 0)))
+        line.setAttribute('y2', String(y + (narrow ? tagHeight : tagHeight / 2)))
+      }
     }
     updateReflection()
     composer.render()

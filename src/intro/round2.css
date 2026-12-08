@@ -45,7 +45,7 @@
 .ix-safety-preview {
   background: #0b1b29cc;
 }
-.ix-map-panel svg {
+.ix-district-map > svg {
   width: 100%;
   height: auto;
   display: block;
@@ -389,7 +389,7 @@
     letter-spacing: 0.09em;
   }
   .ix-hero .ix-eyebrow {
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: 0.07em;
   }
   .ix-map-top {

@@ -116,12 +116,13 @@ export function createVolunteers() {
     matrix = new THREE.Matrix4()
   return {
     group,
-    update(time: number) {
+    update(time: number, characterScale = 1) {
       walkers.forEach((w, i) => {
+        w.root.scale.setScalar((2.7 + (i % 3) * 0.1) * characterScale)
         // A closed path turns gently at either end. No modulo teleport, opacity or LOD swap.
         const angle = time * 0.022 + w.phase
-        w.root.position.set(-150 + Math.cos(angle) * 92, 0.12, Math.sin(angle) * 2.5)
-        w.root.rotation.y = Math.atan2(-92 * Math.sin(angle), 2.5 * Math.cos(angle))
+        w.root.position.set(-150 + Math.cos(angle) * 92, 0.12, Math.sin(angle) * 3.8)
+        w.root.rotation.y = Math.atan2(-92 * Math.sin(angle), 3.8 * Math.cos(angle))
         const stride = time * 4.2 + i * 1.7
         w.body.position.y = Math.abs(Math.sin(stride)) * 0.035
         w.body.rotation.z = Math.sin(stride) * 0.018

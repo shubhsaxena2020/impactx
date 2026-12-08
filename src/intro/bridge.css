@@ -100,15 +100,28 @@
   box-shadow: 0 0 0 5px #07111b60;
 }
 .ix-bridge-label > span {
+  position: absolute;
+  left: 0;
+  top: 0;
   display: block;
   background: #07111bdb;
   border: 1px solid #819a9c66;
   border-radius: 5px;
   padding: 8px 12px;
-  margin-left: 22px;
+  margin-left: 0;
+}
+.ix-bridge-label > svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+}
+.ix-bridge-label line {
+  stroke: #a7c8bd;
+  stroke-width: 1;
 }
 .ix-bridge-label > span::before {
-  content: '';
+  content: none;
   position: absolute;
   left: 7px;
   top: 50%;

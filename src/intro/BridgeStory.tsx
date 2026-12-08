@@ -21,8 +21,7 @@ export default function BridgeStory({ active, fallback }: { active: number; fall
           <div className="ix-bridge-heading">
             <span className="ix-eyebrow">HOW SEVASETU IS BUILT</span>
             <h2 id="bridge-title">
-              Every part
-              <br />
+              Every part <br />
               has a purpose.
             </h2>
             <p>A bridge works because its parts work together. So does a community.</p>
@@ -67,7 +66,11 @@ export default function BridgeStory({ active, fallback }: { active: number; fall
                 key={part.id}
                 data-bridge-anchor={part.id}
                 data-pair={Math.floor(i / 2)}
+                data-side={i % 2}
               >
+                <svg width="1" height="1">
+                  <line x1="3" y1="3" />
+                </svg>
                 <i />
                 <span>
                   {part.part}
