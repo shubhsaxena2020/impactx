@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router'
 import { MotionConfig } from 'motion/react'
 import { Toaster } from 'sonner'
@@ -12,6 +12,7 @@ import { GuideDashboard, GuideListing, GuideOnboarding } from './pages/guide'
 import { LearnerStart, MatchExplorer } from './pages/learner'
 import { SessionRoom } from './pages/session'
 import { LearningResults, SessionResults, VerifyCertificate } from './pages/results'
+const IntroPage = lazy(() => import('./intro/IntroPage'))
 import { OrgDashboard, OrgGroups, OrgPeople, OrgStart } from './pages/organization'
 function RouteEffects() {
   const location = useLocation()
@@ -50,6 +51,14 @@ export default function App() {
         <AppProvider>
           <RouteEffects />
           <Routes>
+            <Route
+              path="intro"
+              element={
+                <Suspense fallback={null}>
+                  <IntroPage />
+                </Suspense>
+              }
+            />
             <Route element={<Shell />}>
               <Route index element={<Landing />} />
               <Route path="login" element={<Login />} />
