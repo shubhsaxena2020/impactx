@@ -1,92 +1,51 @@
-# SevaSetu · Team Strangers
+﻿# SevaSetu · Community volunteering
 
-**Bridge of service.** A learning marketplace with three tool-calling AI agents: find a guide, form balanced learning groups, and turn a guide’s introduction into an editable profile. Built for AI Kaushal 2026 at IIIT Lucknow.
+SevaSetu (team **Strangers**, AI Kaushal UC16) connects youth volunteers aged 16–29 to small community projects. Round 3 pivots the app to UP-first volunteering, safe staffing, shift attendance and verified service hours.
 
-The interface follows the supplied AI Kaushal references: black, navy, self-hosted Poppins, pink/purple/blue gradients, flowing Motion curves, Magic UI components and a lazy Three.js constellation. Dark theme only, responsive to 375 px, with reduced-motion support.
+The local demo contains **30 projects, 60 volunteers and 10 fictional organisations**. Twenty-seven projects are in Uttar Pradesh; three are in Delhi, Patna and Bengaluru. All people, organisations, verification and seeded service history are synthetic.
 
-## Run
+## Run locally
 
-Node 22.12+ and npm:
-
-```sh
+```powershell
 npm install
 npm run dev -- --port 5180 --strictPort
 ```
 
-Open **http://127.0.0.1:5180**. Port 5173 belongs to another app and is never used here. `npm run dev` runs both the frontend and `/api/agent`; do not use `vercel dev`.
+Open http://127.0.0.1:5180. Port 5180 is enforced. No deployment or remote changes are needed.
 
-```sh
+Use **Demo accounts** to switch between verified volunteer Aarav Sharma, a new volunteer, organisation admin Ritika Sharma and community member Meena Devi. **Reset demo data** clears only the round-3 browser database. Role switching preserves projects, applications, invites, attendance and certificates.
+
+## Main journeys
+
+- Organisation: `/org/post` → editable project-agent draft → confirm publication → team agent → confirm simulated invitations → `/org/project/:id` attendance → impact agent → confirm hours → CSV and certificates.
+- Volunteer: onboarding and simulated ID checks → `/volunteer/match` → evidence-backed recommendations or a form → apply to a specific role and shift → organisation confirms. Invitations can be accepted or declined from the dashboard.
+- Community member: `/help` → safe micro-task draft → verified adult suggested → member confirms → volunteer accepts the task.
+- Public: `/projects` filters by district, cause, mode, skill and date; `/projects/:id` shows shifts and safety; `/verify/:id` displays a certificate without private documents.
+
+## Agents and safety
+
+All six agents use `/api/agent`: project, team, match, onboarding, impact and help. The AI SDK calls deterministic tools shared with the offline engine. Each conversation sends its history and current draft/profile, with a public Plan → tools → Check activity panel. Tool results supply people, scores, shift evidence and hours. Hindi and Hinglish are supported. On a failed or unavailable provider the UI explicitly labels the deterministic **Offline demo agent (AI unavailable)**.
+
+The engine excludes unsafe under-18 placements and requires guardian consent and youth-safe projects. It enforces organiser-marked women-only roles, required skills, shared languages, approximate travel distance, availability and scheduling conflicts. First-aid and staffing gaps stay visible. Help is online or at a staffed public place; no cash, home visits, OTPs or passwords. Identity information is masked and is omitted from agent context. The AI cannot verify IDs or increase service hours.
+
+## Provider configuration
+
+The Vite middleware reads the existing `NINEROUTER_API_KEY` environment variable into server memory only and defaults to the local OpenAI-compatible gateway at `http://127.0.0.1:20128/v1`, model `cc/claude-sonnet-5-5`. It never exposes the key to the browser or writes it to disk. Alternatively set `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, or use AI Gateway credentials. Without a provider the endpoint returns 503 and the browser uses the labelled offline engine.
+
+## Verify
+
+```powershell
 npm run build
 npm test
-npx playwright install chromium
 npm run test:e2e
+npm run format:check
+node scripts/live-check.mjs
 ```
 
-Playwright uses port 5180 and mocks `/api/agent` for every browser test, including incoming-call briefs. Screenshots are under `docs/screenshots/`. See [verification evidence](docs/VERIFICATION.md) and the [demo walkthrough](docs/DEMO-SCRIPT.md).
+Browser tests mock the agent endpoint. They cover the end-to-end organisation/volunteer service lifecycle, onboarding, community help, offline fallback, role guards, filters, applications, 375px layouts, no external runtime requests and axe WCAG AA checks. The live script makes one real call per agent and writes only public response evidence to `docs/live-round3.json`.
 
-## Model configuration
+See [verification](docs/VERIFICATION.md), [backend contract](docs/BACKEND-CONTRACT.md) and the [2.5-minute demo script](docs/DEMO-SCRIPT.md).
 
-Credentials stay on the server. Do not use a `VITE_` prefix for secrets or put credentials in files, logs, commits or chat.
+## Demo boundaries
 
-Provider priority:
-
-1. `LLM_BASE_URL` → OpenAI-compatible provider, `LLM_API_KEY`, `LLM_MODEL` (default `cc/claude-sonnet-5-5`).
-2. Otherwise `AI_GATEWAY_API_KEY` or `VERCEL_OIDC_TOKEN` → AI Gateway, `AI_MODEL` (default `openai/gpt-5.4-mini`).
-3. Without a provider, `/api/agent` returns `503 { error: 'llm_unavailable' }` and the browser displays **Offline demo agent (AI unavailable)**.
-
-During Vite development, an existing `NINEROUTER_API_KEY` environment variable enables the team’s 9Router at `http://127.0.0.1:20128/v1`. Vite supplies the compatible-provider defaults in memory without overwriting explicit configuration. The value is never written or logged. Requests use `generateText`, explicit `stream: false`, 2,200 maximum output tokens, up to eight steps and a 24-second generation deadline inside a 25-second server budget.
-
-`npm run preview` serves the static bundle only. To exercise the live agent locally, use `npm run dev`. Vercel configuration includes a Node function and SPA rewrites; nothing has been deployed or pushed.
-
-## Three visible agents
-
-- **Learner:** `/learn/start` opens with chat. Describe a goal, level, language, availability and budget. Missing information gets one clarifying question. Tools update the profile, search verified guides, score with the existing engine and explain the top three. Review preferences, compare guides and choose whom to request. **Prefer a form?** preserves the original intake.
-- **Organisation:** `/org/groups` accepts a cohort description or member rows. Tools parse actual records, match guides, make balanced groups and flag consent/schedule issues and skipped rows. Drafts stay unsaved; move members, fill missing times, acknowledge decisions and **Confirm and create groups**. Imported drafts replace the current member list only on explicit confirmation. Existing manual controls remain available.
-- **Guide:** `/guide/onboarding` accepts an intro or CV. Tools draft editable fields with confidence labels and check missing formalities. **Apply draft to my profile** prefills the existing steps; identity review and publication remain explicit. Incoming requests on `/guide/dashboard` include a tool-backed learner brief with known goal, level and language.
-
-Every agent uses the same chat and **Agent at work** panel with named tools, short results, durations, the model name and “AI suggests, you decide.” Non-streaming results reveal sequentially using Magic UI Animated List; reduced-motion users see the full list immediately. The activity shows public action summaries, never private reasoning. Network failures use the same pure deterministic tools in the browser and are labelled offline.
-
-## Connected demo journeys
-
-Choose an account on `/login`; no password is needed:
-
-| Account            | Person        | Journey                                                            |
-| ------------------ | ------------- | ------------------------------------------------------------------ |
-| Verified guide     | Aarav Sharma  | Dashboard → incoming request → accept/decline → session            |
-| New guide          | Shubh Kumar   | AI draft or manual formalities → review → verified → publish       |
-| Learner            | Sneha Kapoor  | Chat or form → matches → request → session → results → certificate |
-| Organisation admin | Ritika Sharma | PSIT Learning Collective → 30 members → groups → outcomes → CSV    |
-
-From a waiting learner request, **Open guide’s demo workspace** switches to that exact guide. Accept, start the room, save notes, end the session and write a summary. Switch back to the learner to rate the guide and verify the certificate. Requests are never silently accepted.
-
-Guide verification accepts sample image/PDF files up to 5 MB. Only filenames and masked ID digits stay in browser storage; document contents are not uploaded or sent to AI. Review completes after approximately 3.5 seconds; publish explicitly. **Simulate a call** creates an incoming request, and published guides also receive one about every 45 seconds while on the dashboard.
-
-Organisation sessions support attendance, completion, outcomes and certificates for attendees. Export downloads `sevasetu-learning-outcomes.csv`. Two additional seeded organisations are Udaan Skills Foundation and Northstar Technologies; new organisation accounts have empty workspaces.
-
-Activity is stored through `src/api/` under `sevasetu.v1`; round-one browser data has a separate namespace. Settings includes **Reset demo data**. Certificate IDs use `SS-`; the seeded public verification example is `/verify/SS-DEMO-2026`.
-
-## Routes
-
-- Public: `/`, `/login`, `/guides`, `/guides/:id`, `/verify/:id`.
-- Guide: `/guide/onboarding`, `/guide/listing`, `/guide/dashboard`.
-- Learner: `/learn/start`, `/learn/match`, `/learn/results`.
-- Organisation: `/org/start`, `/org/people`, `/org/match`, `/org/groups`, `/org/dashboard`.
-- Shared: `/session/:id`, `/results/:sessionId`, `/settings`. Unknown routes show a recovery page; protected routes guide signed-out visitors to the account picker.
-
-## Logo slot
-
-The designer’s full SevaSetu wordmark is included at `public/logo.png`, with a separate `logo-icon.png` and `favicon.png`. The UI preserves the logo’s aspect ratio and falls back to a text wordmark if the image cannot load. All branding assets are local; no government logo or external image request is used.
-
-## Source and boundaries
-
-- `api/agent.ts`: real Node HTTP endpoint; validation, provider selection, bounded tool loop, safe error responses and per-IP throttling.
-- `src/api/agent-*.ts`: schemas, pure tools, deterministic offline fallback and HTTP adapter.
-- `src/api/index.ts`: typed local API, storage, draft confirmation and session access rules.
-- `src/api/engine.ts`, `seed.ts`, `import.ts`: reproducible scores, grouping, real demo catalogue and CSV import.
-- `src/components/agent-pane.tsx`: shared chat/activity interface; `src/pages/` connects existing journeys.
-- [Backend contract](docs/BACKEND-CONTRACT.md): implemented agent HTTP API and the future HTTP mapping of local operations.
-- [Round-two plan](docs/ROUND2-PLAN.md): scope and architecture. `BRIEF.md` preserves the original round-one brief; `SEVASETU_BRIEF.md` is round two.
-
-AI SDK tool calling follows the [official tool documentation](https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling) and [OpenAI-compatible provider documentation](https://ai-sdk.dev/providers/openai-compatible-providers). Motion, Magic UI and drei provide animations; the only CSS keyframes are registry-supplied Marquee/Tailwind library motion.
-
-Demo boundaries: accounts, calls, payments, verification, certificates and organisation outcomes remain simulated on one device. The agent endpoint has validation, a per-instance in-memory rate limit and no production authentication; it is not a production backend. A browser-provided public catalogue supports locally published demo guides, not trusted verification in a real service. A production backend must authenticate users and supply authoritative records. The lazy 3D chunk remains about 1 MB before compression; every journey works without WebGL.
+Browser storage (`sevasetu-community-v3`) is the local database. Accounts, ID checks, invitations, QR scanning and notifications are simulated. District-centre distances are approximate, not GPS or travel routes. A check-in represents the full scheduled shift in the demo. Certificate verification works in this browser's local register; it is not a shared production registry. Production needs authenticated tenancy, authoritative database tools, actual verification/consent, check-in evidence and a signed certificate register. No deployment or push was performed.

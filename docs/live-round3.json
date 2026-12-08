@@ -1,0 +1,504 @@
+[
+  {
+    "agent": "project",
+    "status": 200,
+    "ms": 10213,
+    "model": "cc/claude-sonnet-5-5",
+    "tools": [
+      {
+        "name": "draft_project",
+        "summary": "Drafted 2 roles and 2 shifts; 2 decisions."
+      },
+      {
+        "name": "check_safety",
+        "summary": "Checked verified profiles, age, guardian consent, role restrictions, travel, language and overlapping shifts."
+      }
+    ],
+    "reply": "AI draft, you confirm. I haven't published anything or sent any invites.\n\nCommunity digital literacy camp, Barabanki, on-site, Hindi:\n- Shift 1 is 2026-... correction: 2027-01-10, 09:00 to 12:00.\n- Shift 2 is 2027-01-11, 09:00 to 12:00.\n- The roles are 3 community volunteers and 1 first-aid lead.\n\nGaps:\n- UPI isn't a skill option, so I used Digital literacy. Please state UPI in the role notes.\n- The 40 women participants aren't recorded in the draft. I didn't make the volunteer roles women-only.\n- The default times are 09:00 to 12:00, and the venue is a placeholder.\n\nOpen decisions: confirm the venue and organisation lead. Youth-safe is off until you confirm supervision.\n\nThe safety check found no issues.",
+    "data": {
+      "projectDraft": {
+        "project": {
+          "id": "project-draft",
+          "title": "Community digital literacy camp",
+          "cause": "Digital literacy",
+          "organisationId": "org-3",
+          "district": "Barabanki",
+          "locality": "Public community hall (confirm venue)",
+          "mode": "on-site",
+          "shifts": [
+            {
+              "id": "shift-1",
+              "date": "2027-01-10",
+              "start": "09:00",
+              "end": "12:00",
+              "hours": 3
+            },
+            {
+              "id": "shift-2",
+              "date": "2027-01-11",
+              "start": "09:00",
+              "end": "12:00",
+              "hours": 3
+            }
+          ],
+          "roles": [
+            {
+              "id": "role-1",
+              "name": "Community volunteer",
+              "count": 3,
+              "skills": [
+                "Digital literacy"
+              ],
+              "languages": [
+                "Hindi"
+              ],
+              "minimumAge": 16,
+              "womenOnly": false,
+              "notes": "Support participants alongside the organisation lead."
+            },
+            {
+              "id": "role-2",
+              "name": "First-aid lead",
+              "count": 1,
+              "skills": [
+                "First aid"
+              ],
+              "languages": [
+                "Hindi"
+              ],
+              "minimumAge": 18,
+              "womenOnly": false,
+              "notes": "Trained first-aider required; no medical procedures."
+            }
+          ],
+          "expectedHours": 6,
+          "youthSafe": false,
+          "safety": [
+            "Meet only at the public venue with an organisation lead.",
+            "Under-18s require guardian consent and a youth-safe project."
+          ],
+          "status": "draft",
+          "description": "A practical community camp. Review this AI draft before publishing."
+        },
+        "confidence": {
+          "title": "low",
+          "district": "high",
+          "locality": "low",
+          "cause": "high",
+          "skills": "high",
+          "languages": "high",
+          "count": "high",
+          "date": "high",
+          "days": "high",
+          "mode": "low",
+          "youthSafe": "low"
+        },
+        "decisions": [
+          "Confirm the exact public venue and organisation lead.",
+          "Youth-safe is off until the organiser confirms supervision."
+        ]
+      },
+      "issues": []
+    }
+  },
+  {
+    "agent": "team",
+    "status": 200,
+    "ms": 3962,
+    "model": "cc/claude-sonnet-5-5",
+    "tools": [
+      {
+        "name": "build_balanced_team",
+        "summary": "8 role/shift recommendations; 3 gaps."
+      },
+      {
+        "name": "check_safety",
+        "summary": "Checked verified profiles, age, guardian consent, role restrictions, travel, language and overlapping shifts."
+      }
+    ],
+    "reply": "Draft teams for Safer UPI for women's self-help groups. You confirm them.\n\n2026-12-20 and 2026-12-21 (both 09:00–12:00):\nDigital buddy: Aarav Sharma, who speaks Awadhi, plus Sana Ansari II and Vivek Kumar II.\nFirst-aid lead: Aditi Verma.\n\nGap: we asked for 2 Awadhi speakers on each date and found only 1, Aarav. The tools found no second Awadhi speaker, so I haven't added one. Recruit one, or decide whether to accept the gap.\n\nOpen decisions: the 2-Awadhi-speaker target is my reading of \"one more\". No invites have been sent. Under-18 volunteers without guardian consent were excluded.",
+    "data": {
+      "team": {
+        "picks": [
+          {
+            "volunteerId": "volunteer-2",
+            "name": "Aditi Verma",
+            "roleId": "role-2",
+            "shiftId": "shift-1",
+            "score": 100,
+            "reason": "First aid; Hindi; 5 km approximate; 2026-12-20 09:00–12:00; experienced buddy"
+          },
+          {
+            "volunteerId": "volunteer-1",
+            "name": "Aarav Sharma",
+            "roleId": "role-1",
+            "shiftId": "shift-1",
+            "score": 100,
+            "reason": "Digital literacy; Hindi/Awadhi; 25 km approximate; 2026-12-20 09:00–12:00; new volunteer"
+          },
+          {
+            "volunteerId": "volunteer-32",
+            "name": "Sana Ansari II",
+            "roleId": "role-1",
+            "shiftId": "shift-1",
+            "score": 100,
+            "reason": "Digital literacy; Hindi; 5 km approximate; 2026-12-20 09:00–12:00; experienced buddy"
+          },
+          {
+            "volunteerId": "volunteer-31",
+            "name": "Vivek Kumar II",
+            "roleId": "role-1",
+            "shiftId": "shift-1",
+            "score": 81,
+            "reason": "Digital literacy; Hindi; 25 km approximate; 2026-12-20 09:00–12:00; experienced buddy"
+          },
+          {
+            "volunteerId": "volunteer-2",
+            "name": "Aditi Verma",
+            "roleId": "role-2",
+            "shiftId": "shift-2",
+            "score": 100,
+            "reason": "First aid; Hindi; 5 km approximate; 2026-12-21 09:00–12:00; experienced buddy"
+          },
+          {
+            "volunteerId": "volunteer-1",
+            "name": "Aarav Sharma",
+            "roleId": "role-1",
+            "shiftId": "shift-2",
+            "score": 100,
+            "reason": "Digital literacy; Hindi/Awadhi; 25 km approximate; 2026-12-21 09:00–12:00; new volunteer"
+          },
+          {
+            "volunteerId": "volunteer-32",
+            "name": "Sana Ansari II",
+            "roleId": "role-1",
+            "shiftId": "shift-2",
+            "score": 100,
+            "reason": "Digital literacy; Hindi; 5 km approximate; 2026-12-21 09:00–12:00; experienced buddy"
+          },
+          {
+            "volunteerId": "volunteer-31",
+            "name": "Vivek Kumar II",
+            "roleId": "role-1",
+            "shiftId": "shift-2",
+            "score": 81,
+            "reason": "Digital literacy; Hindi; 25 km approximate; 2026-12-21 09:00–12:00; experienced buddy"
+          }
+        ],
+        "gaps": [
+          "Under-18 profiles without guardian consent were excluded.",
+          "2026-12-20: requested 2 Awadhi speakers; found 1. Recruit or review this language gap.",
+          "2026-12-21: requested 2 Awadhi speakers; found 1. Recruit or review this language gap."
+        ]
+      },
+      "issues": [
+        "Under-18 profiles without guardian consent were excluded.",
+        "2026-12-20: requested 2 Awadhi speakers; found 1. Recruit or review this language gap.",
+        "2026-12-21: requested 2 Awadhi speakers; found 1. Recruit or review this language gap."
+      ]
+    }
+  },
+  {
+    "agent": "match",
+    "status": 200,
+    "ms": 9776,
+    "model": "cc/claude-sonnet-5-5",
+    "tools": [
+      {
+        "name": "update_volunteer_profile",
+        "summary": "Updated stated profile fields; verification and service history cannot be changed by AI."
+      },
+      {
+        "name": "search_and_score_projects",
+        "summary": "Scored 3 eligible projects with skills, language, distance and shift evidence."
+      },
+      {
+        "name": "check_safety",
+        "summary": "Checked verified profiles, age, guardian consent, role restrictions, travel, language and overlapping shifts."
+      }
+    ],
+    "reply": "Draft only. You confirm. I have not applied or reserved anything for you.\n\nI set your profile to Aminabad, Lucknow, within 30 km. I labelled the Sundays 2026-12-13, 12-20 and 12-27 as \"mornings\" by default. Your other availability dates are removed from the draft.\n\nTop matches:\n1. Class 10 maths and science board support: 2026-12-13, 09:00-12:00, score 88. It matches your Teaching skill.\n2. Online homework support circle: 2026-12-13, 09:00-12:00, score 88. It matches your Teaching skill. Both of these are on the same morning, so you can't do both.\n3. Cyber-fraud awareness for seniors: 2026-12-27, 09:00-12:00, score 86. It matches your Digital literacy skill and is 5 km away.\n\nThe safety check found no issues.\n\nOpen decision: which project do you want to choose?",
+    "data": {
+      "profile": {
+        "id": "volunteer-1",
+        "name": "Aarav Sharma",
+        "age": 21,
+        "gender": "man",
+        "district": "Lucknow",
+        "locality": "Aminabad",
+        "travelKm": 30,
+        "languages": [
+          "Hindi",
+          "English",
+          "Awadhi"
+        ],
+        "skills": [
+          "Digital literacy",
+          "Teaching"
+        ],
+        "causes": [
+          "Digital literacy",
+          "Education",
+          "Elderly care"
+        ],
+        "availability": [
+          "2026-12-13",
+          "2026-12-20",
+          "2026-12-27"
+        ],
+        "verified": true,
+        "guardianConsent": true,
+        "maskedId": "masked",
+        "collegeId": true,
+        "confirmedHours": 0
+      },
+      "matches": [
+        {
+          "projectId": "project-13",
+          "projectTitle": "Class 10 maths and science board support",
+          "roleId": "role-1",
+          "shiftIds": [
+            "shift-1"
+          ],
+          "shifts": [
+            {
+              "id": "shift-1",
+              "date": "2026-12-13",
+              "start": "09:00",
+              "end": "12:00",
+              "hours": 3
+            }
+          ],
+          "score": 88,
+          "breakdown": {
+            "skills": 30,
+            "language": 15,
+            "distance": 20,
+            "availability": 13,
+            "cause": 10
+          },
+          "distanceKm": 0,
+          "matchingSkills": [
+            "Teaching"
+          ],
+          "languages": [
+            "Hindi",
+            "English"
+          ],
+          "reason": "Teaching; 0 km approximate; 1 overlapping shifts; Hindi/English"
+        },
+        {
+          "projectId": "project-25",
+          "projectTitle": "Online homework support circle",
+          "roleId": "role-1",
+          "shiftIds": [
+            "shift-1"
+          ],
+          "shifts": [
+            {
+              "id": "shift-1",
+              "date": "2026-12-13",
+              "start": "09:00",
+              "end": "12:00",
+              "hours": 3
+            }
+          ],
+          "score": 88,
+          "breakdown": {
+            "skills": 30,
+            "language": 15,
+            "distance": 20,
+            "availability": 13,
+            "cause": 10
+          },
+          "distanceKm": 0,
+          "matchingSkills": [
+            "Teaching"
+          ],
+          "languages": [
+            "Hindi"
+          ],
+          "reason": "Teaching; 0 km approximate; 1 overlapping shifts; Hindi"
+        },
+        {
+          "projectId": "project-3",
+          "projectTitle": "Cyber-fraud awareness for seniors",
+          "roleId": "role-1",
+          "shiftIds": [
+            "shift-1"
+          ],
+          "shifts": [
+            {
+              "id": "shift-1",
+              "date": "2026-12-27",
+              "start": "09:00",
+              "end": "12:00",
+              "hours": 3
+            }
+          ],
+          "score": 86,
+          "breakdown": {
+            "skills": 30,
+            "language": 15,
+            "distance": 18,
+            "availability": 13,
+            "cause": 10
+          },
+          "distanceKm": 5,
+          "matchingSkills": [
+            "Digital literacy"
+          ],
+          "languages": [
+            "Hindi"
+          ],
+          "reason": "Digital literacy; 5 km approximate; 1 overlapping shifts; Hindi"
+        }
+      ],
+      "issues": []
+    }
+  },
+  {
+    "agent": "onboarding",
+    "status": 200,
+    "ms": 11151,
+    "model": "cc/claude-sonnet-5-5",
+    "tools": [
+      {
+        "name": "update_volunteer_profile",
+        "summary": "Updated stated profile fields; verification and service history cannot be changed by AI."
+      },
+      {
+        "name": "check_formalities",
+        "summary": "Profile draft ready; masked ID and college ID require human confirmation."
+      },
+      {
+        "name": "check_safety",
+        "summary": "Checked verified profiles, age, guardian consent, role restrictions, travel, language and overlapping shifts."
+      }
+    ],
+    "reply": "Aarav, I updated your draft profile. You are 20, in Lucknow, with Teaching and Digital literacy skills. Your languages are Hindi and Awadhi. Your Sundays are 2026-12-13, 2026-12-20, 2026-12-27 and 2027-01-10.\n\nDefaults I kept: Aminabad locality, 30 km travel, and your existing causes. I removed English from your languages and dropped the Monday dates.\n\nOpen decisions: you need to confirm your masked ID and college ID. The tools returned no project matches or shift data, so I can't name any projects. AI draft, you confirm.\n\nShould English stay in your languages?",
+    "data": {
+      "profile": {
+        "id": "volunteer-1",
+        "name": "Aarav Sharma",
+        "age": 20,
+        "gender": "man",
+        "district": "Lucknow",
+        "locality": "Aminabad",
+        "travelKm": 30,
+        "languages": [
+          "Hindi",
+          "Awadhi"
+        ],
+        "skills": [
+          "Teaching",
+          "Digital literacy"
+        ],
+        "causes": [
+          "Digital literacy",
+          "Education",
+          "Elderly care"
+        ],
+        "availability": [
+          "2026-12-13",
+          "2026-12-20",
+          "2026-12-27",
+          "2027-01-10"
+        ],
+        "verified": true,
+        "guardianConsent": true,
+        "maskedId": "masked",
+        "collegeId": true,
+        "confirmedHours": 0
+      },
+      "confidence": {
+        "id": "medium",
+        "name": "medium",
+        "age": "medium",
+        "gender": "medium",
+        "district": "medium",
+        "locality": "medium",
+        "travelKm": "medium",
+        "languages": "medium",
+        "skills": "medium",
+        "causes": "medium",
+        "availability": "medium",
+        "verified": "medium",
+        "guardianConsent": "medium",
+        "maskedId": "medium",
+        "collegeId": "medium",
+        "confirmedHours": "medium"
+      },
+      "issues": [
+        "AI draft, you confirm. Identity and college ID checks are simulated locally."
+      ]
+    }
+  },
+  {
+    "agent": "impact",
+    "status": 200,
+    "ms": 3780,
+    "model": "cc/claude-sonnet-5-5",
+    "tools": [
+      {
+        "name": "summarise_attendance",
+        "summary": "3 attendance-derived hours for 1 volunteers. No hours invented."
+      },
+      {
+        "name": "check_safety",
+        "summary": "Checked verified profiles, age, guardian consent, role restrictions, travel, language and overlapping shifts."
+      }
+    ],
+    "reply": "Impact for Safer UPI for women's self-help groups: attendance data shows 3 verified hours from 1 volunteer, Aditi Verma. The notes say 40 women were reached and digital safety practice went well. The notes are the only source for the reach figure, so please confirm it with the organiser.\n\nOpen decisions and gaps: the data doesn't say which shift (2026-12-20 or 2026-12-21) the hours belong to. Staffing gaps still need review. I'd also plan follow-up support. The safety check found no issues. This is an AI draft, so you confirm it. No certificates or hours have been issued.",
+    "data": {
+      "impact": {
+        "hours": 3,
+        "volunteers": 1,
+        "peopleReached": 40,
+        "notes": "40 women reached. Digital safety practice went well.",
+        "nextTime": "Confirm reach with the organiser, review staffing gaps and plan follow-up support.",
+        "records": [
+          {
+            "volunteerId": "volunteer-2",
+            "name": "Aditi Verma",
+            "hours": 3
+          }
+        ]
+      },
+      "issues": []
+    }
+  },
+  {
+    "agent": "help",
+    "status": 200,
+    "ms": 7592,
+    "model": "cc/claude-sonnet-5-5",
+    "tools": [
+      {
+        "name": "draft_safe_help",
+        "summary": "Safe task drafted in Lucknow; verified adult suggested."
+      },
+      {
+        "name": "check_safety",
+        "summary": "Checked verified profiles, age, guardian consent, role restrictions, travel, language and overlapping shifts."
+      }
+    ],
+    "reply": "Aapki request ka draft ban gaya hai: maa ki pension online apply karne mein madad, Lucknow, public library help desk, Sunday 2026-12-13. Yeh default hai, kyunki aapne taareekh nahi batayi thi.\n\nSuggested volunteer Aarav Sharma hain. Woh verified adult hain, aur unke skills Digital literacy aur Teaching hain. Woh Hindi, English aur Awadhi bolte hain.\n\nOpen decisions: Aarav ki availability aur acceptance confirm honi baaki hai. Samay bhi tay nahi hua hai.\n\nSafety: OTP, password ya cash share na karein. Private details aap khud bharein. Home visit nahi hoga.\n\nYeh AI draft hai, aap confirm karein.",
+    "data": {
+      "helpTask": {
+        "id": "help-draft",
+        "what": "Maa ki pension online apply karne mein madad chahiye.",
+        "district": "Lucknow",
+        "locality": "Public library help desk",
+        "when": "Sunday, 2026-12-13 (default: agla Sunday)",
+        "mode": "public place",
+        "safety": "Meet only online or at a staffed public help desk. No home visits, cash handling, OTPs, passwords or document retention. The member enters private details themselves.",
+        "volunteerId": "volunteer-1",
+        "status": "draft"
+      },
+      "issues": [
+        "Suggested volunteer; availability and acceptance must be confirmed."
+      ]
+    }
+  }
+]

@@ -1,13 +1,6 @@
 import { Component, lazy, Suspense, useState } from 'react'
 import type { ReactNode } from 'react'
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  CircleAlert,
-  Sparkles,
-  Video,
-} from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, CircleAlert, Sparkles, Video } from 'lucide-react'
 import { Link } from 'react-router'
 import { useReducedMotion } from 'motion/react'
 import { Button } from '@/components/ui/button'

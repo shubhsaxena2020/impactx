@@ -1,53 +1,45 @@
-# SevaSetu recording walkthrough
+# SevaSetu recording script · 2.5 minutes
 
-Start `npm run dev -- --port 5180 --strictPort`. Keep 9Router running with its existing environment credential. Open http://127.0.0.1:5180. Use a fresh browser context or Settings → Reset demo data before recording. No deployment is needed.
+Run on http://127.0.0.1:5180. Use a 1440px viewport. Reset demo data from Demo accounts once before recording. Leave the real provider configured; if unavailable, say clearly that the labelled offline engine is running. Seed organisations and people are fictional.
 
-## 1. Show the bridge
+## 0:00–0:15 · The purpose
 
-Landing: SevaSetu by team Strangers, black/navy AI Kaushal styling, animated gradient waves and the 3D network. Explain: “AI works through tools. It suggests; people decide.”
+Open landing. Say: “SevaSetu connects youth volunteers to small community projects. We begin with Uttar Pradesh: 30 projects, 60 volunteers and 10 local organisations. AI suggests; people confirm.” Point to the three entries and nearby UP projects.
 
-## 2. A learner finds a guide
+## 0:15–0:45 · Organisation posts a project
 
-Choose Learner Sneha Kapoor. In the assistant, use this message:
+Choose **Organisation admin Ritika Sharma**, then **Post a project**. Use Try an example, then Send message:
 
-> I’m in class 11 in Lucknow, want to learn Python from scratch. Hindi or English is fine, I’m free on weekend mornings and can’t pay much.
+> We want a 2-day digital literacy camp for 40 women of an SHG in Barabanki on 2027-01-10. Hindi, need 3 volunteers who know UPI and one first-aider.
 
-Wait for the real response and watch **Agent at work** reveal the profile, search, scoring and explanation tools. Point out the model label and deterministic score breakdowns. Click **Review these matches**, compare two guides, then request one.
+Show Plan → tools → Check in Agent at work. Point out roles per shift, first-aider, confidence and Needs your decision. Set the title to **SHG digital confidence camp**, venue to **Fatehpur public community hall**, review the dates/safety checkbox, then **Confirm and publish project**. Forty participants are not mistaken for forty volunteers.
 
-Open the guide’s demo workspace. Point out the incoming-call learner brief. Accept, start the session, save a note, end the session and fill the guide’s summary. Switch back to Sneha and open Learning journal → session results → Verify certificate. This remains a simulated call; the agent model call is real.
+## 0:45–1:05 · Team agent staffs it
 
-Optional clarification demonstration: send only “Python” in a fresh learner chat. The agent asks for missing information instead of inventing preferences. “Prefer a form?” preserves the manual path.
+On the team page, send:
 
-## 3. A whole cohort
+> Build a balanced team per role and shift with an Awadhi speaker.
 
-Switch to Organisation admin Ritika Sharma. Visit Learning circles (`/org/groups`). Send:
+Point out experience, language, approximate distance and dates in each pick; uncovered places are flagged rather than invented. Click **Confirm team and send invites**. Say these notifications are simulated. Keep the project ID/URL for returning later.
 
-> Make 6 balanced groups from our current cohort. Mix levels, use shared free time, and flag anything I need to decide.
+## 1:05–1:30 · Volunteer finds a project and responds
 
-Show the member parser, guide ranking, grouping and review tools. Point to **Needs your decision**. Move one person to another group, acknowledge consent/schedule decisions and click **Confirm and create groups**. Schedule a group session, open results, record attendance and complete the demo session. Download the CSV.
+Switch to **Verified volunteer Aarav Sharma**. Accept the first invitation in the dashboard. Open **Find my project** and send:
 
-Optional messy list demonstration (use a new draft, and note that confirming imported members replaces the current list):
+> I am in Lucknow near Aminabad, can help with digital literacy and teaching in Hindi or Awadhi on Sunday mornings within 30 km.
 
-```text
-Make 2 balanced groups for these Python learners.
-Asha, asha@example.com, Beginner, Python, Sat morning
-Dev <dev@example.com>; Advanced; Python; Sun evening; age 17
-???
-Tara, tara@example.com, Intermediate, Python, Sat morning
-```
+Show the top three, /100 breakdown and overlapping dates. Say applications need organisation confirmation. Return to **My service** and open **Shift check-in** for the camp invitation you accepted.
 
-The agent flags the unreadable row, Dev’s guardian-consent requirement and any timetable conflict. It never creates a person from `???`.
+## 1:30–1:45 · Check-in
 
-## 4. A guide gets a head start
+Click **Simulate scanning site QR** for the first accepted shift. Say: “The demo QR records the scheduled shift; the organisation still confirms hours after attendance.” There is no video room.
 
-Switch to New guide Shubh Kumar. Paste:
+## 1:45–2:10 · Impact agent confirms service
 
-> I am Kavya Singh from Lucknow, a software engineer with 5 years of Python teaching. I teach beginners in Hindi and English, online on weekend mornings, for free sessions. I help learners build practical projects.
+Switch back to organisation admin. Find the camp under **Organisation**, open **Attendance and impact**. The checked-in volunteer appears with 3 hours. Enter organiser notes: "40 women reached. Digital safety practice went well. Next time: more Awadhi speakers." Use the impact agent example to summarise the existing attendance and these notes. Show organiser-reported reach separately from attendance-derived service hours. Review the confirmation checkbox, then **Confirm hours and issue certificates**. Click **Export service CSV**.
 
-Show profile drafting and the formalities check. Edit a draft field, point out its confidence label, then **Apply draft to my profile**. Step through expertise, languages, availability and pricing. Use sample files and a sample ID number for the simulated verification, submit, wait for review and explicitly publish.
+## 2:10–2:30 · Public verification and close
 
-## Fallback and reset
+Open Aarav’s **Verify** certificate link. Show name, project, organisation, 3 service hours, certificate ID and QR. Say: “This local demo verifies against its browser register; production will use a signed shared register. No private ID is exposed.” Close with: “From a local need to a safe team, recorded attendance and a verified service record.”
 
-If the model is unavailable, every agent displays **Offline demo agent (AI unavailable)** and still runs deterministic tools. Say that it is the offline demo; do not describe it as a live AI call. Real calls normally finish within the server’s 25-second budget. Retry after a minute if the per-IP demo rate limit is reached.
-
-The supplied designer wordmark and favicon are included in `public/`. The text wordmark remains the image-error fallback. The app never uploads document contents, starts a real camera call or transfers money.
+Optional alternate opening, outside the timed path: community member → Ask for help → pension form at a public library → confirm safe task. Onboarding is available through New volunteer. All agent calls include follow-up history and current draft.

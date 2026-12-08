@@ -14,7 +14,16 @@ import { AnimatedList } from '@/components/ui/animated-list'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button, Pill } from './shared'
 
-const labels: Record<string,string> = {draft_project:'Drafting roles and shifts',build_balanced_team:'Balancing the team',update_volunteer_profile:'Updating your volunteer profile',search_and_score_projects:'Finding and scoring projects',check_formalities:'Checking profile requirements',summarise_attendance:'Calculating service hours',draft_safe_help:'Drafting a safe help request',check_safety:'Checking safety rules'}
+const labels: Record<string, string> = {
+  draft_project: 'Drafting roles and shifts',
+  build_balanced_team: 'Balancing the team',
+  update_volunteer_profile: 'Updating your volunteer profile',
+  search_and_score_projects: 'Finding and scoring projects',
+  check_formalities: 'Checking profile requirements',
+  summarise_attendance: 'Calculating service hours',
+  draft_safe_help: 'Drafting a safe help request',
+  check_safety: 'Checking safety rules',
+}
 
 export function AgentPane({
   agent,
@@ -55,7 +64,14 @@ export function AgentPane({
       const response = await requestAgent({
         agent,
         messages: next,
-        context: { ...context, profile: result?.data.profile ? {...result.data.profile,maskedId: 'masked'} : context?.profile, draft: result?.data.projectDraft?.project ?? context?.draft, help: result?.data.helpTask ?? context?.help },
+        context: {
+          ...context,
+          profile: result?.data.profile
+            ? { ...result.data.profile, maskedId: 'masked' }
+            : context?.profile,
+          draft: context?.draft ?? result?.data.projectDraft?.project,
+          help: result?.data.helpTask ?? context?.help,
+        },
       })
       setResult(response)
       setMessages([...next, { role: 'assistant', content: response.reply.slice(0, 4000) }])
@@ -73,7 +89,7 @@ export function AgentPane({
       started.current = true
       void send(initialMessage)
     }
-    // An incoming request is keyed by session ID; run its brief once, not on every dashboard poll.
+    // Start a supplied prompt only once per mounted agent pane.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => {
@@ -117,7 +133,16 @@ export function AgentPane({
           <div>
             <p className="eyebrow">SEVASETU ASSISTANT</p>
             <h2>
-              {{project:'Turn an idea into a project.',team:'Build a team that fits.',match:'Find my project.',onboarding:'Your service starts here.',impact:'Make every hour count.',help:'A little help, safely.'}[agent]}
+              {
+                {
+                  project: 'Turn an idea into a project.',
+                  team: 'Build a team that fits.',
+                  match: 'Find my project.',
+                  onboarding: 'Your service starts here.',
+                  impact: 'Make every hour count.',
+                  help: 'A little help, safely.',
+                }[agent]
+              }
             </h2>
           </div>
         </div>

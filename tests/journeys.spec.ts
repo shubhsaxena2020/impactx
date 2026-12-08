@@ -1,210 +1,112 @@
-import { test, expect } from './test'
+﻿import { test, expect } from './test'
 import type { Page } from '@playwright/test'
-import AxeBuilder from '@axe-core/playwright'
-async function login(page: Page, name: string | RegExp) {
+async function login(page: Page, name: string) {
   await page.goto('/login')
-  await page.getByRole('button', { name }).click()
+  await page.getByRole('button', { name, exact: true }).click()
   await expect(page).not.toHaveURL(/login/)
 }
-test('public landing, marketplace, dark theme, responsive routes and accessible controls', async ({
+async function send(page: Page, text: string) {
+  await page.getByRole('textbox', { name: 'Message your assistant' }).fill(text)
+  await page.getByRole('button', { name: 'Send message', exact: true }).click()
+  await expect(page.getByText('model: fixture/model')).toBeVisible()
+}
+test('organisation project and team agents, invite, volunteer matching, check-in, impact and verify', async ({
   page,
 }) => {
-  const errors: string[] = []
-  page.on('pageerror', (e) => errors.push(e.message))
-  await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('You have potential')
-  await expect(page.locator('.hero-art canvas')).toBeVisible()
-  await page.screenshot({ path: 'docs/screenshots/landing-desktop.png', fullPage: true })
-  await page.goto('/guides')
-  await expect(page.locator('.guide-card')).toHaveCount(40)
-  await page.getByLabel('Search guides').fill('Aarav')
-  await expect(page.locator('.guide-card')).toHaveCount(1)
-  await page.getByRole('link', { name: 'Aarav Sharma Python guide', exact: true }).click()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aarav Sharma')
-  await login(page, /Learner Sneha/)
-  await page.goto('/settings')
-  await expect(page.locator('html')).toHaveClass(/dark/)
-  const a11y = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
-  expect(a11y.violations).toEqual([])
-  await page.setViewportSize({ width: 375, height: 812 })
-  await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-  await page.screenshot({ path: 'docs/screenshots/landing-mobile.png', fullPage: true })
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
-    true,
-  )
-  await page.goto('/learn/start')
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
-    true,
-  )
-  await page.getByRole('button', { name: 'Open navigation' }).click()
-  await page.getByRole('link', { name: 'Learning journal' }).click()
-  await expect(page).toHaveURL(/learn\/results/)
-  await page.goto('/missing-page')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('off the beaten path')
-  expect(errors).toEqual([])
-})
-test('new guide formalities, review, publish, pause and reload', async ({ page }) => {
-  await login(page, /New guide Shubh/)
-  await page.getByLabel('City', { exact: true }).fill('Kanpur')
-  await page.getByLabel('Your professional headline').fill('Python and projects guide')
-  await page
-    .getByLabel('A little about you')
-    .fill('I teach Python with patient explanations and hands-on projects.')
-  await page.getByRole('button', { name: 'Continue', exact: true }).click()
-  await page.getByRole('button', { name: 'Python', exact: true }).click()
-  await page.getByRole('button', { name: 'Continue', exact: true }).click()
-  await page.getByRole('button', { name: 'Continue', exact: true }).click()
-  await page.getByRole('button', { name: 'Sat morning', exact: true }).click()
-  await page.getByRole('button', { name: 'Continue', exact: true }).click()
-  await page.getByRole('button', { name: 'Continue', exact: true }).click()
-  await page.getByLabel('ID number').fill('123456789012')
-  await page.getByLabel('Identity document').setInputFiles({
-    name: 'sample-id.pdf',
-    mimeType: 'application/pdf',
-    buffer: Buffer.from('%PDF-1.4 demo'),
-  })
-  await page.getByLabel('Credential or certificate').setInputFiles({
-    name: 'credential.pdf',
-    mimeType: 'application/pdf',
-    buffer: Buffer.from('%PDF-1.4 demo'),
-  })
-  await page.getByRole('button', { name: 'Continue', exact: true }).click()
-  await expect(page.locator('.summary-list')).toContainText('9012')
-  await page.getByRole('button', { name: 'Submit for verification' }).click()
-  await expect(page.getByRole('heading', { name: 'Your experience. Verified.' })).toBeVisible()
-  await page.getByRole('link', { name: 'Preview my listing' }).click()
-  await page.getByRole('button', { name: 'Publish listing', exact: true }).click()
-  await expect(page.getByText('Live in the marketplace', { exact: true })).toBeVisible()
-  await page.reload()
-  await expect(page.getByText('Live in the marketplace', { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Pause listing' }).click()
-  await expect(page.getByRole('button', { name: 'Publish listing', exact: true })).toBeVisible()
-})
-test('learner intake to match, comparison, guide handoff, call, summary, rating and QR verification', async ({
-  page,
-}) => {
-  await login(page, /Learner Sneha/)
-  await page.getByText('Prefer a form?', { exact: true }).click()
-  await page.getByRole('button', { name: 'Find my people' }).click()
-  await expect(page.locator('.match-wrapper')).toHaveCount(40)
-  await page.locator('.compare-check input').nth(0).check()
-  await page.locator('.compare-check input').nth(1).check()
-  await page.getByRole('button', { name: 'Compare (2/3)' }).click()
-  await expect(page.getByRole('dialog')).toBeVisible()
-  await expect(page.locator('.comparison-card')).toHaveCount(2)
-  await page.getByRole('button', { name: 'Close', exact: true }).click()
-  await page
-    .locator('.match-wrapper')
-    .first()
-    .getByRole('button', { name: 'Request', exact: true })
-    .click()
-  await expect(page.getByText(/Waiting for .*…/)).toBeVisible()
-  await page.getByRole('button', { name: 'Open guide’s demo workspace' }).click()
-  await page.getByRole('button', { name: 'Accept request' }).click()
-  await expect(page).toHaveURL(/session\//)
-  await page.getByRole('button', { name: 'Start session' }).click()
-  await page.getByRole('button', { name: 'Mute microphone' }).click()
-  await expect(page.getByRole('button', { name: 'Unmute microphone' })).toBeVisible()
-  await page.getByRole('button', { name: 'Turn camera off' }).click()
-  await page.getByLabel('Shared session notes').fill('Practice a function every day.')
-  await page.getByRole('button', { name: 'Save shared notes' }).click()
-  await expect(page.getByText('Notes saved for both participants.')).toBeVisible()
-  await page.getByRole('button', { name: 'End session' }).click()
-  await page
-    .getByLabel('Session summary')
-    .fill('We practiced Python functions and built a reusable helper.')
-  await page.getByLabel('What you covered (one topic per line)').fill('Functions\nParameters')
-  await page
-    .getByLabel('Next steps (one per line)')
-    .fill('Build an expense tracker\nPractice daily')
-  await page.getByRole('button', { name: 'Finish & share results' }).click()
-  await expect(page).toHaveURL(/results\//)
-  const resultsUrl = page.url()
-  await expect(page.getByText('Practice a function every day.')).toBeVisible()
-  await expect(page.locator('#certificate svg[role="img"]')).toBeVisible()
-  await page.screenshot({ path: 'docs/screenshots/session-results.png', fullPage: true })
-  await login(page, /Learner Sneha/)
-  await page.goto(resultsUrl)
-  await page.getByRole('button', { name: '5 stars', exact: true }).click()
-  await page.getByLabel('A few words (optional)').fill('Patient, practical guidance.')
-  await page.getByRole('button', { name: 'Share feedback' }).click()
-  await expect(page.getByText('A little thanks goes a long way.')).toBeVisible()
-  await page.getByRole('link', { name: 'Verify', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Valid demo certificate' })).toBeVisible()
-})
-test('organization member import/edit/remove, matches, balanced groups, moves, outcomes and CSV', async ({
-  page,
-}) => {
-  await login(page, /Organization admin Ritika/)
-  await page.goto('/org/start')
-  await page.getByRole('button', { name: 'Meet your people' }).click()
-  await expect(page.locator('tbody tr')).toHaveCount(30)
-  await page.getByRole('button', { name: 'Paste a list' }).click()
-  await page
-    .getByLabel('Member list')
-    .fill(
-      'Ira Soni,ira@example.com,Beginner,Python,Sat morning;Sun morning\nNaman Sen,naman@example.com,Advanced,Python,Sat morning',
-    )
-  await page.getByRole('button', { name: 'Import members' }).click()
-  await expect(page.locator('tbody tr')).toHaveCount(32)
-  await page.getByRole('button', { name: 'Edit Ira Soni', exact: true }).click()
-  await page.getByLabel('Full name').fill('Ira Soni Updated')
-  await page.getByRole('button', { name: 'Save member' }).click()
-  await expect(page.getByText('Ira Soni Updated', { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Remove Naman Sen', exact: true }).click()
-  await page.getByRole('button', { name: 'Remove member', exact: true }).click()
-  await expect(page.locator('tbody tr')).toHaveCount(31)
-  await page.getByRole('link', { name: 'Find our guides' }).click()
-  await expect(page.locator('.match-wrapper')).toHaveCount(40)
-  for (let i = 0; i < 3; i++)
-    await page.getByRole('button', { name: 'Select guide', exact: true }).first().click()
-  await page.getByRole('button', { name: 'Use 3 guides' }).click()
-  await page.getByRole('button', { name: 'Create groups', exact: true }).click()
-  await expect(page.locator('.group-card')).toHaveCount(7)
-  await expect(page.locator('.group-person')).toHaveCount(31)
-  await expect(page.locator('.people-pool')).toHaveCount(0)
-  await page.reload()
-  await expect(page.locator('.group-card')).toHaveCount(7)
-  await expect(page.locator('.group-person')).toHaveCount(31)
-  await page.screenshot({ path: 'docs/screenshots/organization-groups.png', fullPage: true })
-  const movedName = await page.locator('.group-person').first().locator('strong').innerText()
-  await page.getByLabel(`Move ${movedName} to group`, { exact: true }).selectOption('group-2')
-  await expect(page.locator('.group-person')).toHaveCount(31)
-  await page
-    .locator('.group-card')
-    .first()
-    .getByRole('button', { name: 'Schedule a session' })
-    .click()
-  await page.getByRole('link', { name: 'View group results' }).click()
-  await page.getByRole('button', { name: 'Attendance', exact: true }).click()
-  await page.getByRole('button', { name: 'Mark all present' }).click()
-  await page.getByRole('button', { name: 'Save attendance' }).click()
-  await page.getByRole('button', { name: 'Complete demo session' }).click()
-  await expect(
-    page.getByText('Demo session complete. Attendance certificates issued.'),
-  ).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Verify', exact: true }).first()).toBeVisible()
-  const download = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Export outcomes' }).click()
-  expect((await download).suggestedFilename()).toBe('sevasetu-learning-outcomes.csv')
-  await page.setViewportSize({ width: 375, height: 812 })
-  await page.screenshot({ path: 'docs/screenshots/organization-mobile.png', fullPage: true })
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
-    true,
-  )
-  await page.reload()
-  await expect(
-    page.getByRole('heading', { name: 'Your collective, moving forward.' }),
-  ).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Verify', exact: true }).first()).toBeVisible()
-})
-test('reduced motion skips 3D and unknown certificates show a useful error', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
-  await expect(page.locator('.scene-fallback')).toBeVisible()
-  await expect(page.locator('.hero-art canvas')).toHaveCount(0)
-  await page.goto('/verify/not-a-certificate')
-  await expect(page.getByRole('alert')).toContainText('Certificate not found')
+  await login(page, 'Organisation admin Ritika Sharma')
+  await page.goto('/org/post')
+  await send(
+    page,
+    '2-day digital literacy camp in Barabanki on 2027-01-10, Hindi, need 3 volunteers who know UPI and a first-aider',
+  )
+  await expect(
+    page.getByRole('heading', { name: 'AI draft, you confirm', exact: true }),
+  ).toBeVisible()
+  await page.getByLabel('Project title', { exact: true }).fill('SHG digital confidence camp')
+  await page.getByLabel('Public venue / locality').fill('Fatehpur public community hall')
+  await page.getByLabel('I reviewed the venue, roles, dates and safety decisions.').check()
+  await page.getByRole('button', { name: 'Confirm and publish project' }).click()
+  await expect(page).toHaveURL(/org\/team\//)
+  const teamUrl = page.url()
+  const projectId = teamUrl.split('/').at(-1)!
+  await send(page, 'Build a balanced team per role and shift with an Awadhi speaker')
+  await expect(
+    page.getByRole('heading', { name: 'Team draft · review before inviting' }),
+  ).toBeVisible()
+  await page.getByRole('button', { name: 'Confirm team and send invites' }).click()
+  await expect(page.getByText('Simulated invitations sent')).toBeVisible()
+  await login(page, 'Verified volunteer Aarav Sharma')
+  await page.getByRole('button', { name: 'Accept invite', exact: true }).first().click()
+  await page.goto('/volunteer/match')
+  await send(
+    page,
+    'I am in Lucknow near Aminabad, teaching and digital literacy, Hindi, Sunday mornings, 30 km',
+  )
+  await expect(page.locator('.score-bars')).toHaveCount(3)
+  await page.goto('/volunteer/dashboard')
+  await page.getByRole('link', { name: 'Shift check-in' }).first().click()
+  await page.getByRole('button', { name: 'Simulate scanning site QR' }).first().click()
+  await expect(page.getByRole('button', { name: 'Checked in', exact: true })).toBeVisible()
+  await login(page, 'Organisation admin Ritika Sharma')
+  await page.goto(`/org/project/${projectId}`)
+  await page
+    .getByLabel('Organiser notes (people reached, what went well, next time)')
+    .fill('40 women reached. Digital safety practice went well. Next time: more Awadhi speakers.')
+  await send(page, 'Summarise attendance and impact')
+  await page.getByLabel('I confirm this attendance and the service hours.').check()
+  await page.getByRole('button', { name: 'Confirm hours and issue certificates' }).click()
+  await expect(page.getByRole('button', { name: 'Hours already confirmed' })).toBeDisabled()
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Export service CSV' }).click()
+  expect((await download).suggestedFilename()).toBe('sevasetu-service-impact.csv')
+  await page.getByRole('link', { name: /Aarav Sharma · 3 hours · Verify/ }).click()
+  await expect(page.getByRole('heading', { name: 'Certificate verified' })).toBeVisible()
+  await expect(page.locator('#certificate')).toContainText('3 confirmed service hours')
+  await page.screenshot({ path: 'docs/screenshots/round3-certificate.png', fullPage: true })
+})
+test('marketplace filters, application and organiser confirmation', async ({ page }) => {
+  await login(page, 'Verified volunteer Aarav Sharma')
+  await page.goto('/projects')
+  await page.getByRole('combobox', { name: 'District', exact: true }).selectOption('Lucknow')
+  await page.getByRole('combobox', { name: 'Cause', exact: true }).selectOption('Elderly care')
+  await expect(page.locator('.project-card')).toHaveCount(1)
+  await page.getByRole('link', { name: 'View project' }).click()
+  await page.getByRole('button', { name: 'Apply for this shift' }).click()
+  await expect(page.getByRole('button', { name: 'Application pending' })).toBeDisabled()
+  await login(page, 'Organisation admin Ritika Sharma')
+  await page.goto('/org/team/project-3')
+  await page.getByRole('button', { name: 'Confirm application' }).click()
+  await expect(page.locator('.assignment-row')).toContainText('accepted')
+  await login(page, 'Verified volunteer Aarav Sharma')
+  await expect(page.getByRole('link', { name: 'Shift check-in' })).toBeVisible()
+})
+test('onboarding agent, safe help and offline fallback', async ({ page }) => {
+  await login(page, 'New volunteer')
+  await send(page, 'I am 20, Lucknow, teaching and digital literacy, Hindi, free Sundays')
+  await page.getByLabel('ID reviewed by demo verifier (simulated)', { exact: true }).check()
+  await page.getByLabel('College ID reviewed by demo verifier (simulated)', { exact: true }).check()
+  await page.getByRole('button', { name: 'Confirm profile and demo verification' }).click()
+  await expect(page.getByText('Demo verification complete; profile saved')).toBeVisible()
+  await login(page, 'Community member Meena Devi')
+  await send(page, 'Help my mother apply for pension in Lucknow on Sunday, at the public library')
+  await expect(page.getByText(/No home visits, cash handling/)).toBeVisible()
+  await page
+    .getByLabel(
+      'I agree to public-place or online support, without money or private credential handling.',
+    )
+    .check()
+  await page.getByRole('button', { name: 'Confirm help request' }).click()
+  await expect(page.getByText('requested', { exact: true })).toBeVisible()
+  await login(page, 'Verified volunteer Aarav Sharma')
+  await page.goto('/volunteer/match')
+  await page.route('**/api/agent', (r) =>
+    r.fulfill({ status: 503, json: { error: 'llm_unavailable' } }),
+  )
+  await page
+    .getByRole('textbox', { name: 'Message your assistant' })
+    .fill('Digital literacy in Lucknow, Hindi on Sundays')
+  await page.getByRole('button', { name: 'Send message', exact: true }).click()
+  await expect(page.getByText('Offline demo agent (AI unavailable)', { exact: true })).toBeVisible()
+  await expect(page.locator('.score-bars')).toHaveCount(3)
 })

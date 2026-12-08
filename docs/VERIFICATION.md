@@ -1,59 +1,43 @@
-# SevaSetu round-two verification
+# Round 3 verification · 9 December 2026
 
-Verified locally on 8 December 2026 (IST). No deployment, push or remote changes were performed. The development server uses **http://127.0.0.1:5180**; port 5173 was not used.
+## Automated checks
 
-## Build and unit checks
+- `npm run build`: TypeScript and production Vite build passed.
+- `npm test`: **27 tests passed in 7 files**. Coverage includes seed integrity, deterministic scores, safe eligibility, first-aid role separation, language gaps, draft memory, phone/ID redaction, online-only filters, non-AI guardian consent, applications, invitation ownership, conflicts, attendance caps, idempotent hours/certificates and impact-summary CSV persistence.
+- `npm run test:e2e`: **6 Chromium tests passed** covering the whole organisation-to-certificate lifecycle, marketplace filters/application/confirmation, new volunteer onboarding, safe help, offline fallback, role guards, mobile routes, accessibility and desktop evidence. The endpoint is mocked with deterministic fixtures; the browser suite does not depend on model availability.
+- Mobile route sweep at **375 × 812**: all public and role-specific routes render without overflow, page errors or external HTTP requests. No course-marketplace copy is visible.
+- Axe WCAG 2 A/AA and WCAG 2.1 AA: public routes and all role pages checked without rule exclusions. Reduced motion is exercised in the route and lifecycle tests.
+- `npm run format:check`: passed. `git diff --check`: checked before the final commit.
 
-- `npm run build`: production build succeeded with strict TypeScript and no compiler errors. The 3D scene is a separate lazy chunk (approximately 961 kB before compression). Poppins 400/500/600/700/800 is self-hosted; no external font requests.
-- `npm test`: **28 tests passed across 5 files**. Coverage includes engine scoring/grouping, imports, existing session/certificate and organisation journeys, reviewed draft persistence, request limits, real HTTP error responses, provider selection and per-IP throttling.
-- `npm run format:check`: passed.
-- Scanned tracked files and production assets for the actual environment credential in memory, reporting booleans only: no matches. Browser assets also contain no server provider key names or the 9Router endpoint. No credential value was logged, written to a file or committed.
+The tests were rerun after final engine and impact changes. Early selector failures were corrected to use the marketplace combobox's accessible role/name. Final results below are the completion boundary, not partial earlier runs.
 
-## Live 9Router checks
+## Live model checks
 
-These checks used the actual Vite `/api/agent` handler and team 9Router at `http://127.0.0.1:20128/v1`, with `cc/claude-sonnet-5-5`. The key was consumed from the existing server environment only. Non-streaming requests explicitly set `stream: false`; this is required because an omitted field produced SSE that the SDK could not parse as JSON.
+`scripts/live-check.mjs` made a real non-streaming request to the local `/api/agent` handler for each of the six agents. Provider: local 9Router, model `cc/claude-sonnet-5-5`. Requests included actual synthetic catalogue records and current state. Credentials stayed in server memory and are not present in the evidence artifact.
 
-The final UI check is reproducible with an already-running dev server:
+Evidence: [live-round3.json](live-round3.json), containing public replies, executed-tool summaries and tool data. Each case returned HTTP 200 and live model output; these were not offline responses.
 
-```sh
-node scripts/check-live-agents.mjs
-```
+| Agent      | Tool evidence reviewed                                                  | Result                                                                                                                                                        |
+| ---------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Project    | `draft_project`, `check_safety`                                         | Roles and two shifts, confidence and unresolved venue/supervision decisions. One first-aid lead is separated from the general role by the deterministic tool. |
+| Team       | `build_balanced_team`, `check_safety`                                   | Actual volunteers per role and shift, distance/language/experience evidence; an additional Awadhi-speaker gap stays visible. No invented team member.         |
+| Match      | `update_volunteer_profile`, `search_and_score_projects`, `check_safety` | Actual project titles and shift dates, engine scores and breakdowns, distance and shared skills/languages.                                                    |
+| Onboarding | `update_volunteer_profile`, `check_formalities`, `check_safety`         | Editable profile draft, human identity/college-ID confirmation still required.                                                                                |
+| Impact     | `summarise_attendance`, `check_safety`                                  | Exactly 3 attendance-derived hours from the supplied accepted checked-in record; 40 reached remains separately organiser-reported.                            |
+| Help       | `draft_safe_help`, `check_safety`                                       | Hinglish input and reply, public-place task, verified adult suggestion and pending availability/acceptance; no home visit, cash or credential handling.       |
 
-Optional last argument: `match`, `group` or `onboarding`. The script creates isolated browser contexts, sends real chat messages, asserts HTTP 200 and the actual model/tool names, checks structured invariants and saves screenshots. It does not read a provider credential.
+The live project check exposed a model extraction that assigned First aid to the general role as well as the lead. A failing regression test reproduced it. The tool now separates the roles before answering; the final live case was reviewed after the fix. A separate deterministic response-language instruction prevents a Hindi language preference from changing an otherwise English conversation into Hinglish.
 
-| Flow                  | Observed result                                                                                                                                                                                                                                                                     | Final measured time |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| Learner matching      | Extracted Python, Beginner, Hindi, weekend mornings, budget 0 and Lucknow; called profile update, search, score and explanations. Three tool-backed matches with scores **100, 100, 90**; every score equals its breakdown sum. Paid third-place tradeoff was explicitly explained. | 8.5 s               |
-| Organisation grouping | Loaded the real **30-member** cohort, ranked guides, made **6 groups of 5**, and flagged guardian-consent review. Every member ID occurred exactly once; no fabricated members or guides.                                                                                           | 12.4 s              |
-| Guide onboarding      | Extracted name, city, Python expertise, Beginner level, Hindi/English, online weekend mornings, free pricing, headline and bio. Every extracted field had a confidence label. Missing ID number, identity document and credential remained separate formalities.                    | 6.7 s               |
+## Visual evidence
 
-Additional manual endpoint checks:
+- [Desktop landing](screenshots/round3-landing-desktop.png): AI Kaushal gradient palette, logo, 3D community network with a reduced-motion fallback, three product entries and UP project cards.
+- [375px landing](screenshots/round3-landing-375.png): stacked entries/cards and usable navigation.
+- [Service certificate](screenshots/round3-certificate.png): organisation, project, confirmed hours, certificate ID and QR verification link.
 
-- Input “I want Python” called `update_learner_profile` then `ask_learner`, asked one level question, returned no invented matches, and completed in 4.0 s.
-- A messy list with Asha, Dev (age 17), Tara and an unreadable `???` row produced 3 named members and 2 balanced groups. The skipped row, Dev’s guardian consent and his schedule conflict appeared in review issues. An inline instruction initially contaminated Asha’s name; a regression test was added and the final live check returned exactly **Asha, Dev, Tara**, with the bad row flagged. Completed in 7.3 s.
-- Incoming-call `brief_for_guide` returned Sneha Kapoor’s actual Python goal, Beginner level and Hindi language, and completed in 3.6 s. Unknown preferences are explicitly marked for confirmation.
-- All recorded calls finished inside the 24-second generation deadline and 25-second server budget. Provider failures return a safe error and trigger the labelled browser fallback.
+Screenshots were generated from the round-3 routes. Landing and certificate screenshots were visually inspected. Historical round-1/2 screenshots remain as historical artifacts and are not round-3 evidence.
 
-Live screenshots: `live-match-desktop.png`, `live-group-desktop.png`, `live-onboarding-desktop.png` under `docs/screenshots/`.
+## Boundaries and unfinished work
 
-## Browser acceptance coverage
+All six brief priorities are implemented for the local demo. Accounts, ID/college checks, guardian-consent recording, invitations, notifications and QR scanning are explicitly simulated. Check-in represents the full scheduled shift; dates are simulated for recording. Distances are approximate district-centre estimates. The help suggestion's time is not confirmed until the volunteer responds.
 
-Final uninterrupted command, repeated after integrating the supplied designer assets: **`npm run test:e2e` — 14 passed (4.4 minutes)**. Application code and Vite configuration were unchanged during this run. Formatting checks also passed.
-
-The browser suite uses a shared automatic `/api/agent` mock so neither agent tests nor simulated incoming calls depend on a live provider. Realistic fixtures use actual seeded records and engine outputs.
-
-- Learner chat → one clarification → visible tool activity → 3 scored cards → explicit preference confirmation → request → guide handoff and learner brief.
-- Organisation chat → unsaved draft groups → move a member → consent/schedule acknowledgement → explicit creation → reload preserves the move → schedule.
-- Guide CV chat → confidence labels → edit draft headline → apply → existing formalities are prefilled.
-- HTTP 503 → **Offline demo agent (AI unavailable)** → deterministic matching and accurate model label.
-- All three agent drafts at **375 px**, automated WCAG A/AA checks, keyboard-focusable chat history and onboarding steps.
-- Existing manual onboarding/review/publish/pause, marketplace, learner comparison/call/notes/summary/rating/certificate verification, member import/edit/remove, balanced groups/moves, attendance/outcomes/CSV, account signup/switch/reset, reduced motion, route recovery and 404/error states.
-- Every route checks for horizontal overflow, JavaScript page errors and external runtime requests. The allowed origin is port 5180.
-
-The first visual pass found a pill-tab overflow at 375 px and two keyboard-focus issues in scrollable regions. Those were fixed and the relevant checks passed. A development run interrupted by a Vite configuration restart was discarded; the final suite is run with application edits paused.
-
-## Review boundaries
-
-The designer’s logo assets arrived during the final handoff. The full wordmark at `public/logo.png` is displayed at its correct aspect ratio, the supplied favicon is connected, and `logo-icon.png` is retained as the separate mark. Text branding remains the image-error fallback. All images loaded successfully at 375 px and 1440 px without horizontal overflow, and the production build includes the logo and favicon.
-
-Accounts, identity review, calls, payments and certificates remain simulated and stored on one device. Only agent model calls are real. The agent endpoint is a demo service: production deployment would require authenticated server-owned records and distributed rate limiting. The pre-existing `.gitignore` edit was preserved outside the implementation commits.
+Certificate verification reads this browser's local service register. Production authentication, organisation tenancy, authoritative database tools, verified attendance evidence and a signed shared certificate register remain production integration work. No remote change, deployment or push was performed. Port 5180 only; the sibling round-2 testing folder was not accessed.
