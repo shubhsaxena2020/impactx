@@ -70,11 +70,18 @@ test('bridge dissection reverses exactly in one context and keeps the reference 
   const seek = async (t: number) => {
     await page.evaluate((y) => scrollTo(0, y), bounds.start + bounds.length * t)
     await expect.poll(async () => (await inspect()).bridge.progress).toBeCloseTo(t, 2)
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    )
   }
   await seek(0.5)
   await expect.poll(async () => (await inspect()).bridge.spread).toBe(1)
   const forward = (await inspect()).bridge
+  await seek(0.999)
+  const beforeExit = await page.evaluate(() => (window as any).__ocean.project('pylons'))
   await seek(1)
+  const afterExit = await page.evaluate(() => (window as any).__ocean.project('pylons'))
+  expect(Math.hypot(beforeExit.x - afterExit.x, beforeExit.y - afterExit.y)).toBeLessThan(5)
   await expect.poll(async () => (await inspect()).bridge.spread).toBe(0)
   await seek(0.5)
   expect((await inspect()).bridge).toEqual(forward)

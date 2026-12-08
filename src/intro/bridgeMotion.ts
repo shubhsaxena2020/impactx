@@ -53,5 +53,10 @@ export const bridgeParts = [
 ] as const
 
 export function bridgeChapter(t: number) {
-  return Math.min(4, Math.floor(clamp01(t) * 5))
+  return t < 0.32 ? 0 : t < 0.48 ? 1 : t < 0.64 ? 2 : t < 0.8 ? 3 : 4
+}
+
+/** Hand the camera back to the page at both pin boundaries without a cut. */
+export function bridgeCameraAt(t: number) {
+  return Math.min(smooth(0.02, 0.3, t), 1 - smooth(0.8, 1, t))
 }

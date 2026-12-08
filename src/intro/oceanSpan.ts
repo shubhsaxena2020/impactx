@@ -9,7 +9,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { createVolunteers } from './volunteers'
 import { clamp01, smooth } from './timeline'
-import { explodeAt, bridgeChapter } from './bridgeMotion'
+import { explodeAt, bridgeChapter, bridgeCameraAt } from './bridgeMotion'
 
 export interface OceanSpanOptions {
   lowPower?: boolean
@@ -1365,9 +1365,9 @@ export function createOceanSpan(
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
   // Each framing corresponds to a real section centre, supplied by ScrollTrigger.
   const views = [
-    { pos: V(1450, 420, 1450), look: V(100, 135, 0), fov: 45 }, // hero: twin red pylons
+    { pos: V(1450, 420, 1450), look: V(-850, 135, 0), fov: 60 }, // hero: sun beside the headline, right pylon in frame
     { pos: V(700, 300, 400), look: V(200, 60, -80), fov: 48 }, // problem: deck run
-    { pos: V(1100, 500, 1800), look: V(250, 260, 0), fov: 48 }, // dissection: layers and right pylon
+    { pos: V(700, 300, 400), look: V(200, 60, -80), fov: 48 }, // assembled bridge at pin entrance
     { pos: V(300, 1250, 1500), look: V(0, 60, 0), fov: 48 }, // UP: aerial
     { pos: V(260, 34, 250), look: V(760, 78, 0), fov: 56 }, // agents: under deck
     { pos: V(940, 108, 62), look: V(420, 78, 0), fov: 46 }, // how: road level
@@ -1378,6 +1378,9 @@ export function createOceanSpan(
     { pos: V(700, 300, 400), look: V(200, 60, -80), fov: 48 }, // FAQ
     { pos: V(-112, 99, 97), look: V(-144, 103, 16.5), fov: 49 }, // walk: people, not distant dots
   ]
+  const splitView = { pos: V(1100, 500, 1800), look: V(250, 260, 0) }
+  const phoneSplit = { pos: V(1050, 620, 1850), look: V(850, 250, 0) }
+  const phoneWalk = { pos: V(-140, 110, 240), look: V(-145, 140, 16.5) }
   let progress = 0,
     bridgeProgress = 0,
     storyActive = false
@@ -1398,24 +1401,21 @@ export function createOceanSpan(
     tempPos.lerpVectors(views[i].pos, views[i + 1].pos, blend)
     tempLook.lerpVectors(views[i].look, views[i + 1].look, blend)
     camera.fov = THREE.MathUtils.lerp(views[i].fov, views[i + 1].fov, blend)
-    if (storyActive) {
-      const spread = explodeAt(bridgeProgress)
-      tempPos.copy(views[1].pos).lerp(views[2].pos, spread)
-      tempLook.copy(views[1].look).lerp(views[2].look, spread)
-      camera.fov = 48
-    }
     if (camera.aspect < 0.8) {
       const walking = index > 10.7
       if (walking) {
         const walkBlend = smooth(10.7, 11, index)
-        tempPos.lerp(V(-140, 110, 240), walkBlend)
-        tempLook.lerp(V(-145, 140, 16.5), walkBlend)
-      } else if (storyActive) {
-        const spread = explodeAt(bridgeProgress)
-        tempPos.lerp(V(1050, 620, 1850), spread)
-        tempLook.lerp(V(850, 250, 0), spread)
+        tempPos.lerp(phoneWalk.pos, walkBlend)
+        tempLook.lerp(phoneWalk.look, walkBlend)
       } else tempPos.sub(tempLook).multiplyScalar(1.35).add(tempLook)
       camera.fov = walking ? 64 : 58
+    }
+    if (storyActive) {
+      const amount = bridgeCameraAt(bridgeProgress)
+      const target = camera.aspect < 0.8 ? phoneSplit : splitView
+      tempPos.lerp(target.pos, amount)
+      tempLook.lerp(target.look, amount)
+      camera.fov = THREE.MathUtils.lerp(camera.fov, camera.aspect < 0.8 ? 58 : 48, amount)
     }
     camera.position.copy(tempPos)
     camera.lookAt(tempLook)
