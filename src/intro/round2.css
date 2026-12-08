@@ -1,0 +1,523 @@
+/* Reading scale and glass surfaces keep the bridge present through the entire story. */
+.ix-person > p,
+.ix-project-card > p,
+.ix-track-step > p,
+.ix-trust-grid p,
+.ix-tool p,
+.ix-result p,
+.ix-result li,
+.ix-board-row p,
+.ix-architecture p,
+.ix-section-head > p,
+.ix-body,
+.ix-hero-copy > p,
+.ix-faq p {
+  font-size: 17px;
+}
+.ix-root h3 {
+  font-size: 22px;
+}
+.ix-person-outcome,
+.ix-track-step b,
+.ix-arrow-link,
+.ix-btn,
+.ix-plain-link {
+  font-size: 14px;
+}
+.ix-person h3 {
+  font-size: 25px;
+}
+.ix-person {
+  padding: 30px;
+}
+.ix-root :is(.ix-project-card, .ix-map-panel, .ix-console, .ix-org-board, .ix-safety-preview) {
+  backdrop-filter: blur(12px);
+}
+.ix-section-head {
+  max-width: 740px;
+}
+.ix-section-head > p {
+  color: #d0dbe4;
+}
+.ix-project-card,
+.ix-map-panel,
+.ix-org-board,
+.ix-safety-preview {
+  background: #0b1b29cc;
+}
+.ix-map-panel svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.ix-district-map {
+  position: relative;
+  padding: 0 12px;
+}
+.ix-district {
+  fill: #23434c;
+  stroke: #98b9b4;
+  stroke-width: 0.65;
+  cursor: pointer;
+  transition: fill 0.15s;
+}
+.ix-district:hover,
+.ix-district:focus-visible {
+  fill: #476c70;
+  outline: 0;
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.ix-district[data-selected='true'] {
+  fill: #658c81;
+  stroke: #e3f4db;
+  stroke-width: 1.5;
+}
+.ix-map-pin text {
+  fill: #e9f2f0;
+  font:
+    12px Poppins,
+    sans-serif;
+  paint-order: stroke;
+  stroke: #0a1b27;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.ix-map-hover {
+  padding: 5px 15px 18px;
+  color: #e0ede5;
+  font-size: 17px;
+}
+.ix-map-hover span {
+  display: block;
+  color: #b8cbd0;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.ix-map-empty {
+  padding: 30px;
+  border: 1px solid #708b9450;
+  border-radius: 12px;
+  background: #0b1b29b0;
+}
+.ix-map-empty p {
+  margin: 16px 0;
+  color: #cbd9de;
+}
+.ix-project-list-head {
+  padding-top: 3px;
+}
+.ix-how-heading,
+.ix-trust-heading {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 70px;
+  align-items: center;
+  margin-bottom: 45px;
+}
+.ix-how-heading .ix-section-head,
+.ix-trust-heading .ix-section-head {
+  margin-bottom: 0;
+}
+.ix-how-promise {
+  padding: 32px;
+  border-left: 1px solid #b1d7c580;
+  background: linear-gradient(90deg, #0b1b29c0, transparent);
+}
+.ix-how-promise p {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 16px 0;
+  font-size: 24px;
+}
+.ix-how-promise p strong {
+  font-weight: 500;
+  color: #c5e0d2;
+}
+.ix-how-promise > span:last-child {
+  font-size: 14px;
+  color: #c1d0d9;
+}
+.ix-track-step {
+  border: 1px solid #78909b42;
+  border-radius: 12px;
+  padding: 23px;
+  background: #091a28c7;
+}
+.ix-track-step:last-child {
+  border-right: 1px solid #78909b42;
+}
+.ix-track-grid {
+  gap: 20px;
+}
+.ix-track-step h3 {
+  min-height: 58px;
+  font-size: 21px;
+  margin-bottom: 18px;
+}
+.ix-step-visual {
+  height: 180px;
+  padding: 15px;
+  align-items: stretch;
+  background: #122b36b8;
+  margin-bottom: 23px;
+  border-radius: 8px;
+}
+.ix-step-visual :is(strong, b) {
+  font-weight: 500;
+  color: #e2ede9;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+.ix-step-visual small,
+.ix-step-visual span {
+  font-size: 12px;
+  color: #c1d2d5;
+  line-height: 1.6;
+}
+.ix-step-visual > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ix-mini-chat p {
+  background: #36505a;
+  padding: 10px 12px;
+  border-radius: 10px 10px 10px 0;
+  color: #f0f5ef;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+}
+.ix-mini-roles > div {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  border-bottom: 1px solid #ffffff20;
+  padding-bottom: 8px;
+}
+.ix-mini-roles b {
+  margin-left: auto;
+}
+.ix-mini-match > div {
+  height: 5px;
+  background: #07111b;
+  border-radius: 3px;
+  margin: 8px 0 2px;
+}
+.ix-mini-match > div span {
+  display: block;
+  height: 5px;
+  background: #b1d7c5;
+  border-radius: 3px;
+}
+.ix-step-visual .ix-mini-qr {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+.ix-mini-qr svg {
+  flex-shrink: 0;
+}
+.ix-mini-qr > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ix-mini-certificate {
+  text-align: center;
+  border-block: 1px solid #c7dfcd7a;
+  padding: 12px 0;
+}
+.ix-mini-certificate small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.ix-mini-safety > svg {
+  color: #c6dfd2;
+}
+.ix-safety-preview {
+  padding: 28px;
+  border: 1px solid #89a5a957;
+  border-radius: 14px;
+}
+.ix-safety-preview h3 {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 21px;
+  margin: 15px 0 22px;
+}
+.ix-safety-preview > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  padding: 10px 0;
+  border-top: 1px solid #ffffff24;
+}
+.ix-safety-preview > p {
+  font-size: 14px;
+  color: #c6d5dc;
+  margin: 16px 0;
+}
+.ix-trust-grid article {
+  padding: 24px;
+  background: #0b1b29ac;
+  border: 1px solid #78909b42;
+  border-radius: 10px;
+}
+.ix-trust-grid h3 {
+  font-size: 21px;
+}
+.ix-org-layout {
+  gap: 60px;
+  grid-template-columns: 1fr 1.15fr;
+}
+.ix-org-board {
+  padding-bottom: 6px;
+}
+.ix-board-row {
+  padding: 27px 22px;
+  flex-wrap: wrap;
+}
+.ix-board-row h3 {
+  font-size: 19px;
+}
+.ix-board-row p {
+  max-width: 290px;
+}
+.ix-board-row > span:last-child {
+  font-size: 12px;
+  margin-left: 40px;
+  background: #34564e;
+  padding: 3px 9px;
+  border-radius: 4px;
+}
+.ix-faq,
+.ix-footer {
+  background: #07111b;
+}
+.ix-final {
+  min-height: 100svh;
+  height: max(900px, 100svh);
+  align-items: flex-start;
+  background: linear-gradient(180deg, #07111bea, #07111b80 34%, #07111b05 60%, #07111b85);
+}
+.ix-final > .ix-wrap {
+  padding: 105px 0 0;
+}
+.ix-final h2 {
+  font-size: 88px;
+  margin: 22px 0;
+}
+.ix-final h2 br {
+  display: none;
+}
+.ix-final h2 {
+  max-width: none;
+}
+.ix-final .ix-actions {
+  margin-top: 25px;
+}
+.ix-final .ix-note {
+  margin-top: 20px;
+}
+.ix-final::after {
+  content: 'A LANE FOR PEOPLE. A PLACE FOR EVERY CONTRIBUTION.';
+  position: absolute;
+  bottom: 30px;
+  left: max(48px, calc((100vw - 1200px) / 2));
+  font-size: 12px;
+  letter-spacing: 0.09em;
+  color: #d5e4e4;
+}
+@media (max-width: 1100px) and (min-width: 768px) {
+  .ix-track-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ix-how-heading,
+  .ix-trust-heading {
+    gap: 35px;
+  }
+}
+@media (max-width: 767px) {
+  .ix-root {
+    font-size: 16px;
+  }
+  .ix-root h2 {
+    font-size: 36px;
+  }
+  .ix-section-head > p,
+  .ix-body,
+  .ix-person > p,
+  .ix-project-card > p,
+  .ix-track-step > p,
+  .ix-trust-grid p,
+  .ix-tool p,
+  .ix-result p,
+  .ix-result li,
+  .ix-board-row p,
+  .ix-architecture p,
+  .ix-hero-copy > p {
+    font-size: 16px;
+  }
+  .ix-hero-copy {
+    padding-top: 118px;
+    padding-bottom: 150px;
+  }
+  .ix-hero h1 {
+    font-size: 42px;
+  }
+  .ix-hero-copy > p {
+    margin-top: 28px;
+  }
+  .ix-person h3 {
+    font-size: 24px;
+  }
+  .ix-root .ix-btn,
+  .ix-root .ix-plain-link {
+    font-size: 13px;
+  }
+  .ix-root .ix-eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.09em;
+  }
+  .ix-hero .ix-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.07em;
+  }
+  .ix-map-top {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ix-map-bottom {
+    font-size: 12px;
+    align-items: flex-start;
+  }
+  .ix-map-bottom svg {
+    width: 16px;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+  .ix-district-map {
+    padding: 0;
+  }
+  .ix-map-pin text {
+    font-size: 13px;
+  }
+  .ix-map-hover {
+    padding: 8px 16px 16px;
+  }
+  .ix-district-select {
+    font-size: 13px;
+  }
+  .ix-how-heading,
+  .ix-trust-heading {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .ix-how-promise {
+    padding: 24px;
+  }
+  .ix-how-promise p {
+    font-size: 20px;
+    gap: 12px;
+  }
+  .ix-track-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .ix-track-step {
+    display: block;
+    padding: 24px;
+  }
+  .ix-track-step > * {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .ix-step-visual {
+    height: 180px;
+    width: 100%;
+    margin: 0 0 24px;
+  }
+  .ix-track-step h3 {
+    min-height: 0;
+    font-size: 23px;
+  }
+  .ix-safety-preview {
+    padding: 24px;
+  }
+  .ix-safety-preview h3 {
+    font-size: 20px;
+    align-items: flex-start;
+  }
+  .ix-safety-preview h3 svg {
+    flex-shrink: 0;
+  }
+  .ix-trust-grid article {
+    padding: 24px;
+  }
+  .ix-org-layout {
+    grid-template-columns: 1fr;
+    gap: 38px;
+  }
+  .ix-org-layout h2 {
+    font-size: 36px;
+  }
+  .ix-board-heading {
+    flex-wrap: wrap;
+  }
+  .ix-board-heading .ix-label {
+    margin-left: 29px;
+  }
+  .ix-board-row {
+    padding: 22px 20px;
+    gap: 12px;
+  }
+  .ix-board-row > div {
+    width: calc(100% - 42px);
+  }
+  .ix-board-row > span:last-child {
+    margin-left: 38px;
+  }
+  .ix-final {
+    height: 1000px;
+    min-height: 100svh;
+    background: linear-gradient(180deg, #07111bf2, #07111b8c 42%, #07111b05 62%, #07111ba0);
+  }
+  .ix-final > .ix-wrap {
+    padding: 75px 0 0;
+  }
+  .ix-final h2 {
+    font-size: 58px;
+    line-height: 1.12;
+  }
+  .ix-final h2 br {
+    display: block;
+  }
+  .ix-final::after {
+    left: 20px;
+    right: 20px;
+    font-size: 12px;
+    bottom: 25px;
+    max-width: 280px;
+  }
+  .ix-certificate {
+    padding: 30px 24px;
+  }
+  .ix-cert-bottom {
+    gap: 10px;
+  }
+  .ix-cert-bottom svg {
+    flex-shrink: 0;
+    width: 76px;
+    height: 76px;
+  }
+}

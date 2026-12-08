@@ -1,0 +1,231 @@
+.ix-bridge-story {
+  position: relative;
+  border-top: 1px solid #ffffff24;
+}
+.ix-bridge-stage {
+  position: relative;
+  height: calc(100svh - 76px);
+  min-height: 700px;
+  background: linear-gradient(90deg, #07111bf2, #07111ba8 28%, #07111b12 65%);
+}
+.ix-bridge-content {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 40px 0;
+}
+.ix-bridge-heading {
+  max-width: 390px;
+}
+.ix-bridge-heading h2 {
+  margin: 16px 0 20px;
+  font-size: 58px;
+}
+.ix-bridge-heading p {
+  font-size: 17px;
+  color: #c9d5df;
+  line-height: 1.8;
+}
+.ix-bridge-cue {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+  color: #bdd1d6;
+  font-size: 12px;
+}
+.ix-bridge-narrative {
+  max-width: 390px;
+}
+.ix-bridge-narrative > h3 {
+  margin: 10px 0 20px;
+  font-size: 23px;
+}
+.ix-bridge-mappings article {
+  display: none;
+  border-top: 1px solid #ffffff30;
+  padding: 14px 0;
+}
+.ix-bridge-mappings article[data-current='true'] {
+  display: block;
+}
+.ix-bridge-mappings h4 {
+  font-size: 20px;
+  font-weight: 500;
+  margin: 5px 0 6px;
+}
+.ix-bridge-mappings p,
+.ix-bridge-together {
+  font-size: 17px;
+  color: #d3dfe6;
+  line-height: 1.7;
+}
+.ix-bridge-steps {
+  display: flex;
+  gap: 7px;
+  margin-top: 20px;
+}
+.ix-bridge-steps i {
+  width: 34px;
+  height: 2px;
+  background: #526c7a;
+}
+.ix-bridge-steps i[data-active='true'] {
+  background: #c6e2da;
+}
+.ix-bridge-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ix-bridge-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.ix-bridge-label > i {
+  width: 7px;
+  height: 7px;
+  border: 1px solid #ddede6;
+  border-radius: 50%;
+  background: #8fc9b8;
+  box-shadow: 0 0 0 5px #07111b60;
+}
+.ix-bridge-label > span {
+  display: block;
+  background: #07111bdb;
+  border: 1px solid #819a9c66;
+  border-radius: 5px;
+  padding: 8px 12px;
+  margin-left: 22px;
+}
+.ix-bridge-label > span::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  width: 23px;
+  height: 1px;
+  background: #a7c8bd;
+}
+.ix-bridge-label b {
+  display: block;
+  font-weight: 500;
+  color: #c6dfd7;
+}
+.ix-static-story .ix-bridge-stage {
+  height: auto;
+  min-height: 0;
+  background: #07111be0;
+}
+.ix-static-story .ix-bridge-content {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 60px;
+  padding: 80px 0;
+}
+.ix-static-story .ix-bridge-narrative {
+  max-width: none;
+}
+.ix-static-story .ix-bridge-mappings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 30px;
+}
+.ix-static-story .ix-bridge-mappings article {
+  display: block;
+}
+@media (max-width: 767px) {
+  .ix-bridge-stage {
+    height: calc(100svh - 76px);
+    min-height: 650px;
+    background: linear-gradient(0deg, #07111bf2, #07111b20 65%, #07111bde);
+  }
+  .ix-bridge-content {
+    padding: 25px 0;
+  }
+  .ix-bridge-heading {
+    max-width: 100%;
+  }
+  .ix-bridge-heading h2 {
+    font-size: 34px;
+    margin: 10px 0 12px;
+  }
+  .ix-bridge-heading h2 br {
+    display: none;
+  }
+  .ix-bridge-heading p {
+    font-size: 15px;
+    max-width: 310px;
+  }
+  .ix-bridge-cue {
+    margin-top: 12px;
+  }
+  .ix-bridge-narrative {
+    max-width: 100%;
+    padding: 12px 15px;
+    background: #07111beb;
+    border: 1px solid #ffffff25;
+    border-radius: 8px;
+  }
+  .ix-bridge-narrative > h3 {
+    font-size: 18px;
+    margin: 6px 0;
+  }
+  .ix-bridge-mappings {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+  .ix-bridge-mappings article {
+    padding: 8px 0 0;
+  }
+  .ix-bridge-mappings h4 {
+    font-size: 16px;
+  }
+  .ix-bridge-mappings p,
+  .ix-bridge-together {
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .ix-bridge-steps {
+    margin-top: 12px;
+  }
+  .ix-bridge-label {
+    font-size: 12px;
+  }
+  .ix-bridge-label > span {
+    padding: 5px 7px;
+    margin-left: 8px;
+  }
+  .ix-bridge-label > span::before {
+    width: 8px;
+  }
+  .ix-bridge-label b {
+    display: none;
+  }
+  .ix-static-story .ix-bridge-content {
+    display: block;
+    padding: 60px 0;
+  }
+  .ix-static-story .ix-bridge-narrative {
+    margin-top: 32px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
+  .ix-static-story .ix-bridge-mappings {
+    grid-template-columns: 1fr;
+  }
+  .ix-static-story .ix-bridge-mappings p {
+    font-size: 16px;
+  }
+}

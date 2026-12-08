@@ -120,8 +120,8 @@ export function createVolunteers() {
       walkers.forEach((w, i) => {
         // A closed path turns gently at either end. No modulo teleport, opacity or LOD swap.
         const angle = time * 0.022 + w.phase
-        w.root.position.set(-150 + Math.cos(angle) * 92, 0.12, Math.sin(angle) * 6.3)
-        w.root.rotation.y = Math.atan2(-92 * Math.sin(angle), 6.3 * Math.cos(angle))
+        w.root.position.set(-150 + Math.cos(angle) * 92, 0.12, Math.sin(angle) * 2.5)
+        w.root.rotation.y = Math.atan2(-92 * Math.sin(angle), 2.5 * Math.cos(angle))
         const stride = time * 4.2 + i * 1.7
         w.body.position.y = Math.abs(Math.sin(stride)) * 0.035
         w.body.rotation.z = Math.sin(stride) * 0.018

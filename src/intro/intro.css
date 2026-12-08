@@ -8,7 +8,7 @@
   color: var(--ix-text);
   background: var(--ix-ink);
   font-family: Poppins, sans-serif;
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1.75;
   isolation: isolate;
 }
@@ -45,7 +45,7 @@
   margin: 0;
 }
 .ix-root h2 {
-  font-size: clamp(34px, 4vw, 56px);
+  font-size: clamp(38px, 4.6vw, 68px);
   font-weight: 500;
   letter-spacing: -0.055em;
   line-height: 1.16;
@@ -79,12 +79,13 @@
   position: relative;
 }
 .ix-solid {
-  background: var(--ix-ink);
+  background: transparent;
 }
 .ix-section {
   position: relative;
   padding: 112px 0;
-  border-top: 1px solid #1c2c3b;
+  border-top: 1px solid #ffffff20;
+  background: linear-gradient(90deg, #07111bd9, #07111b99 60%, #07111b66);
 }
 .ix-section-head {
   max-width: 720px;
@@ -95,7 +96,7 @@
 }
 .ix-section-head > p,
 .ix-body {
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.85;
   color: var(--ix-muted);
   max-width: 650px;
@@ -104,7 +105,7 @@
   display: inline-flex;
   gap: 10px;
   align-items: center;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.6;
   letter-spacing: 0.16em;
@@ -112,7 +113,7 @@
   color: #d3dee7;
 }
 .ix-label {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.09em;
   color: var(--ix-muted);
@@ -120,7 +121,7 @@
 }
 .ix-note {
   color: var(--ix-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.8;
 }
 .ix-skip {
@@ -172,7 +173,7 @@
   display: flex;
   gap: 28px;
   color: #cbd6df;
-  font-size: 11px;
+  font-size: 12px;
 }
 .ix-nav a:hover {
   color: white;
@@ -181,7 +182,7 @@
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  font-size: 11px;
+  font-size: 12px;
   border: 1px solid #607482;
   border-radius: 6px;
   padding: 9px 14px;
@@ -233,7 +234,7 @@
 }
 .ix-hero-copy > p {
   max-width: 470px;
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.85;
   color: #e1e7ee;
 }
@@ -283,7 +284,7 @@
   gap: 9px;
   align-items: center;
   color: #c2d1dc;
-  font-size: 11px;
+  font-size: 12px;
 }
 .ix-hero-bottom {
   position: absolute;
@@ -293,7 +294,7 @@
   display: flex;
   justify-content: space-between;
   color: #c2d1dc;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.05em;
 }
 .ix-hero-bottom a {
@@ -313,7 +314,7 @@
   padding: 28px;
   border: 1px solid var(--ix-line);
   border-radius: 16px;
-  background: #0d1b29;
+  background: #0d1b29bd;
   display: flex;
   flex-direction: column;
 }
@@ -326,7 +327,7 @@
 }
 .ix-card-top span {
   color: var(--ix-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .ix-person h3 {
   white-space: pre-line;
@@ -335,14 +336,14 @@
 }
 .ix-person > p {
   color: var(--ix-muted);
-  font-size: 12px;
+  font-size: 17px;
   flex: 1;
 }
 .ix-person-outcome {
   display: flex;
   gap: 9px;
   align-items: flex-start;
-  font-size: 10px;
+  font-size: 12px;
   color: #c9e1dd;
   margin-top: 30px;
   padding-top: 22px;
@@ -355,97 +356,7 @@
 .ix-problem-note {
   margin-top: 23px !important;
 }
-.ix-story {
-  position: relative;
-  background: transparent;
-  border-top: 1px solid var(--ix-line);
-}
-.ix-story-inner {
-  position: relative;
-}
-.ix-kit-stage {
-  position: sticky;
-  top: 100px;
-  height: calc(100svh - 138px);
-  min-height: 520px;
-  margin-left: 48%;
-  margin-bottom: calc(-100svh + 138px);
-  display: flex;
-  flex-direction: column;
-  pointer-events: none;
-}
-.ix-kit-heading {
-  padding: 24px 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.ix-kit-viewport {
-  flex: 1;
-  min-height: 0;
-  position: relative;
-}
-.ix-kit-caption {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 10px;
-  color: var(--ix-muted);
-  padding: 10px 0 18px;
-}
-.ix-kit-caption > span:last-child {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.ix-kit-progress {
-  display: flex;
-  gap: 5px;
-}
-.ix-kit-progress span {
-  height: 2px;
-  flex: 1;
-  background: #304250;
-}
-.ix-kit-progress span[data-active='true'] {
-  background: #9acec4;
-}
-.ix-chapter {
-  min-height: 100svh;
-  padding: 140px 0;
-  width: 42%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.ix-chapter h2 {
-  white-space: pre-line;
-  font-size: clamp(36px, 3.6vw, 52px);
-  margin: 22px 0;
-}
-.ix-chapter-lede {
-  font-size: 14px;
-  color: var(--ix-muted);
-  line-height: 1.9;
-}
-.ix-decision {
-  margin: 28px 0;
-  padding: 21px 0 0 21px;
-  border-left: 1px solid #4a6c70;
-}
-.ix-decision > span {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  color: #d4e6e2;
-}
-.ix-decision p {
-  margin: 8px 0 20px;
-  font-size: 12px;
-  color: var(--ix-muted);
-}
+
 .ix-arrow-link {
   display: inline-flex;
   align-items: center;
@@ -460,49 +371,7 @@
   color: var(--ix-sea);
   border-color: var(--ix-sea);
 }
-.ix-module-label {
-  color: #b2c4ce;
-  font-size: 9px;
-  letter-spacing: 0.15em;
-  margin-top: 45px;
-}
-.ix-static-story {
-  background: #09131e;
-}
-.ix-kit-static {
-  position: absolute;
-  inset: 12% 18%;
-  display: grid;
-  place-items: center;
-  perspective: 800px;
-}
-.ix-static-face {
-  position: relative;
-  width: 240px;
-  height: 290px;
-  background: linear-gradient(145deg, #244450, #102332);
-  border: 8px solid #71918f;
-  border-radius: 30px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
-  transform: rotateY(-22deg) rotateX(12deg);
-  box-shadow:
-    22px 20px 0 #122431,
-    27px 24px 0 #526a70,
-    20px 50px 60px #0009;
-  color: #c5e5db;
-}
-.ix-static-face span {
-  font-size: 14px;
-}
-.ix-static-face i {
-  width: 110px;
-  height: 3px;
-  background: #65818a;
-}
+
 .ix-heading-row {
   display: flex;
   align-items: flex-end;
@@ -525,7 +394,7 @@
   align-items: start;
 }
 .ix-map-panel {
-  background: #0d1b29;
+  background: #0d1b29bd;
   border: 1px solid var(--ix-line);
   border-radius: 16px;
   overflow: hidden;
@@ -546,7 +415,7 @@
   height: auto;
 }
 .ix-map-bottom {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--ix-muted);
   padding-top: 5px;
 }
@@ -564,7 +433,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 15px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ix-muted);
 }
 .ix-district-select select {
@@ -586,7 +455,7 @@
   padding: 24px;
   border: 1px solid var(--ix-line);
   border-radius: 12px;
-  background: #0d1b29;
+  background: #0d1b29bd;
   margin-bottom: 14px;
   transition: border-color 0.2s;
 }
@@ -598,14 +467,14 @@
   font-size: 21px;
 }
 .ix-project-card p {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ix-muted);
   margin-bottom: 19px;
 }
 .ix-project-card > div {
   display: flex;
   gap: 20px;
-  font-size: 11px;
+  font-size: 12px;
   color: #cbd6df;
 }
 .ix-project-card span {
@@ -627,7 +496,7 @@
   color: #d5e8e5;
   background: transparent;
   padding: 10px 0;
-  font-size: 11px !important;
+  font-size: 12px !important;
 }
 .ix-seed-stats {
   display: grid;
@@ -646,12 +515,12 @@
   line-height: 1.25;
 }
 .ix-seed-stats span {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ix-muted);
   text-transform: capitalize;
 }
 .ix-seed-stats p {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--ix-muted);
 }
 .ix-agent-intro {
@@ -662,7 +531,7 @@
 }
 .ix-agent-principle {
   color: var(--ix-muted);
-  font-size: 12px;
+  font-size: 17px;
   border-left: 1px solid var(--ix-line);
   padding-left: 28px;
   margin-bottom: 45px;
@@ -679,7 +548,7 @@
   margin-bottom: 10px;
 }
 .ix-console {
-  background: linear-gradient(125deg, #102131, #0b1723);
+  background: linear-gradient(125deg, #102131eb, #0b1723c9);
   border: 1px solid #3b5263;
   border-radius: 16px;
   overflow: hidden;
@@ -705,7 +574,7 @@
   align-items: center;
   gap: 8px;
   color: #c9ded9;
-  font-size: 10px;
+  font-size: 12px;
   white-space: nowrap;
 }
 .ix-tabs {
@@ -735,7 +604,7 @@
   max-width: 850px;
 }
 .ix-message p {
-  font-size: 15px;
+  font-size: 17px;
   line-height: 1.85;
   color: #e0e9ef;
   margin-top: 8px;
@@ -764,18 +633,18 @@
 }
 .ix-code {
   font-family: ui-monospace, Consolas, monospace;
-  font-size: 11px;
+  font-size: 12px;
   color: #beddd5;
 }
 .ix-tool p {
-  font-size: 12px;
+  font-size: 17px;
   color: var(--ix-muted);
   margin-top: 4px;
 }
 .ix-tool-index {
   margin-left: auto;
   color: #a3b5c3;
-  font-size: 10px;
+  font-size: 12px;
 }
 .ix-result {
   margin: 28px;
@@ -818,7 +687,7 @@
   border-radius: 6px;
 }
 .ix-result-grid span {
-  font-size: 10px;
+  font-size: 12px;
 }
 .ix-warning {
   color: #efce9d !important;
@@ -837,7 +706,7 @@
 }
 .ix-confirm > span {
   margin-left: auto;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--ix-muted);
 }
 .ix-console-footer {
@@ -852,7 +721,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .ix-match-result {
   display: flex;
@@ -868,7 +737,7 @@
 }
 .ix-match-result small {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
 }
 .ix-match-result p {
   margin: 7px 0;
@@ -886,7 +755,7 @@
   justify-content: center;
   gap: 11px;
   padding: 14px 22px;
-  background: #0d1b29;
+  background: #0d1b29bd;
   color: #c5d2dc;
   border: 1px solid #3e5465;
   border-radius: 7px;
@@ -918,11 +787,11 @@
 .ix-step-number {
   display: block;
   color: #b2c4ce;
-  font-size: 11px;
+  font-size: 12px;
   margin-bottom: 16px;
 }
 .ix-step-visual {
-  background: #0d1b29;
+  background: #0d1b29bd;
   border: 1px solid #2a4350;
   height: 130px;
   padding: 20px 14px;
@@ -936,7 +805,7 @@
   margin-bottom: 22px;
 }
 .ix-step-visual span {
-  font-size: 9px;
+  font-size: 12px;
   color: #c3d5da;
 }
 .ix-track-step h3 {
@@ -944,14 +813,14 @@
   margin-bottom: 22px;
 }
 .ix-track-step p {
-  font-size: 11px;
+  font-size: 17px;
   color: var(--ix-muted);
   margin-bottom: 16px;
 }
 .ix-track-step b {
   color: #e7f0f5;
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   margin-bottom: 5px;
 }
@@ -983,7 +852,7 @@
   margin-bottom: 10px;
 }
 .ix-trust-grid p {
-  font-size: 12px;
+  font-size: 17px;
   color: var(--ix-muted);
 }
 .ix-service-layout {
@@ -996,7 +865,7 @@
   margin-bottom: 25px;
 }
 .ix-service-layout .ix-body {
-  font-size: 13px;
+  font-size: 17px;
   margin-bottom: 26px;
 }
 .ix-register-note {
@@ -1019,7 +888,7 @@
   align-items: center;
   padding-bottom: 20px;
   border-bottom: 1px solid #9aacaa;
-  font-size: 10px;
+  font-size: 12px;
 }
 .ix-cert-top > span:first-child {
   font-size: 19px;
@@ -1043,7 +912,7 @@
   letter-spacing: -0.04em;
 }
 .ix-certificate p {
-  font-size: 11px;
+  font-size: 12px;
   color: #41585c;
 }
 .ix-certificate h4 {
@@ -1068,14 +937,14 @@
   gap: 5px;
 }
 .ix-cert-bottom b {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
 }
 .ix-cert-bottom small {
-  font-size: 9px;
+  font-size: 12px;
 }
 .ix-cert-bottom a {
-  font-size: 10px;
+  font-size: 12px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1089,16 +958,16 @@
 }
 .ix-org-layout h2 {
   margin: 21px 0 24px;
-  font-size: clamp(33px, 3.5vw, 49px);
+  font-size: clamp(36px, 4.1vw, 60px);
 }
 .ix-org-layout .ix-body {
-  font-size: 14px;
+  font-size: 17px;
   margin-bottom: 30px;
 }
 .ix-org-board {
   border: 1px solid #3b5263;
   border-radius: 15px;
-  background: #0d1b29;
+  background: #0d1b29bd;
 }
 .ix-board-heading {
   display: flex;
@@ -1113,7 +982,7 @@
 }
 .ix-board-heading .ix-label {
   margin-left: auto;
-  font-size: 8px;
+  font-size: 12px;
 }
 .ix-board-row {
   display: flex;
@@ -1139,7 +1008,7 @@
   font-size: 13px;
 }
 .ix-board-row p {
-  font-size: 10px;
+  font-size: 17px;
   color: var(--ix-muted);
   margin-top: 4px;
 }
@@ -1147,7 +1016,7 @@
   margin-left: auto;
   flex-shrink: 0;
   color: #c0d4cf;
-  font-size: 9px;
+  font-size: 12px;
 }
 .ix-architecture {
   display: grid;
@@ -1157,21 +1026,21 @@
   margin-top: 45px;
 }
 .ix-arch-node {
-  background: #0d1b29;
+  background: #0d1b29bd;
   border: 1px solid #3a5364;
   padding: 25px;
   border-radius: 10px;
   min-height: 180px;
 }
 .ix-arch-node .ix-label {
-  font-size: 8px;
+  font-size: 12px;
 }
 .ix-arch-node h3 {
   font-size: 20px;
   margin: 13px 0;
 }
 .ix-arch-node p {
-  font-size: 11px;
+  font-size: 17px;
   color: var(--ix-muted);
 }
 .ix-arch-arrow {
@@ -1186,7 +1055,7 @@
   padding: 23px;
   margin: 22px 0 24px;
   border-radius: 8px;
-  font-size: 10px;
+  font-size: 12px;
   color: #c5d7d4;
 }
 .ix-arch-return span {
@@ -1254,7 +1123,7 @@
   font-size: 17px;
 }
 .ix-final p.ix-note {
-  font-size: 10px;
+  font-size: 12px;
   color: #c4d0dc;
 }
 .ix-footer {
@@ -1274,13 +1143,13 @@
 }
 .ix-wordmark span {
   display: block;
-  font-size: 9px;
+  font-size: 12px;
   color: #bed1da;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 .ix-footer p {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--ix-muted);
   margin-top: 18px;
 }
@@ -1288,7 +1157,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 13px 35px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .ix-loading {
   padding: 50px;
@@ -1358,7 +1227,7 @@
     line-height: 1.9;
   }
   .ix-eyebrow {
-    font-size: 8px;
+    font-size: 12px;
     letter-spacing: 0.11em;
   }
   .ix-nav {
@@ -1375,7 +1244,7 @@
     display: none;
   }
   .ix-nav-cta {
-    font-size: 9px;
+    font-size: 12px;
     padding: 7px 9px;
     gap: 6px;
   }
@@ -1396,7 +1265,7 @@
     margin: 25px 0;
   }
   .ix-hero-copy > p {
-    font-size: 13px;
+    font-size: 17px;
     max-width: 330px;
   }
   .ix-actions {
@@ -1405,19 +1274,19 @@
   }
   .ix-btn {
     padding: 12px 14px;
-    font-size: 10px;
+    font-size: 12px;
     min-height: 45px;
     gap: 9px;
   }
   .ix-plain-link {
-    font-size: 10px;
+    font-size: 12px;
   }
   .ix-hero-note {
-    font-size: 10px;
+    font-size: 12px;
   }
   .ix-hero-bottom {
     bottom: 32px;
-    font-size: 8px;
+    font-size: 12px;
   }
   .ix-hero-bottom > span {
     display: none;
@@ -1436,85 +1305,12 @@
     font-size: 21px;
   }
   .ix-person > p {
-    font-size: 12px;
+    font-size: 17px;
   }
   .ix-person-outcome {
     margin-top: 23px;
   }
-  .ix-kit-stage {
-    top: 65px;
-    height: 300px;
-    min-height: 0;
-    margin-left: 0;
-    margin-bottom: -300px;
-    z-index: 3;
-  }
-  .ix-kit-heading {
-    padding: 13px 0 0;
-    background: #09131e;
-  }
-  .ix-kit-caption {
-    padding: 5px 0;
-    background: #09131e;
-    font-size: 8px;
-  }
-  .ix-kit-caption .ix-status {
-    font-size: 9px;
-  }
-  .ix-kit-caption > span:last-child {
-    font-size: 8px;
-  }
-  .ix-chapter {
-    width: 100%;
-    min-height: 920px;
-    padding: 325px 0 65px;
-    justify-content: flex-start;
-  }
-  .ix-chapter h2 {
-    font-size: 36px;
-    margin: 15px 0 18px;
-  }
-  .ix-chapter a {
-    scroll-margin-top: 380px;
-  }
-  .ix-chapter-lede {
-    font-size: 12px;
-    line-height: 1.85;
-  }
-  .ix-decision {
-    margin: 22px 0;
-    padding: 0 0 0 16px;
-  }
-  .ix-decision p {
-    font-size: 11px;
-    margin: 6px 0 14px;
-  }
-  .ix-module-label {
-    font-size: 8px;
-    margin-top: 25px;
-  }
-  .ix-static-face {
-    width: 135px;
-    height: 155px;
-    border-width: 5px;
-    border-radius: 18px;
-    gap: 9px;
-    box-shadow:
-      12px 13px 0 #122431,
-      16px 17px 0 #526a70,
-      15px 30px 35px #0008;
-  }
-  .ix-static-face svg {
-    width: 34px;
-    height: 34px;
-  }
-  .ix-static-face span {
-    font-size: 9px;
-  }
-  .ix-static-face i {
-    width: 65px;
-    height: 2px;
-  }
+
   .ix-heading-row {
     display: block;
   }
@@ -1529,21 +1325,21 @@
     padding: 18px 15px;
   }
   .ix-map-top .ix-label {
-    font-size: 8px;
+    font-size: 12px;
   }
   .ix-map-top .ix-status {
-    font-size: 9px;
+    font-size: 12px;
   }
   .ix-map-bottom {
     padding: 12px 15px;
-    font-size: 8px;
+    font-size: 12px;
   }
   .ix-map-bottom svg {
     flex-shrink: 0;
   }
   .ix-district-select {
     padding: 0 15px 18px;
-    font-size: 10px;
+    font-size: 12px;
   }
   .ix-project-card {
     padding: 22px;
@@ -1560,7 +1356,7 @@
     font-size: 40px;
   }
   .ix-seed-stats > p {
-    font-size: 10px;
+    font-size: 12px;
   }
   .ix-agent-intro {
     display: block;
@@ -1568,18 +1364,18 @@
   .ix-agent-principle {
     padding-left: 20px;
     margin: 0 0 30px;
-    font-size: 11px;
+    font-size: 17px;
   }
   .ix-console-bar {
     padding: 15px;
     gap: 10px;
   }
   .ix-console-bar > span:first-child {
-    font-size: 10px;
+    font-size: 12px;
     gap: 6px;
   }
   .ix-console-bar .ix-status {
-    font-size: 8px;
+    font-size: 12px;
     gap: 5px;
   }
   .ix-tabs {
@@ -1589,14 +1385,14 @@
   }
   .ix-tabs button {
     padding: 14px 9px;
-    font-size: 10px;
+    font-size: 12px;
   }
   .ix-message {
     padding: 16px;
     margin: 16px;
   }
   .ix-message p {
-    font-size: 12px;
+    font-size: 17px;
   }
   .ix-tool-list {
     padding: 0 16px;
@@ -1606,26 +1402,26 @@
     padding: 16px 0;
   }
   .ix-tool p {
-    font-size: 10px;
+    font-size: 17px;
   }
   .ix-tool-index {
     display: none;
   }
   .ix-code {
-    font-size: 10px;
+    font-size: 12px;
     overflow-wrap: anywhere;
   }
   .ix-result {
     padding: 17px;
     margin: 20px 15px;
-    font-size: 10px;
+    font-size: 12px;
   }
   .ix-result-grid {
     grid-template-columns: 1fr;
     gap: 10px;
   }
   .ix-result .ix-note {
-    font-size: 10px;
+    font-size: 12px;
   }
   .ix-confirm {
     align-items: flex-start;
@@ -1641,7 +1437,7 @@
   }
   .ix-console-footer a,
   .ix-console-footer .ix-text-button {
-    font-size: 9px !important;
+    font-size: 12px !important;
     gap: 5px;
   }
   .ix-match-result {
@@ -1656,7 +1452,7 @@
   .ix-role-tabs button {
     flex: 1;
     padding: 11px 6px;
-    font-size: 9px;
+    font-size: 12px;
     gap: 6px;
     flex-direction: column;
   }
@@ -1691,14 +1487,14 @@
     text-align: center;
   }
   .ix-step-visual span {
-    font-size: 8px;
+    font-size: 12px;
   }
   .ix-track-step h3 {
     font-size: 16px;
     margin-bottom: 13px;
   }
   .ix-track-step p {
-    font-size: 11px;
+    font-size: 17px;
     margin-bottom: 13px;
   }
   .ix-trust-heading {
@@ -1717,7 +1513,7 @@
     padding-top: 20px;
   }
   .ix-trust-grid p {
-    font-size: 12px;
+    font-size: 17px;
   }
   .ix-service-layout,
   .ix-org-layout,
@@ -1735,7 +1531,7 @@
     font-size: 27px;
   }
   .ix-cert-top {
-    font-size: 8px;
+    font-size: 12px;
   }
   .ix-cert-bottom {
     gap: 10px;
@@ -1757,16 +1553,16 @@
     font-size: 12px;
   }
   .ix-board-heading .ix-label {
-    font-size: 7px;
+    font-size: 12px;
   }
   .ix-board-row h3 {
     font-size: 12px;
   }
   .ix-board-row p {
-    font-size: 9px;
+    font-size: 17px;
   }
   .ix-board-row > span:last-child {
-    font-size: 8px;
+    font-size: 12px;
   }
   .ix-architecture {
     grid-template-columns: 1fr;
@@ -1793,7 +1589,7 @@
   }
   .ix-arch-return span {
     align-items: flex-start;
-    font-size: 10px;
+    font-size: 12px;
   }
   .ix-arch-return svg {
     flex-shrink: 0;
@@ -1828,7 +1624,7 @@
   }
   .ix-footer nav {
     gap: 13px 25px;
-    font-size: 10px;
+    font-size: 12px;
   }
   .ix-footer > .ix-wrap > .ix-note {
     width: 100%;

@@ -3,6 +3,8 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import OceanBackground from './OceanBackground'
 import Nav from './Nav'
+import BridgeStory from './BridgeStory'
+import { bridgeChapter } from './bridgeMotion'
 import {
   AgentsSection,
   ArchitectureSection,
@@ -11,7 +13,6 @@ import {
   Footer,
   Hero,
   HowSection,
-  KitStory,
   OrganisationSection,
   ProblemSection,
   ProjectsSection,
@@ -49,44 +50,61 @@ export default function IntroPage() {
     const prev = document.title
     document.title = 'SevaSetu — Your time. Your community. Connected.'
     const context = gsap.context(() => {
-      const chapters = gsap.utils.toArray<HTMLElement>('.ix-chapter')
-      const clipMobileChapters = () => {
-        if (!lowPower || innerWidth >= 768) return
-        const stage = root.current?.querySelector('.ix-kit-stage')?.getBoundingClientRect()
-        if (!stage) return
-        chapters.forEach((chapter) => {
-          const rect = chapter.getBoundingClientRect()
-          const top = Math.max(0, Math.min(rect.height, stage.bottom - rect.top))
-          chapter.style.clipPath = `inset(${top}px 0 0)`
+      const story = { progress: 0 }
+      if (!reduced && !failed && ready) {
+        gsap.to(story, {
+          progress: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '#bridge-story',
+            pin: '.ix-bridge-stage',
+            start: 'top top+=76',
+            end: () => `+=${innerHeight * 5}`,
+            scrub: true,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              handle.current?.setBridgeProgress(self.progress, self.isActive)
+              setActive(bridgeChapter(self.progress))
+            },
+            onToggle: (self) => handle.current?.setBridgeProgress(self.progress, self.isActive),
+          },
         })
+      } else {
+        setActive(0)
+        handle.current?.setBridgeProgress(0, false)
       }
-      const kit = { progress: 0 }
-      gsap.to(kit, {
-        progress: 4,
-        ease: 'none',
-        onUpdate: () => {
-          handle.current?.setKitProgress(kit.progress)
-          setActive(Math.min(4, Math.round(kit.progress)))
-        },
-        scrollTrigger: {
-          trigger: chapters[0],
-          endTrigger: chapters[4],
-          start: lowPower ? 'top top+=76' : 'center center',
-          end: lowPower ? 'top top+=76' : 'center center',
-          scrub: true,
-          invalidateOnRefresh: true,
-        },
-      })
+      const sections = gsap.utils.toArray<HTMLElement>('.ix-main > section')
+      let centres: number[] = []
+      const measure = () => {
+        centres = sections.map((section, i) =>
+          i === 0
+            ? 0
+            : scrollY +
+              section.getBoundingClientRect().top +
+              Math.min(section.clientHeight, innerHeight) / 2 -
+              innerHeight / 2,
+        )
+      }
+      const updateView = () => {
+        let i = 0
+        while (i < centres.length - 2 && scrollY > centres[i + 1]) i++
+        const fraction = Math.max(
+          0,
+          Math.min(1, (scrollY - centres[i]) / Math.max(1, centres[i + 1] - centres[i])),
+        )
+        handle.current?.setProgress((i + fraction) / (sections.length - 1))
+      }
+      // Reduced-motion scrolling can arrive before ScrollTrigger's first refresh.
+      measure()
       ScrollTrigger.create({
         trigger: root.current,
         start: 'top top',
-        endTrigger: '#walk-the-bridge',
-        end: 'center center',
-        onUpdate: (self) => {
-          handle.current?.setProgress(self.progress)
-          clipMobileChapters()
+        end: 'bottom bottom',
+        onUpdate: updateView,
+        onRefresh: () => {
+          measure()
+          updateView()
         },
-        onRefresh: clipMobileChapters,
       })
       gsap.to('.ix-progress', {
         scaleX: 1,
@@ -110,11 +128,8 @@ export default function IntroPage() {
       cancelAnimationFrame(refreshFrame)
       document.title = prev
       context.revert()
-      root.current?.querySelectorAll<HTMLElement>('.ix-chapter').forEach((chapter) => {
-        chapter.style.removeProperty('clip-path')
-      })
     }
-  }, [reduced, lowPower, ready])
+  }, [reduced, lowPower, ready, failed])
   return (
     <div ref={root} className="ix-root">
       <a className="ix-skip" href="#main">
@@ -131,7 +146,7 @@ export default function IntroPage() {
       <main id="main" className="ix-main">
         <Hero />
         <ProblemSection />
-        <KitStory active={active} fallback={failed || reduced || !ready} />
+        <BridgeStory active={active} fallback={failed || reduced || !ready} />
         <ProjectsSection />
         <AgentsSection />
         <HowSection />
@@ -146,3 +161,5 @@ export default function IntroPage() {
     </div>
   )
 }
+import './bridge.css'
+import './round2.css'

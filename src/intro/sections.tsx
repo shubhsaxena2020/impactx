@@ -20,7 +20,10 @@ import {
 } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { freshState, organisations, projects, volunteers } from '../community/seed'
-import { demoCounts, kitChapters } from './demo'
+import { demoCounts } from './demo'
+import DistrictMap from './DistrictMap'
+import { districts, districtPoints } from './upMap'
+import StepPreview from './StepPreview'
 const AgentConsole = lazy(() => import('./AgentConsole'))
 
 export function Actions() {
@@ -150,106 +153,6 @@ export function ProblemSection() {
   )
 }
 
-const chapterIcons = [BriefcaseBusiness, Users, QrCode, FileCheck2, HeartHandshake]
-export function KitStory({ active, fallback }: { active: number; fallback: boolean }) {
-  const Icon = chapterIcons[active]
-  return (
-    <section
-      id="service-kit"
-      className={`ix-story ${fallback ? 'ix-static-story' : ''}`}
-      aria-label="A service kit, from idea to verified service"
-    >
-      <div className="ix-wrap ix-story-inner">
-        <div className="ix-kit-stage">
-          <div className="ix-kit-heading">
-            <span className="ix-eyebrow">THE SEVASETU SERVICE KIT</span>
-            <span className="ix-label">{String(active + 1).padStart(2, '0')} / 05</span>
-          </div>
-          <div className="ix-kit-viewport" aria-hidden="true">
-            {fallback && (
-              <div className="ix-kit-static">
-                <div className="ix-static-back" />
-                <div className="ix-static-face">
-                  <Icon size={64} strokeWidth={1} />
-                  <span>{kitChapters[active].module}</span>
-                  <i />
-                  <i />
-                  <i />
-                </div>
-              </div>
-            )}
-          </div>
-          <div className="ix-kit-caption">
-            <span className="ix-status">
-              <i /> {kitChapters[active].module}
-            </span>
-            <span>
-              Scroll to unfold <ArrowDown size={13} />
-            </span>
-          </div>
-          <div className="ix-kit-progress" aria-hidden="true">
-            {kitChapters.map((c, i) => (
-              <span key={c.id} data-active={active === i} />
-            ))}
-          </div>
-        </div>
-        <div className="ix-chapters">
-          {kitChapters.map((c, i) => {
-            const StepIcon = chapterIcons[i]
-            return (
-              <article id={`kit-${c.id}`} data-chapter={i} key={c.id} className="ix-chapter">
-                <span className="ix-eyebrow">
-                  {String(i + 1).padStart(2, '0')} / {c.label}
-                </span>
-                <h2>{c.title}</h2>
-                <p className="ix-chapter-lede">{c.text}</p>
-                <div className="ix-decision">
-                  <span>
-                    <StepIcon size={15} />
-                    AI ASSISTS
-                  </span>
-                  <p>{c.ai}</p>
-                  <span>
-                    <Fingerprint size={15} />
-                    YOU DECIDE
-                  </span>
-                  <p>{c.human}</p>
-                </div>
-                <Link className="ix-arrow-link" to={c.to}>
-                  {c.action} <ArrowRight size={17} />
-                </Link>
-                <span className="ix-module-label">{c.detail}</span>
-              </article>
-            )
-          })}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-const districtPoints: Record<string, [number, number]> = {
-  Ghaziabad: [92, 87],
-  Noida: [78, 106],
-  Meerut: [108, 54],
-  Agra: [128, 180],
-  Mathura: [97, 153],
-  Aligarh: [139, 130],
-  Bareilly: [223, 97],
-  Jhansi: [218, 290],
-  Hardoi: [290, 166],
-  Kanpur: [310, 233],
-  Lucknow: [352, 199],
-  Sitapur: [323, 136],
-  Barabanki: [379, 184],
-  Bahraich: [383, 109],
-  Shravasti: [425, 101],
-  Ayodhya: [447, 192],
-  Prayagraj: [438, 298],
-  Varanasi: [530, 302],
-  Gorakhpur: [535, 203],
-  Banda: [317, 299],
-}
 const upProjects = projects.filter((p) => districtPoints[p.district])
 export function ProjectsSection() {
   const [selected, setSelected] = useState('Barabanki')
@@ -275,78 +178,16 @@ export function ProjectsSection() {
                 <i /> {upProjects.length} projects
               </span>
             </div>
-            <svg
-              viewBox="0 0 640 410"
-              role="group"
-              aria-label="Schematic Uttar Pradesh project map. Select a district."
-            >
-              <defs>
-                <pattern id="map-grid" width="32" height="32" patternUnits="userSpaceOnUse">
-                  <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#243444" strokeWidth=".5" />
-                </pattern>
-              </defs>
-              <rect width="640" height="410" fill="url(#map-grid)" />
-              <path
-                d="M92 30 L130 31 158 59 209 45 253 70 287 104 335 83 369 99 409 75 443 102 470 120 495 150 552 172 577 209 566 243 608 276 592 311 553 335 512 323 479 346 436 328 400 354 365 325 323 344 283 316 253 328 208 305 184 272 187 233 155 218 143 195 105 189 83 151 61 132 71 109 59 76 80 61 Z"
-                fill="#142b38"
-                stroke="#42606c"
-                strokeWidth="1.5"
-              />
-              <path
-                d="M96 95 C195 131 230 208 350 215 S480 261 564 305"
-                fill="none"
-                stroke="#568d9a"
-                opacity=".5"
-                strokeWidth="3"
-              />
-              {Object.entries(districtPoints).map(([district, [x, y]]) => (
-                <g
-                  key={district}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Show projects in ${district}`}
-                  aria-pressed={selected === district}
-                  className="ix-map-pin"
-                  onClick={() => {
-                    setSelected(district)
-                    setShowAll(false)
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      setSelected(district)
-                      setShowAll(false)
-                    }
-                  }}
-                >
-                  <circle cx={x} cy={y} r="17" fill="transparent" />
-                  <circle
-                    cx={x}
-                    cy={y}
-                    r={selected === district ? 7 : 4}
-                    fill={selected === district ? '#f5f7fa' : '#8eb4bf'}
-                    stroke="#0d1b29"
-                    strokeWidth="2"
-                  />
-                  {[
-                    'Lucknow',
-                    'Varanasi',
-                    'Barabanki',
-                    'Agra',
-                    'Gorakhpur',
-                    'Jhansi',
-                    'Meerut',
-                  ].includes(district) && (
-                    <text x={x + 10} y={y - 9} fill="#d8e4ec" fontSize="11">
-                      {district}
-                    </text>
-                  )}
-                </g>
-              ))}
-            </svg>
+            <DistrictMap
+              selected={selected}
+              onSelect={(district) => {
+                setSelected(district)
+                setShowAll(false)
+              }}
+            />
             <div className="ix-map-bottom">
               <MapPin size={15} />
-              <span>Schematic positions, not navigation or district boundaries.</span>
+              <span>75 real district boundaries. Pins mark seeded project locations.</span>
             </div>
             <label className="ix-district-select">
               Choose a district
@@ -357,7 +198,8 @@ export function ProjectsSection() {
                   setShowAll(false)
                 }}
               >
-                {Object.keys(districtPoints)
+                {districts
+                  .map((d) => d.seedName)
                   .sort()
                   .map((d) => (
                     <option key={d}>{d}</option>
@@ -372,6 +214,16 @@ export function ProjectsSection() {
                 {cards.length} {cards.length === 1 ? 'PROJECT' : 'PROJECTS'}
               </span>
             </div>
+            {!cards.length && (
+              <div className="ix-map-empty">
+                <MapPin size={28} />
+                <h3>A place for the next project.</h3>
+                <p>No seeded project in {selected} yet. An organisation can post the first one.</p>
+                <Link className="ix-arrow-link" to="/org/post">
+                  Post a project <ArrowRight size={16} />
+                </Link>
+              </div>
+            )}
             {cards.slice(0, showAll ? 6 : 3).map((p) => (
               <Link className="ix-project-card" to={`/projects/${p.id}`} key={p.id}>
                 <span className="ix-label">
@@ -556,10 +408,21 @@ export function HowSection() {
   return (
     <section id="how-it-works" className="ix-section ix-solid ix-how">
       <div className="ix-wrap">
-        <SectionHead label="A CLEAR NEXT STEP FOR EVERYONE" title="How it works.">
-          Choose your starting point. At every step, the assistant does the preparation and a person
-          makes the decision.
-        </SectionHead>
+        <div className="ix-how-heading">
+          <SectionHead label="A CLEAR NEXT STEP FOR EVERYONE" title="How it works.">
+            Choose your starting point. At every step, the assistant does the preparation and a
+            person makes the decision.
+          </SectionHead>
+          <div className="ix-how-promise">
+            <span className="ix-label">ONE SIMPLE HANDOVER</span>
+            <p>
+              <span>AI prepares</span>
+              <ArrowRight size={22} />
+              <strong>You confirm</strong>
+            </p>
+            <span>A draft stays a draft until a person agrees.</span>
+          </div>
+        </div>
         <div className="ix-role-tabs" role="tablist" aria-label="How it works by role">
           {tracks.map((t, i) => (
             <button
@@ -596,8 +459,7 @@ export function HowSection() {
               <article className="ix-track-step" key={s.title}>
                 <span className="ix-step-number">0{i + 1}</span>
                 <div className="ix-step-visual">
-                  <s.icon size={31} strokeWidth={1.25} />
-                  <span>{s.visual}</span>
+                  <StepPreview role={tab} step={i} />
                 </div>
                 <h3>{s.title}</h3>
                 <p>
@@ -650,11 +512,28 @@ export function TrustSection() {
     <section id="trust" className="ix-section ix-solid">
       <div className="ix-wrap">
         <div className="ix-trust-heading">
-          <ShieldCheck size={48} strokeWidth={1} />
           <SectionHead label="TRUST IS PART OF THE WORK" title="Care before convenience.">
             A useful match must also be a safe one. These rules live in the tools and eligibility
             checks, as well as in the interface.
           </SectionHead>
+          <div className="ix-safety-preview">
+            <span className="ix-label">BEFORE A PLACEMENT</span>
+            <h3>
+              <ShieldCheck size={23} /> Eligibility comes first.
+            </h3>
+            <div>
+              <CheckCheck size={16} />
+              <span>Guardian consent + youth-safe project</span>
+            </div>
+            <div>
+              <CheckCheck size={16} />
+              <span>Role restrictions + language + availability</span>
+            </div>
+            <p>Missing a required check? The tools exclude the placement.</p>
+            <span className="ix-status">
+              <i /> People review the eligible options.
+            </span>
+          </div>
         </div>
         <div className="ix-trust-grid">
           {items.map(([title, text]) => (

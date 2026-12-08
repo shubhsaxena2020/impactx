@@ -1,32 +1,34 @@
 import { test, expect } from './test'
 import { demoCounts, runExample } from '../src/intro/demo'
 
-test('kit scrubs all five modules in both directions in one WebGL context', async ({ page }) => {
+test('bridge dissection reverses exactly in one context and keeps the reference scene', async ({
+  page,
+}) => {
   await page.goto('/')
   await page.waitForFunction(() => !!(window as any).__ocean)
-  const stops = await page.locator('.ix-chapter').evaluateAll((chapters) =>
-    chapters.map((chapter) => {
-      const rect = chapter.getBoundingClientRect()
-      return scrollY + rect.top + rect.height / 2 - innerHeight / 2
-    }),
-  )
+  const bounds = await page.locator('#bridge-story').evaluate((element) => ({
+    start: scrollY + element.getBoundingClientRect().top - 76,
+    length: innerHeight * 5,
+  }))
   const inspect = () => page.evaluate(() => (window as any).__ocean.inspect())
-  for (const chapter of [0, 1, 2, 3, 4, 3, 2, 1, 0]) {
-    await page.evaluate((y) => scrollTo(0, y), stops[chapter])
-    await expect.poll(async () => (await inspect()).kit.module).toBe(chapter)
-    expect((await inspect()).kit.spread).toBeLessThan(0.002)
+  const seek = async (t: number) => {
+    await page.evaluate((y) => scrollTo(0, y), bounds.start + bounds.length * t)
+    await expect.poll(async () => (await inspect()).bridge.progress).toBeCloseTo(t, 2)
   }
-  const midway = (stops[0] + stops[1]) / 2
-  await page.evaluate((y) => scrollTo(0, y), midway)
-  await expect.poll(async () => (await inspect()).kit.spread).toBeGreaterThan(0.99)
-  const forward = (await inspect()).kit
-  await page.evaluate((y) => scrollTo(0, y), stops[4])
-  await expect.poll(async () => (await inspect()).kit.module).toBe(4)
-  await page.evaluate((y) => scrollTo(0, y), midway)
-  await expect.poll(async () => (await inspect()).kit.progress).toBeCloseTo(forward.progress, 4)
-  expect((await inspect()).kit).toEqual(forward)
-  expect((await inspect()).volunteers).toHaveLength(14)
-  expect((await inspect()).waterSegments).toBe(600)
+  await seek(0.5)
+  await expect.poll(async () => (await inspect()).bridge.spread).toBe(1)
+  const forward = (await inspect()).bridge
+  await seek(1)
+  await expect.poll(async () => (await inspect()).bridge.spread).toBe(0)
+  await seek(0.5)
+  expect((await inspect()).bridge).toEqual(forward)
+  await seek(0)
+  await expect.poll(async () => (await inspect()).bridge.spread).toBe(0)
+  const scene = await inspect()
+  expect(scene.volunteers).toHaveLength(14)
+  expect(scene.waterSegments).toBe(720)
+  expect(scene.traffic).toBeGreaterThan(100)
+  expect(scene.bridge.parts).toHaveLength(15)
   await expect(page.locator('canvas.ix-canvas')).toHaveCount(1)
 })
 
@@ -85,6 +87,6 @@ test('motion preference changes preserve the context and context loss leaves a c
   })
   await expect(page.locator('.ix-canvas')).toHaveCount(0)
   await expect(page.locator('.ix-static-story')).toBeVisible()
-  await expect(page.locator('.ix-chapter')).toHaveCount(5)
+  await expect(page.locator('.ix-bridge-mappings article')).toHaveCount(8)
   await expect(page.getByRole('heading', { name: 'How it works.', exact: true })).toBeVisible()
 })
