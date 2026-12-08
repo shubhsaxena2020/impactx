@@ -258,7 +258,13 @@ export function execute(prep: Prep, llmFields: Fields | null = null): Exec {
     if (youthSafeMarked(all)) fields.youthSafe = true
     else delete fields.youthSafe
     const district = (fields.district as string | undefined) ?? prev?.district
-    const cause = (fields.cause as Cause | undefined) ?? prev?.cause
+    let cause = (fields.cause as Cause | undefined) ?? prev?.cause
+    // A long description with an unrecognised topic becomes a general Civic project, with the default stated.
+    if (!prev && !cause && district && all.split(/\s+/).length >= 16) {
+      cause = 'Civic'
+      fields.cause = cause
+      defaults.push('cause Civic, because I could not tell the topic')
+    }
     if (mentionsMinors(all) && !youthSafeMarked(all)) notes.push(say('minor_draft', lang))
     if (mentionsCashHandling(all)) notes.push(say('money_draft', lang))
     if (!prev && (!district || !cause)) {
