@@ -158,3 +158,16 @@ test('mobile bio example can expand without making every volunteer scroll throug
   await expect(example.getByText('Meera K.', { exact: true })).toBeVisible()
   await reviewCapture(page, 'bio-example-expanded-mobile')
 })
+
+test('phone login exposes demo accounts immediately and preserves the next destination', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/login?next=%2Fvolunteer%2Fcertificates')
+  const jump = page.getByRole('link', { name: 'Explore a demo account — no sign-up needed' })
+  await expect(jump).toBeInViewport()
+  await jump.click()
+  await expect(page.locator('#demo-accounts')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('button', { name: 'Verified volunteer Aarav Sharma', exact: true })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/volunteer\/certificates$/)
+})
