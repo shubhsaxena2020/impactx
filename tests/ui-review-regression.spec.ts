@@ -8,6 +8,38 @@ async function seriousIssues(page: import('@playwright/test').Page) {
     .map((v) => ({ id: v.id, targets: v.nodes.map((n) => n.target) }))
 }
 
+for (const width of [1440, 375]) {
+  test(`active success notifications are readable and clear navigation at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 375 ? 812 : 900 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/signup/volunteer')
+    await page.getByLabel('First name').fill('Review')
+    await page.getByLabel('Last name').fill('Volunteer')
+    await page.getByLabel('Email', { exact: true }).fill('review@example.com')
+    await page.getByLabel('Password', { exact: true }).fill('longenough1')
+    await page.getByLabel('District').selectOption('Lucknow')
+    await page.getByLabel(/agree to the SevaSetu terms/).check()
+    await page.getByRole('button', { name: 'Create my account' }).click()
+    const toast = page.locator('[data-sonner-toast][data-type="success"]')
+    await expect(toast).toBeVisible()
+    await expect(toast).toHaveCSS('color', 'rgb(0, 107, 45)')
+    await reviewCapture(page, `success-toast-onboarding-${width}`, false)
+    expect(await seriousIssues(page)).toEqual([])
+    await page.goto('/login')
+    await page.getByRole('button', { name: 'Verified volunteer Aarav Sharma', exact: true }).click()
+    await page.getByRole('button', { name: /Save Safer UPI/ }).first().click()
+    await expect(toast).toBeVisible()
+    await expect(toast).toHaveCSS('color', 'rgb(0, 107, 45)')
+    if (width === 375) {
+      const bottom = await toast.evaluate((el) => el.getBoundingClientRect().bottom)
+      const navTop = await page.locator('.sv-tabbar').evaluate((el) => el.getBoundingClientRect().top)
+      expect(bottom).toBeLessThanOrEqual(navTop)
+    }
+    await reviewCapture(page, `success-toast-shell-${width}`, false)
+    expect(await seriousIssues(page)).toEqual([])
+  })
+}
+
 test('marketplace search combines words across project fields', async ({ page }) => {
   await page.goto('/projects')
   await page.getByRole('searchbox', { name: 'Search', exact: true }).fill('Lucknow digital')

@@ -31,4 +31,6 @@ Use plain action labels and specific empty states. Reserve the full gradient for
 
 ## Verification record
 
-Implementation, supplemental before evidence, after evidence and final command results will be recorded here as the review progresses.
+Resumed from `a6db464`; each finding is verified and committed separately. Port 5186 only.
+
+- **1 — Toasts:** corrected the WIP selector to Sonner's actual `data-sonner-theme` attribute and increased selector specificity for 16px text. Active onboarding and shell success toasts pass axe at 1440×900 and 375×812; mobile shell toasts clear the bottom navigation. Four `success-toast-*` after captures opened and checked. Targeted Playwright: 2 passed. Initial regressions reproduced the ineffective WIP colour override before correction.

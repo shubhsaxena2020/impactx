@@ -40,8 +40,8 @@
 }
 .sv-light a:hover { color: inherit; }
 .sv-light *:focus-visible { outline: 2px solid var(--sv-accent); outline-offset: 3px; }
-.sv-light [data-sonner-toaster][data-theme='light'] { --success-text: #006b2d; }
-.sv-light [data-sonner-toast] { font-size: 16px; line-height: 1.5; }
+.sv-light [data-sonner-toaster][data-sonner-theme='light'] { --success-text: #006b2d; }
+.sv-light [data-sonner-toast][data-styled='true'] { font-size: 16px; line-height: 1.5; }
 .sv-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 44px; padding: 0 24px; border-radius: var(--sv-pill); border: 0;
