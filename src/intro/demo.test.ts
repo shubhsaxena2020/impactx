@@ -13,7 +13,8 @@ describe('intro read-only agent demonstrations', () => {
       expect(result.steps[0].name).toBe('Plan')
       expect(result.steps.some((s) => s.kind === 'tool')).toBe(true)
       expect(result.steps.some((s) => s.name === 'check_safety')).toBe(true)
-      expect(result.steps.at(-1)?.name).toBe('Check')
+      expect(result.steps.at(-2)?.name).toBe('Check')
+      expect(result.steps.at(-1)?.name).toBe('Reply check')
     }
   })
   it('keeps participant numbers separate from staffing and leaves decisions open', () => {
