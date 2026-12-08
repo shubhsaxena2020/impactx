@@ -288,7 +288,7 @@ export function execute(prep: Prep, llmFields: Fields | null = null): Exec {
       r.count = Math.max(1, Math.min(30, r.count))
       if (!womenOnlyMarked(all) && !prev?.roles.some((x) => x.womenOnly)) r.womenOnly = false
     }
-    if (/upi|digital payments?|online payments?|bhim|यूपीआई|डिजिटल भुगतान/i.test(all)) {
+    if (/\bupi\b|digital payments?|online payments?|bhim|यूपीआई|डिजिटल भुगतान/i.test(all)) {
       const r0 = project.roles[0]
       r0.notes = `${r0.notes} Requirement: knows UPI and digital payments.`.trim()
       if (!r0.skills.includes('Digital literacy')) r0.skills.push('Digital literacy')
