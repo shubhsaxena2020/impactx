@@ -236,6 +236,18 @@ body:has(.sv-light) {
   gap: 24px;
   font-weight: 500;
 }
+@media (max-width: 600px) {
+  .sv-public { gap: 12px; flex-wrap: wrap; }
+  .sv-public img { height: 28px; }
+  .sv-public nav { gap: 12px; flex-shrink: 0; }
+  .sv-public nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  .sv-public .sv-btn { padding-inline: 16px; }
+}
 @media (max-width: 900px) {
   .sv-app[data-signed-in='true'] {
     display: block;

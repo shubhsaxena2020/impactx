@@ -189,3 +189,30 @@ test('closing Saathi after an offline result exposes the rest of the shell', asy
   await page.getByRole('button', { name: /Notifications/ }).filter({ visible: true }).click()
   await expect(page.getByRole('dialog', { name: 'Notifications', exact: true })).toBeVisible()
 })
+
+test('public mobile header keeps brand and navigation separated', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const [path, name] of [
+    ['/projects', 'public-projects-mobile'],
+    ['/missing', 'not-found-mobile'],
+    ['/verify/no-such-id', 'certificate-not-found-mobile'],
+    ['/projects/no-such-project', 'project-not-found-mobile'],
+    ['/projects?q=no-such-project', 'marketplace-search-empty-mobile'],
+  ]) {
+    await page.goto(path)
+    const header = page.getByRole('banner')
+    const brand = await header.getByRole('img').boundingBox()
+    const projects = header.getByRole('link', { name: 'Projects', exact: true })
+    const projectBox = await projects.boundingBox()
+    expect(projectBox!.x - brand!.x - brand!.width).toBeGreaterThanOrEqual(12)
+    expect(projectBox!.height).toBeGreaterThanOrEqual(44)
+    const lines = await header.getByRole('link', { name: 'Log in', exact: true }).evaluate((el) => {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      return range.getClientRects().length
+    })
+    expect(lines).toBe(1)
+    await reviewCapture(page, name)
+  }
+})
