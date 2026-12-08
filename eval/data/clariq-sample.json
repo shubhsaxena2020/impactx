@@ -1,0 +1,58 @@
+[
+ {
+  "request": "Tell me about source of the nile",
+  "question": "are you interested in the origin of the nile"
+ },
+ {
+  "request": "I'm interested in dinosaurs",
+  "question": "are you interested in coloring books"
+ },
+ {
+  "request": "Tell me about vines for shade.",
+  "question": "are you looking for a flowering ivy"
+ },
+ {
+  "request": "figs",
+  "question": "are you interested in figs health benefits"
+ },
+ {
+  "request": "tell me about UNC",
+  "question": "are you interested in any specific activities at university of carolina"
+ },
+ {
+  "request": "Find information about Mitchell College.",
+  "question": "are you interested in a specific web page"
+ },
+ {
+  "request": "Tell me about avp",
+  "question": "are you looking for avp beach volleyball"
+ },
+ {
+  "request": "tell me about iron",
+  "question": "are you interested in knowing how iron is made"
+ },
+ {
+  "request": "Tell me about Bellevue.",
+  "question": "are you looking bellevue square mall"
+ },
+ {
+  "request": "I’m looking for information on worm",
+  "question": "are you interested in knowing more about a computer worm"
+ },
+ {
+  "request": "Find information about flushing.",
+  "question": "are you interested in ways to fix problems flushing the toilet"
+ },
+ {
+  "request": "Find me information about PVC",
+  "question": "are you interested in a certain fitting for a pvc pipe"
+ },
+ {
+  "request": "to be or not to be that is the question",
+  "question": "are you interested in shakespeares plays"
+ },
+ {
+  "request": "Find information about the sun.",
+  "question": "are you interested in objects orbiting the sun"
+ }
+]

@@ -9,7 +9,9 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "format:check": "prettier --check src tests *.json *.ts README.md docs/*.md"
+    "format:check": "prettier --check src tests *.json *.ts README.md docs/*.md",
+    "eval": "node eval/run.mjs",
+    "eval:cases": "node eval/build-cases.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.100",
@@ -23,6 +25,7 @@
     "canvas-confetti": "^1.9.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "gsap": "^3.15.1",
     "lucide-react": "^1.89.0",
     "motion": "^15.0.2",
     "postprocessing": "^6.39.6",

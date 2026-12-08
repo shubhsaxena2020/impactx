@@ -1,0 +1,82 @@
+[
+ {
+  "en": "Is it raining in Hawaii ?",
+  "cs": "Kya hawaii me raining ho rahi hai?",
+  "domain": "weather\r"
+ },
+ {
+  "en": "Should I bring an umbrella",
+  "cs": "Kya muje umbrella lana chahiye",
+  "domain": "weather\r"
+ },
+ {
+  "en": "this week ' s weather in houston",
+  "cs": "houston mei is haftey ka weather",
+  "domain": "weather\r"
+ },
+ {
+  "en": "set alarm for 30 minutes for the next 4 hours",
+  "cs": "agley 4 ghante tak 30 minute ke liye alarm set kare",
+  "domain": "alarm\r"
+ },
+ {
+  "en": "Play this song in loop , please .",
+  "cs": "is gaaney ko loop mei play kare , please",
+  "domain": "music\r"
+ },
+ {
+  "en": "looking for a christmas tree farm near me that has events today",
+  "cs": "mere aas pas ek christmas tree farm dekh raha hun jisme aaj events ho",
+  "domain": "event\r"
+ },
+ {
+  "en": "Show me the weather forecast for Dublin at 3 pm on March 22nd .",
+  "cs": "Mujhe March 22nd ko dopahar 3 baje Dublin ke liye mausam ka forecast dikhao.",
+  "domain": "weather\r"
+ },
+ {
+  "en": "list of Disney event for the weekend",
+  "cs": "weekend ke liye Disney event ki list",
+  "domain": "event\r"
+ },
+ {
+  "en": "Please make an alarm for Saturday and Sunday at 8 am for 3 weeks .",
+  "cs": "Please 3 weeks ke liye Saturday aur Sunday 8 am ka alarm banaye.",
+  "domain": "alarm\r"
+ },
+ {
+  "en": "What is the traffic driving from Daytona to Ormond",
+  "cs": "Daytona se Ormond ke liye traffic driving kya hai",
+  "domain": "navigation\r"
+ },
+ {
+  "en": "Something to do with the kids this weekend",
+  "cs": "is weekend bachon ke sath karne ke liye kuch",
+  "domain": "event\r"
+ },
+ {
+  "en": "Wake up alert at 7 am",
+  "cs": "subha 7 baje wake up alert",
+  "domain": "alarm\r"
+ },
+ {
+  "en": "Will you list popular songs in current charts ?",
+  "cs": "Kya aap popular songs ko current charts me list karsakte hai?",
+  "domain": "music\r"
+ },
+ {
+  "en": "Delete all the alarms I set today",
+  "cs": "Mere dwara aaj set kiye huwe sabhi alarms hata do",
+  "domain": "alarm\r"
+ },
+ {
+  "en": "message my mother , tell her I won ' t be able to make it tomorrow at seven .",
+  "cs": "meri maa ko message karo, use bolo ki kal mai 7 baje nahi aa paonga.",
+  "domain": "messaging\r"
+ },
+ {
+  "en": "how hot is it in Orlando",
+  "cs": "Orlando me kitni garmi hai",
+  "domain": "weather\r"
+ }
+]

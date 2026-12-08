@@ -1,17 +1,23 @@
 import { Link } from 'react-router'
+import { ArrowUpRight } from 'lucide-react'
 
 export default function Nav() {
   return (
     <header className="ix-nav">
-      <Link to="/" aria-label="SevaSetu home">
-        <img src="/logo.png" alt="SevaSetu" />
-      </Link>
-      <nav className="ix-nav-links" aria-label="Primary">
-        <Link to="/projects">Projects</Link>
-        <Link to="/org/post">Post a project</Link>
-        <Link to="/help">Ask for help</Link>
-      </nav>
-      <span className="ix-tag">AI Kaushal 2026</span>
+      <div className="ix-wrap">
+        <Link to="/" className="ix-brand" aria-label="SevaSetu home">
+          <img src="/logo.png" alt="SevaSetu" className="ix-brand-logo" width="163" height="34" />
+        </Link>
+        <nav aria-label="Primary">
+          <a href="#bridge-story">The idea</a>
+          <a href="#projects">Projects</a>
+          <a href="#agents">Agents at work</a>
+          <a href="#how-it-works">How it works</a>
+        </nav>
+        <Link className="ix-nav-cta" to="/login">
+          Enter the demo <ArrowUpRight size={15} />
+        </Link>
+      </div>
     </header>
   )
 }

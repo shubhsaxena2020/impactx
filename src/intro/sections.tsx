@@ -1,297 +1,825 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link } from 'react-router'
-import { animate, AnimatePresence, motion, useMotionValueEvent, useTransform } from 'motion/react'
-import type { MotionValue } from 'motion/react'
-import { AGENTS, clamp01 } from './timeline'
+import {
+  ArrowDown,
+  ArrowRight,
+  BookOpen,
+  BriefcaseBusiness,
+  CalendarDays,
+  Check,
+  CheckCheck,
+  Clock3,
+  FileCheck2,
+  Fingerprint,
+  HeartHandshake,
+  MapPin,
+  QrCode,
+  ShieldCheck,
+  Users,
+  WifiOff,
+} from 'lucide-react'
+import { QRCodeSVG } from 'qrcode.react'
+import { freshState, organisations, projects, volunteers } from '../community/seed'
+import { demoCounts } from './demo'
+import DistrictMap from './DistrictMap'
+import { districts, districtPoints } from './upMap'
+import StepPreview from './StepPreview'
+const AgentConsole = lazy(() => import('./AgentConsole'))
 
-/** Fades a sticky panel in and out against the page progress without scroll-jacking. */
-function Scene({
-  progress,
-  range,
-  height,
-  id,
-  className = '',
+export function Actions() {
+  return (
+    <div className="ix-actions">
+      <Link className="ix-btn ix-primary" to="/volunteer/match">
+        Find a project <ArrowRight size={17} />
+      </Link>
+      <Link className="ix-btn" to="/org/post">
+        Post a project
+      </Link>
+      <Link className="ix-plain-link" to="/help">
+        Ask for help <ArrowRight size={15} />
+      </Link>
+    </div>
+  )
+}
+export function SectionHead({
   label,
+  title,
   children,
 }: {
-  progress: MotionValue<number>
-  range: [number, number, number, number]
-  height: string
-  id: string
-  className?: string
   label: string
-  children: React.ReactNode
+  title: string
+  children?: React.ReactNode
 }) {
-  const opacity = useTransform(progress, range, [0, 1, 1, 0])
-  const y = useTransform(progress, range, [28, 0, 0, -28])
-  const visibility = useTransform(opacity, (v) => (v < 0.02 ? 'hidden' : 'visible'))
   return (
-    <section id={id} className="ix-scene" style={{ height }} aria-label={label}>
-      <motion.div className={`ix-panel ${className}`} style={{ opacity, y, visibility }}>
-        {children}
-      </motion.div>
+    <div className="ix-section-head">
+      <span className="ix-eyebrow">{label}</span>
+      <h2>{title}</h2>
+      {children && <p>{children}</p>}
+    </div>
+  )
+}
+export function Hero() {
+  return (
+    <section id="home" className="ix-hero ix-ocean-window" aria-labelledby="hero-title">
+      <div className="ix-wrap">
+        <div className="ix-hero-copy">
+          <span className="ix-eyebrow">
+            <span className="ix-live-dot" /> Uttar Pradesh first · Youth volunteering
+          </span>
+          <h1 id="hero-title">
+            Your time.
+            <br />
+            Your community.
+            <br />
+            <span className="ix-gradient">Connected.</span>
+          </h1>
+          <p>
+            SevaSetu matches young volunteers with small, local community projects in Uttar Pradesh.
+          </p>
+          <Actions />
+          <div className="ix-hero-note">
+            <ShieldCheck size={16} /> AI suggests. People decide.
+          </div>
+        </div>
+        <div className="ix-hero-bottom">
+          <a href="#problem">
+            <ArrowDown size={17} /> A bridge from intention to action
+          </a>
+          <span>TEAM STRANGERS / UC16</span>
+        </div>
+      </div>
+    </section>
+  )
+}
+export function ProblemSection() {
+  const people = [
+    {
+      icon: BriefcaseBusiness,
+      role: 'THE ORGANISER',
+      place: 'Barabanki',
+      title: '“We have a plan.\nWe need the right people.”',
+      text: 'An SHG digital-literacy camp needs Hindi-speaking helpers and a first-aider. A message in a group chat does not tell you who can cover each shift.',
+      outcome: 'A clear project brief. A balanced team.',
+    },
+    {
+      icon: BookOpen,
+      role: 'THE VOLUNTEER',
+      place: 'Lucknow',
+      title: '“I have Sunday free.\nWhere can I help?”',
+      text: 'A student wants to use their teaching skills nearby. They need a role that fits their languages, travel radius and availability, with a named organisation lead.',
+      outcome: 'A match with reasons. A place to start.',
+    },
+    {
+      icon: HeartHandshake,
+      role: 'THE NEIGHBOUR',
+      place: 'Aligarh',
+      title: '“One small task.\nSomeone I can trust.”',
+      text: 'A senior needs help applying for a pension online. They need a verified adult at a public help desk, without sharing an OTP, password or money.',
+      outcome: 'A safe, small task. A human connection.',
+    },
+  ]
+  return (
+    <section id="problem" className="ix-section ix-solid">
+      <div className="ix-wrap">
+        <SectionHead
+          label="THE DISTANCE WE CLOSE"
+          title="The intent is there. The connection is missing."
+        >
+          Three different starting points. One shared need: a clear way to get useful work done,
+          close to home.
+        </SectionHead>
+        <div className="ix-three-grid">
+          {people.map((p) => (
+            <article className="ix-person" key={p.role}>
+              <div className="ix-card-top">
+                <p.icon size={23} strokeWidth={1.5} />
+                <span>{p.place}, UP</span>
+              </div>
+              <span className="ix-label">{p.role}</span>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+              <div className="ix-person-outcome">
+                <ArrowRight size={15} />
+                {p.outcome}
+              </div>
+            </article>
+          ))}
+        </div>
+        <p className="ix-note ix-problem-note">
+          Illustrative local situations. All people and organisations in this demo are fictional.
+        </p>
+      </div>
     </section>
   )
 }
 
-export function Hero({ progress }: { progress: MotionValue<number> }) {
+const upProjects = projects.filter((p) => districtPoints[p.district])
+export function ProjectsSection() {
+  const [selected, setSelected] = useState('Barabanki')
+  const [showAll, setShowAll] = useState(false)
+  const cards = showAll ? upProjects : upProjects.filter((p) => p.district === selected)
   return (
-    <Scene
-      progress={progress}
-      range={[-0.01, 0, 0.09, 0.17]}
-      height="135vh"
-      id="top"
-      label="Introduction"
-      className="ix-scrim-l"
-    >
-      <div className="ix-col">
-        <p className="ix-eyebrow">Youth volunteering · Uttar Pradesh first</p>
-        <h1 className="ix-h1">
-          Bridge of <span className="ix-grad">service.</span>
-        </h1>
-        <p className="ix-lede">
-          SevaSetu connects young people with small, real community projects near them, matches them
-          with AI agents that explain every choice, and gives them a verified record of the hours
-          they serve.
-        </p>
-        <div className="ix-row">
-          <Link className="ix-btn ix-btn-primary" to="/projects">
-            Find a project
-          </Link>
-          <Link className="ix-btn" to="/org/post">
-            Post a project
-          </Link>
-          <Link className="ix-btn" to="/help">
-            Ask for help
+    <section id="projects" className="ix-section ix-solid ix-projects">
+      <div className="ix-wrap">
+        <div className="ix-heading-row">
+          <SectionHead label="LOCAL WORK, CLEAR PURPOSE" title="Across UP. Close to you.">
+            Reading camps, digital help desks, cleaner ghats. Start with a district, then find a
+            role you can fill.
+          </SectionHead>
+          <Link className="ix-arrow-link" to="/projects">
+            Explore all projects <ArrowRight size={17} />
           </Link>
         </div>
-      </div>
-    </Scene>
-  )
-}
-
-export function UpSection({ progress }: { progress: MotionValue<number> }) {
-  return (
-    <Scene
-      progress={progress}
-      range={[0.15, 0.2, 0.33, 0.39]}
-      height="200vh"
-      id="uttar-pradesh"
-      label="Uttar Pradesh needs you"
-      className="ix-scrim-l"
-    >
-      <div className="ix-col" style={{ maxWidth: '36rem' }}>
-        <p className="ix-eyebrow">75 districts · thousands of small needs</p>
-        <h2 className="ix-h2">
-          Uttar Pradesh <span className="ix-grad">needs you.</span>
-        </h2>
-        <p className="ix-lede">
-          Ghat clean-ups, reading camps, flood relief, digital help desks. Every pin is a real kind
-          of project that an organisation can post and a nearby volunteer can join.
-        </p>
-      </div>
-    </Scene>
-  )
-}
-
-const STEPS = [
-  ['Reading the request', 'Hindi + English understood', '0.4s'],
-  ['Searching 40 open projects', 'within 25 km of Lucknow', '0.2s'],
-  ['Scoring 12 matches', 'skills, languages, time', '0.3s'],
-  ['Checking age and safety rules', '1 needs guardian consent', '0.1s'],
-  ['Top 3 ready', 'you decide, the agent suggests', '0.2s'],
-]
-const AGENT_COL = ['#fc034d', '#4c86f6', '#b426ff', '#ff5a8a', '#48a8f1']
-
-export function AgentsSection({ progress }: { progress: MotionValue<number> }) {
-  const [on, setOn] = useState(0)
-  const [steps, setSteps] = useState(1)
-  useMotionValueEvent(progress, 'change', (p) => {
-    const local = clamp01((p - 0.44) / 0.16)
-    setOn(Math.min(AGENTS.length - 1, Math.floor(local * AGENTS.length)))
-    setSteps(1 + Math.min(STEPS.length - 1, Math.floor(local * STEPS.length)))
-  })
-  return (
-    <Scene
-      progress={progress}
-      range={[0.4, 0.45, 0.59, 0.65]}
-      height="200vh"
-      id="agents"
-      label="Agents at work"
-      className="ix-scrim-l"
-    >
-      <div className="ix-col" style={{ maxWidth: '35rem', gap: 16 }}>
-        <p className="ix-eyebrow">AI suggests · you decide</p>
-        <h2 className="ix-h2">
-          Agents <span className="ix-grad">at work.</span>
-        </h2>
-        <div style={{ display: 'grid', gap: 4 }}>
-          {AGENTS.map((a, i) => (
-            <div
-              key={a.id}
-              className="ix-agent"
-              data-on={i === on}
-              style={{ ['--c' as string]: AGENT_COL[i] }}
-            >
-              <i />
-              <div>
-                <b>{a.name}</b>
-                <p>{a.line}</p>
-              </div>
+        <div className="ix-project-layout">
+          <div className="ix-map-panel">
+            <div className="ix-map-top">
+              <span className="ix-label">UTTAR PRADESH · DEMO PROJECTS</span>
+              <span className="ix-status">
+                <i /> {upProjects.length} projects
+              </span>
             </div>
-          ))}
-        </div>
-        <div className="ix-glass ix-steps" aria-live="off">
-          <AnimatePresence initial={false}>
-            {STEPS.slice(0, steps).map(([t, r, d], i) => (
-              <motion.div
-                key={t}
-                className="ix-step"
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.25 }}
+            <DistrictMap
+              selected={selected}
+              onSelect={(district) => {
+                setSelected(district)
+                setShowAll(false)
+              }}
+            />
+            <div className="ix-map-bottom">
+              <MapPin size={15} />
+              <span>75 real district boundaries. Pins mark seeded project locations.</span>
+            </div>
+            <label className="ix-district-select">
+              Choose a district
+              <select
+                value={selected}
+                onChange={(e) => {
+                  setSelected(e.target.value)
+                  setShowAll(false)
+                }}
               >
-                <em>{i === steps - 1 && steps < STEPS.length ? '›' : '✓'}</em>
-                <span>
-                  {t} <span style={{ opacity: 0.6 }}>· {r}</span>
+                {districts
+                  .map((d) => d.seedName)
+                  .sort()
+                  .map((d) => (
+                    <option key={d}>{d}</option>
+                  ))}
+              </select>
+            </label>
+          </div>
+          <div className="ix-project-list">
+            <div className="ix-project-list-head">
+              <h3>{showAll ? 'UP seed projects' : selected}</h3>
+              <span className="ix-label">
+                {cards.length} {cards.length === 1 ? 'PROJECT' : 'PROJECTS'}
+              </span>
+            </div>
+            {!cards.length && (
+              <div className="ix-map-empty">
+                <MapPin size={28} />
+                <h3>A place for the next project.</h3>
+                <p>No seeded project in {selected} yet. An organisation can post the first one.</p>
+                <Link className="ix-arrow-link" to="/org/post">
+                  Post a project <ArrowRight size={16} />
+                </Link>
+              </div>
+            )}
+            {cards.slice(0, showAll ? 6 : 3).map((p) => (
+              <Link className="ix-project-card" to={`/projects/${p.id}`} key={p.id}>
+                <span className="ix-label">
+                  {p.cause} · {p.mode}
                 </span>
-                <small>{d}</small>
-              </motion.div>
+                <h3>{p.title}</h3>
+                <p>{organisations.find((o) => o.id === p.organisationId)?.name}</p>
+                <div>
+                  <span>
+                    <MapPin size={13} /> {p.district}
+                  </span>
+                  <span>
+                    <Clock3 size={13} /> {p.expectedHours} hours
+                  </span>
+                </div>
+                <div className="ix-project-card-foot">
+                  <span>{p.roles.reduce((n, r) => n + r.count, 0)} places / shift · demo</span>
+                  <ArrowRight size={18} />
+                </div>
+              </Link>
             ))}
-          </AnimatePresence>
+            <button className="ix-text-button" onClick={() => setShowAll(!showAll)}>
+              {showAll ? 'Back to selected district' : 'Browse more UP projects'}{' '}
+              <ArrowRight size={15} />
+            </button>
+          </div>
+        </div>
+        <div className="ix-seed-stats">
+          {Object.entries(demoCounts).map(([key, value]) => (
+            <div key={key}>
+              <strong>{value}</strong>
+              <span>{key}</span>
+            </div>
+          ))}
+          <p>
+            Synthetic demo data.
+            <br />
+            Counts come from the app’s seed catalogue; districts include the three outside UP.
+          </p>
         </div>
       </div>
-    </Scene>
+    </section>
+  )
+}
+export function AgentsSection() {
+  return (
+    <section id="agents" className="ix-section ix-solid">
+      <div className="ix-wrap">
+        <div className="ix-agent-intro">
+          <SectionHead label="OPEN THE BLACK BOX" title="An agent at work. With the working shown.">
+            A plan, deterministic tools, a safety check, then your decision. Switch agents to
+            inspect a real run from the same offline engine used by the app.
+          </SectionHead>
+          <div className="ix-agent-principle">
+            <WifiOff size={23} strokeWidth={1.5} />
+            <b>Offline, and clearly labelled.</b>
+            <p>
+              This preview calls local tools directly. In the app, /api/agent can use an AI
+              provider; the same offline engine takes over when it is unavailable.
+            </p>
+          </div>
+        </div>
+        <Suspense
+          fallback={<div className="ix-console ix-loading">Loading the local agent workbench…</div>}
+        >
+          <AgentConsole />
+        </Suspense>
+      </div>
+    </section>
   )
 }
 
-const HOW = [
-  [
-    '1',
-    'Post',
-    'An organisation describes a project in plain words. The project agent drafts roles, shifts and safety needs.',
-    '#fc034d',
-  ],
-  [
-    '2',
-    'Match & team',
-    'Volunteers are ranked with a score and a reason. The team agent balances groups and flags what a human must decide.',
-    '#b426ff',
-  ],
-  [
-    '3',
-    'Serve & get verified',
-    'Check in on site, the organiser confirms the hours, and a certificate of service with a QR code is issued.',
-    '#4c86f6',
-  ],
-] as const
-
-export function HowSection({ progress }: { progress: MotionValue<number> }) {
+const tracks = [
+  {
+    name: 'Organisation',
+    icon: BriefcaseBusiness,
+    intro: 'Turn a local need into a project people can join.',
+    to: '/org/post',
+    action: 'Start a project',
+    steps: [
+      {
+        title: 'Describe the project',
+        ai: 'Drafts roles, dates, shifts and safety needs.',
+        human: 'You confirm the venue, numbers and assumptions.',
+        icon: BriefcaseBusiness,
+        visual: 'Idea → reviewed brief',
+      },
+      {
+        title: 'Build the team',
+        ai: 'Recommends a team and flags uncovered shifts.',
+        human: 'You confirm invitations. Volunteers accept.',
+        icon: Users,
+        visual: 'Roles + shifts → team',
+      },
+      {
+        title: 'Record attendance',
+        ai: 'Keeps the assigned shift record together.',
+        human: 'You mark attendance and review actual hours.',
+        icon: QrCode,
+        visual: 'Check-in → attendance',
+      },
+      {
+        title: 'Confirm the service',
+        ai: 'Summarises attendance and drafts the report.',
+        human: 'You confirm hours and issue certificates.',
+        icon: FileCheck2,
+        visual: 'Hours → service record',
+      },
+    ],
+  },
+  {
+    name: 'Volunteer',
+    icon: Users,
+    intro: 'Find a useful role that fits your life.',
+    to: '/volunteer/match',
+    action: 'Find my project',
+    steps: [
+      {
+        title: 'Introduce yourself',
+        ai: 'Drafts a profile from your skills and availability.',
+        human: 'You check the profile and complete demo verification.',
+        icon: Fingerprint,
+        visual: 'Skills + time → profile',
+      },
+      {
+        title: 'Compare real matches',
+        ai: 'Scores eligible projects and explains each result.',
+        human: 'You choose a role and shift, then apply.',
+        icon: MapPin,
+        visual: 'Profile → eligible roles',
+      },
+      {
+        title: 'Join the shift',
+        ai: 'Shows the role, time and public meeting point.',
+        human: 'You accept the invite, show up and check in.',
+        icon: CalendarDays,
+        visual: 'Accepted place → check-in',
+      },
+      {
+        title: 'Keep your record',
+        ai: 'Builds a summary from recorded attendance.',
+        human: 'The organisation confirms hours; you keep the certificate.',
+        icon: FileCheck2,
+        visual: 'Attendance → your service',
+      },
+    ],
+  },
+  {
+    name: 'Community member',
+    icon: HeartHandshake,
+    intro: 'Get help with a small task, safely.',
+    to: '/help',
+    action: 'Ask for help',
+    steps: [
+      {
+        title: 'Tell us what you need',
+        ai: 'Turns your words into a small, specific task.',
+        human: 'You review what help is needed and where.',
+        icon: HeartHandshake,
+        visual: 'Your words → a small task',
+      },
+      {
+        title: 'Make a safe plan',
+        ai: 'Suggests a public help desk or online setting.',
+        human: 'You confirm the time. No cash, OTPs or home visits.',
+        icon: ShieldCheck,
+        visual: 'Task → safe setting',
+      },
+      {
+        title: 'Connect with a volunteer',
+        ai: 'Suggests a verified adult in the district, if available.',
+        human: 'You confirm; the volunteer accepts and agrees a time.',
+        icon: Users,
+        visual: 'Confirmed need → accepted help',
+      },
+    ],
+  },
+]
+export function HowSection() {
+  const [tab, setTab] = useState(0)
+  const current = tracks[tab]
   return (
-    <Scene
-      progress={progress}
-      range={[0.63, 0.68, 0.8, 0.86]}
-      height="170vh"
-      id="how-it-works"
-      label="How it works"
-      className="ix-scrim-b"
-    >
-      <div
-        style={{
-          width: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 26,
-          alignSelf: 'flex-end',
-        }}
-      >
-        <h2 className="ix-h2" style={{ fontSize: 'clamp(36px, 5.2vw, 84px)' }}>
-          How it <span className="ix-grad">works.</span>
-        </h2>
-        <div className="ix-steps3">
-          {HOW.map(([n, t, d, c], i) => (
-            <motion.article
-              key={n}
-              className="ix-glass ix-step3"
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: false, amount: 0.3 }}
-              transition={{ duration: 0.5, delay: i * 0.12 }}
+    <section id="how-it-works" className="ix-section ix-solid ix-how">
+      <div className="ix-wrap">
+        <div className="ix-how-heading">
+          <SectionHead label="A CLEAR NEXT STEP FOR EVERYONE" title="How it works.">
+            Choose your starting point. At every step, the assistant does the preparation and a
+            person makes the decision.
+          </SectionHead>
+          <div className="ix-how-promise">
+            <span className="ix-label">ONE SIMPLE HANDOVER</span>
+            <p>
+              <span>AI prepares</span>
+              <ArrowRight size={22} />
+              <strong>You confirm</strong>
+            </p>
+            <span>A draft stays a draft until a person agrees.</span>
+          </div>
+        </div>
+        <div className="ix-role-tabs" role="tablist" aria-label="How it works by role">
+          {tracks.map((t, i) => (
+            <button
+              role="tab"
+              aria-selected={tab === i}
+              id={`role-${i}`}
+              aria-controls="role-track"
+              tabIndex={tab === i ? 0 : -1}
+              key={t.name}
+              onClick={() => setTab(i)}
+              onKeyDown={(e) => {
+                if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+                  e.preventDefault()
+                  const next =
+                    e.key === 'Home'
+                      ? 0
+                      : e.key === 'End'
+                        ? 2
+                        : (i + (e.key === 'ArrowRight' ? 1 : 2)) % 3
+                  setTab(next)
+                  document.getElementById(`role-${next}`)?.focus()
+                }
+              }}
             >
-              <div className="ix-ring" style={{ ['--rc' as string]: c }} aria-hidden="true">
-                {n}
-              </div>
-              <div>
-                <h3>{t}</h3>
-                <p>{d}</p>
-              </div>
-            </motion.article>
+              <t.icon size={18} />
+              {t.name}
+            </button>
+          ))}
+        </div>
+        <div id="role-track" role="tabpanel" aria-labelledby={`role-${tab}`}>
+          <p className="ix-track-intro">{current.intro}</p>
+          <div className="ix-track-grid">
+            {current.steps.map((s, i) => (
+              <article className="ix-track-step" key={s.title}>
+                <span className="ix-step-number">0{i + 1}</span>
+                <div className="ix-step-visual">
+                  <StepPreview role={tab} step={i} />
+                </div>
+                <h3>{s.title}</h3>
+                <p>
+                  <b>AI assists</b>
+                  {s.ai}
+                </p>
+                <p>
+                  <b>People decide</b>
+                  {s.human}
+                </p>
+              </article>
+            ))}
+          </div>
+          <Link className="ix-arrow-link" to={current.to}>
+            {current.action} <ArrowRight size={17} />
+          </Link>
+        </div>
+      </div>
+    </section>
+  )
+}
+export function TrustSection() {
+  const items = [
+    [
+      'Under 18 means extra care',
+      'Youth-safe projects and guardian consent are required. Eligibility checks exclude unsafe placements.',
+    ],
+    [
+      'Restrictions come from organisers',
+      'Women-only roles apply only when explicitly marked. The audience alone never sets the rule.',
+    ],
+    [
+      'Private information stays private',
+      'Masked identity references. No public phone numbers or full IDs. Never share OTPs or passwords.',
+    ],
+    [
+      'People hold the decisions',
+      'AI cannot verify an identity, publish a project, send an invite or invent service hours on its own.',
+    ],
+    [
+      'Small tasks, safe settings',
+      'Community help happens online or at a staffed public place. No home visits or cash handling.',
+    ],
+    [
+      'An honest demo boundary',
+      'Offline results are labelled. Accounts, ID checks, invitations and QR check-in are simulated locally.',
+    ],
+  ]
+  return (
+    <section id="trust" className="ix-section ix-solid">
+      <div className="ix-wrap">
+        <div className="ix-trust-heading">
+          <SectionHead label="TRUST IS PART OF THE WORK" title="Care before convenience.">
+            A useful match must also be a safe one. These rules live in the tools and eligibility
+            checks, as well as in the interface.
+          </SectionHead>
+          <div className="ix-safety-preview">
+            <span className="ix-label">BEFORE A PLACEMENT</span>
+            <h3>
+              <ShieldCheck size={23} /> Eligibility comes first.
+            </h3>
+            <div>
+              <CheckCheck size={16} />
+              <span>Guardian consent + youth-safe project</span>
+            </div>
+            <div>
+              <CheckCheck size={16} />
+              <span>Role restrictions + language + availability</span>
+            </div>
+            <p>Missing a required check? The tools exclude the placement.</p>
+            <span className="ix-status">
+              <i /> People review the eligible options.
+            </span>
+          </div>
+        </div>
+        <div className="ix-trust-grid">
+          {items.map(([title, text]) => (
+            <article key={title}>
+              <CheckCheck size={19} />
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </article>
           ))}
         </div>
       </div>
-    </Scene>
+    </section>
   )
 }
-
-const STATS = [
-  ['Projects posted', 128],
-  ['Youth volunteers', 2450],
-  ['Verified hours', 18640],
-] as const
-
-function Counter({ value, run }: { value: number; run: boolean }) {
-  const [v, setV] = useState(0)
-  useMotionValueEventOnce(run, value, setV)
-  return <>{v.toLocaleString('en-IN')}</>
-}
-function useMotionValueEventOnce(run: boolean, value: number, set: (n: number) => void) {
-  const [done, setDone] = useState(false)
-  if (run && !done) {
-    setDone(true)
-    animate(0, value, { duration: 1.6, ease: 'easeOut', onUpdate: (n) => set(Math.round(n)) })
-  }
-}
-
-export function FinalSection({ progress }: { progress: MotionValue<number> }) {
-  const [run, setRun] = useState(false)
-  useMotionValueEvent(progress, 'change', (p) => setRun((r) => r || p > 0.9))
+export function ServiceSection() {
+  const c = freshState().certificates[0]
+  const volunteer = volunteers.find((v) => v.id === c.volunteerId)!
+  const project = projects.find((p) => p.id === c.projectId)!
+  const organisation = organisations.find((o) => o.id === c.organisationId)!
   return (
-    <Scene
-      progress={progress}
-      range={[0.84, 0.9, 1.1, 1.2]}
-      height="150vh"
-      id="join"
-      label="Join SevaSetu"
-      className="ix-scrim-l"
-    >
-      <div className="ix-col" style={{ maxWidth: '40rem' }}>
-        <p className="ix-eyebrow">Serve · get verified hours</p>
-        <h2 className="ix-h2">
-          Walk the <span className="ix-grad">bridge.</span>
-        </h2>
-        <div className="ix-stats">
-          {STATS.map(([label, n]) => (
-            <div key={label} className="ix-glass ix-stat">
-              <strong>
-                <Counter value={n} run={run} />
-              </strong>
-              <span>{label}</span>
+    <section id="verified-service" className="ix-section ix-solid">
+      <div className="ix-wrap ix-service-layout">
+        <div>
+          <SectionHead label="A RECORD, NOT JUST A THANK YOU" title="Service that can be checked.">
+            Attendance becomes confirmed hours. Confirmed hours become a certificate linked to a
+            public service record.
+          </SectionHead>
+          <p className="ix-body">
+            The QR opens the real verification route in this app. It shows the volunteer, project
+            and issuing organisation without exposing identity documents.
+          </p>
+          <Link className="ix-arrow-link" to={`/verify/${c.id}`}>
+            Open this service record <ArrowRight size={17} />
+          </Link>
+          <p className="ix-note ix-register-note">
+            Synthetic seeded certificate. Verification uses this browser’s local demo register. A
+            production system needs a shared, signed register.
+          </p>
+        </div>
+        <article className="ix-certificate">
+          <div className="ix-cert-top">
+            <span>SevaSetu</span>
+            <span>DEMO RECORD</span>
+          </div>
+          <div className="ix-cert-seal">
+            <FileCheck2 size={29} strokeWidth={1} />
+          </div>
+          <span className="ix-label">CERTIFICATE OF SERVICE</span>
+          <h3>{volunteer.name}</h3>
+          <p>
+            contributed <strong>{c.hours} confirmed service hours</strong>
+          </p>
+          <h4>{project.title}</h4>
+          <p>
+            {organisation.name}
+            <br />
+            {project.district}
+          </p>
+          <div className="ix-cert-bottom">
+            <div>
+              <span className="ix-label">RECORD ID</span>
+              <b>{c.id}</b>
+              <small>Issued {c.issuedAt}</small>
+              <Link to={`/verify/${c.id}`}>
+                Verify record <ArrowRight size={13} />
+              </Link>
+            </div>
+            <QRCodeSVG
+              value={`${location.origin}/verify/${c.id}`}
+              size={88}
+              marginSize={2}
+              title="QR to verify this demo service certificate"
+            />
+          </div>
+        </article>
+      </div>
+    </section>
+  )
+}
+export function OrganisationSection() {
+  return (
+    <section id="organisations" className="ix-section ix-solid">
+      <div className="ix-wrap ix-org-layout">
+        <div>
+          <span className="ix-eyebrow">FOR THE PEOPLE MAKING IT HAPPEN</span>
+          <h2>
+            An NGO. An NSS unit.
+            <br />A youth club.
+            <br />A place to begin.
+          </h2>
+          <p className="ix-body">
+            You know your community. SevaSetu helps turn that knowledge into roles, shifts and a
+            team you can organise.
+          </p>
+          <Link className="ix-btn" to="/org/post">
+            Bring your next project <ArrowRight size={17} />
+          </Link>
+        </div>
+        <div className="ix-org-board">
+          <div className="ix-board-heading">
+            <BriefcaseBusiness size={19} />
+            <b>Your project desk</b>
+            <span className="ix-label">DEMO WORKFLOW</span>
+          </div>
+          {[
+            ['Project brief', 'Roles, languages, venue and safety', 'You publish'],
+            ['Team plan', 'Eligible people, shifts and visible gaps', 'You invite'],
+            ['On the day', 'Check-in and attendance per shift', 'You review'],
+            ['After the work', 'Attendance-derived report and certificates', 'You confirm'],
+          ].map(([title, text, status]) => (
+            <div className="ix-board-row" key={title}>
+              <span className="ix-board-check">
+                <Check size={15} />
+              </span>
+              <div>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </div>
+              <span>{status}</span>
             </div>
           ))}
         </div>
-        <p className="ix-demo">Demo data · not real figures</p>
-        <div className="ix-row">
-          <Link className="ix-btn ix-btn-primary" to="/projects">
-            Find a project
-          </Link>
-          <Link className="ix-btn" to="/org/post">
-            Post a project
-          </Link>
-          <Link className="ix-btn" to="/help">
-            Ask for help
-          </Link>
+      </div>
+    </section>
+  )
+}
+export function ArchitectureSection() {
+  return (
+    <section id="architecture" className="ix-section ix-solid">
+      <div className="ix-wrap">
+        <SectionHead label="UNDER THE SURFACE" title="One system. Decisions you can trace.">
+          The model can help interpret a request. The tools supply projects, eligibility, scores and
+          attendance. A person confirms every action.
+        </SectionHead>
+        <div
+          className="ix-architecture"
+          role="img"
+          aria-label="React interface sends conversation and draft to /api/agent. Agent runs deterministic tools against local demo data. Tool evidence returns to a human confirmation. When AI is unavailable the interface runs the same offline tools."
+        >
+          <div className="ix-arch-node">
+            <span className="ix-label">INTERFACE</span>
+            <h3>React</h3>
+            <p>
+              Conversation +<br />
+              current draft
+            </p>
+          </div>
+          <ArrowRight className="ix-arch-arrow" />
+          <div className="ix-arch-node">
+            <span className="ix-label">ORCHESTRATION</span>
+            <h3>/api/agent</h3>
+            <p>
+              Plan → act → check
+              <br />
+              Provider on the server
+            </p>
+          </div>
+          <ArrowRight className="ix-arch-arrow" />
+          <div className="ix-arch-node">
+            <span className="ix-label">DETERMINISTIC TOOLS</span>
+            <h3>Rules + evidence</h3>
+            <p>
+              Draft · match · team
+              <br />
+              Safety · attendance
+            </p>
+          </div>
+          <ArrowRight className="ix-arch-arrow" />
+          <div className="ix-arch-node">
+            <span className="ix-label">DEMO DATA</span>
+            <h3>Local register</h3>
+            <p>
+              Seed catalogue +<br />
+              browser storage
+            </p>
+          </div>
+        </div>
+        <div className="ix-arch-return">
+          <span>
+            <WifiOff size={17} /> Provider unavailable → labelled offline engine → same tools
+          </span>
+          <span>
+            <Fingerprint size={17} /> Tool evidence → human confirmation
+          </span>
+        </div>
+        <p className="ix-note">
+          The intro runs locally with no external requests. Provider calls, when configured in the
+          working app, stay on the server. The demo is not a production identity or certificate
+          system.
+        </p>
+      </div>
+    </section>
+  )
+}
+export function FaqSection() {
+  const questions = [
+    [
+      'Who can volunteer?',
+      'The app is designed for young people aged 16–29. Under-18 volunteers need guardian consent and a youth-safe project. Individual roles may require volunteers to be 18 or older.',
+    ],
+    [
+      'Does the AI choose my project or team?',
+      'It recommends and explains. Volunteers choose where to apply; organisations confirm places and invitations. No project is published and no hours are issued without human confirmation.',
+    ],
+    [
+      'Are these real projects and volunteers?',
+      'No. The catalogue, organisations, volunteers, verification checks and seeded certificate are synthetic demo data. Project pages and service workflows are functional within this browser.',
+    ],
+    [
+      'What happens when the AI is unavailable?',
+      'The app labels the fallback as an offline demo agent and runs the same deterministic tools. It can still draft, match and check eligibility using the local catalogue.',
+    ],
+    [
+      'How are service hours verified?',
+      'The organiser records attendance for the assigned shift, reviews hours and confirms them before issuing a certificate. Demo QR check-in is simulated. Public verification reads the local browser register.',
+    ],
+    [
+      'Can a community member ask for personal help?',
+      'Yes, for a small task such as using an online form or getting study help. Tasks stay online or at a staffed public place. Volunteers do not handle cash, OTPs, passwords or home visits.',
+    ],
+  ]
+  return (
+    <section id="faq" className="ix-section ix-solid">
+      <div className="ix-wrap ix-faq-layout">
+        <SectionHead label="BEFORE YOU CROSS" title="A few good questions." />
+        <div className="ix-faq-list">
+          {questions.map(([q, a]) => (
+            <details key={q}>
+              <summary>
+                {q}
+                <span aria-hidden="true">+</span>
+              </summary>
+              <p>{a}</p>
+            </details>
+          ))}
         </div>
       </div>
-    </Scene>
+    </section>
+  )
+}
+export function FinalSection() {
+  return (
+    <section id="walk-the-bridge" className="ix-final ix-ocean-window">
+      <div className="ix-wrap">
+        <span className="ix-eyebrow">FROM INTENTION TO ACTION</span>
+        <h2>
+          Walk the <br />
+          bridge.
+        </h2>
+        <p>
+          Bring a few hours, a useful skill,
+          <br />
+          or a small project that needs people.
+        </p>
+        <Actions />
+        <p className="ix-note">A working local demo. A practical idea for communities across UP.</p>
+      </div>
+    </section>
+  )
+}
+export function Footer() {
+  return (
+    <footer className="ix-footer ix-solid">
+      <div className="ix-wrap">
+        <div>
+          <Link className="ix-wordmark" to="/">
+            SevaSetu<span>Bridge of service</span>
+          </Link>
+          <p>
+            Built by team Strangers.
+            <br />
+            AI Kaushal 2026 · IIIT Lucknow · UC16
+          </p>
+        </div>
+        <nav aria-label="Footer">
+          <Link to="/projects">Projects</Link>
+          <Link to="/org/post">For organisations</Link>
+          <Link to="/help">Ask for help</Link>
+          <Link to="/login">Demo accounts</Link>
+        </nav>
+        <span className="ix-note">
+          AI suggests.
+          <br />
+          People decide.
+        </span>
+      </div>
+    </footer>
   )
 }

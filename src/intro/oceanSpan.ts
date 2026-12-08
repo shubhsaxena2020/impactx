@@ -1,8 +1,5 @@
-// @ts-nocheck
-/**
- * Ocean Span, ported from the team's single-file scene (src/intro/vendor/ocean-span.reference.html).
- * The water/sky/bridge/grade code is the original; camera, scroll progress, models and lifecycle are added.
- * One WebGL context hosts everything: sea, bridge, logo, UP map, agent orb, volunteers.
+/** Team Ocean Span v2, bundled and owned by the page. Metres, one WebGL context.
+ * Reference geometry, dusk sky, water, red towers and traffic are preserved.
  */
 import * as THREE from 'three'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
@@ -10,8 +7,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { KEY, PIN_STORIES, pinReveal, smooth, clamp01 } from './timeline'
+import { createVolunteers } from './volunteers'
+import { clamp01, smooth } from './timeline'
+import { explodeAt, bridgeChapter, bridgeCameraAt } from './bridgeMotion'
 
 export interface OceanSpanOptions {
   lowPower?: boolean
@@ -27,6 +25,21 @@ export interface ScreenPoint {
 }
 export interface OceanSpanHandle {
   setProgress(t: number): void
+  setBridgeProgress(t: number, active: boolean): void
+  setReducedMotion(reduced: boolean): void
+  inspect(): {
+    bridge: {
+      progress: number
+      spread: number
+      chapter: number
+      parts: { name: string; position: number[] }[]
+    }
+    volunteers: number[][]
+    visibleVolunteers: number
+    waterSegments: number
+    traffic: number
+    view: number
+  }
   project(anchor: string): ScreenPoint | null
   dispose(): void
   stats(): { fps: number; drawCalls: number; triangles: number }
@@ -37,29 +50,32 @@ export function createOceanSpan(
   opts: OceanSpanOptions = {},
 ): OceanSpanHandle {
   const lowPower = !!opts.lowPower
-  const reduced = !!opts.reducedMotion
-
+  let reduced = !!opts.reducedMotion
   const CFG = {
-    sun: new THREE.Vector3(-0.55, 0.176, -0.85).normalize(),
-    deckTop: 6.0, // world y of the road surface
-    deckWidth: 22,
-    halfLength: 1100, // bridge runs -1100..+1100 on X
-    towerX: [-300, 300],
-    towerTop: 152,
-    cableZ: 9.2,
-    waterSize: 3400,
-    waterSegs: lowPower ? 200 : 420,
-    fogDensity: 0.0013,
-    fogColor: new THREE.Color(0.235, 0.19, 0.172),
+    sun: new THREE.Vector3(-0.8, 0.122, -0.58).normalize(),
+
+    deckTop: 74, // road surface: 70 m clearance + deck structure
+    deckWidth: 45,
+    halfLength: 1781.5, // 770 + 2023 + 770 = 3563 m
+    towerX: [-1011.5, 1011.5],
+    towerTop: 318,
+    cableZ: 19, // 38 m between cable planes at the towers
+    boxGap: 9, // the twin boxes are 9 m apart
+    pierTop: 30, // concrete piers standing proud of the sea
+
+    waterSize: 9000,
+    waterSegs: lowPower ? 180 : 720,
+    fogDensity: 0.00028,
+    fogColor: new THREE.Color(0.52, 0.375, 0.285),
   }
 
   // Gerstner wave bank. Longer waves only here — fine chop is added per-fragment.
   const WAVES = [
-    { dir: [1.0, 0.32], len: 190, amp: 1.55, q: 0.55 },
-    { dir: [0.72, 1.0], len: 104, amp: 0.85, q: 0.5 },
-    { dir: [-0.45, 0.88], len: 58, amp: 0.42, q: 0.5 },
-    { dir: [0.25, -1.0], len: 31, amp: 0.22, q: 0.45 },
-    { dir: [0.92, 0.4], len: 17, amp: 0.11, q: 0.4 },
+    { dir: [1.0, 0.32], len: 240, amp: 2.1, q: 0.55 },
+    { dir: [0.72, 1.0], len: 130, amp: 1.1, q: 0.5 },
+    { dir: [-0.45, 0.88], len: 72, amp: 0.48, q: 0.5 },
+    { dir: [0.25, -1.0], len: 44, amp: 0.22, q: 0.45 },
+    { dir: [0.92, 0.4], len: 29, amp: 0.1, q: 0.4 },
   ].map((w) => {
     const l = Math.hypot(w.dir[0], w.dir[1])
     return { ...w, dx: w.dir[0] / l, dz: w.dir[1] / l }
@@ -67,35 +83,27 @@ export function createOceanSpan(
 
   const HALF_PI = Math.PI / 2
 
-  let renderer
-  try {
-    renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: !lowPower,
-      powerPreference: 'high-performance',
-      stencil: false,
-    })
-  } catch (e) {
-    opts.onError?.(e)
-    throw e
-  }
-  const DPR = Math.min(window.devicePixelRatio || 1, 1.5)
+  /* ═══════════════════════════════════════════════════════════════════
+   1. RENDERER / SCENE / CAMERA
+   ═══════════════════════════════════════════════════════════════════ */
+
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: !lowPower,
+    powerPreference: 'high-performance',
+    stencil: false,
+  })
+  const DPR = Math.min(window.devicePixelRatio || 1, lowPower ? 1 : 1.25)
   renderer.setPixelRatio(DPR)
-  renderer.setSize(window.innerWidth, window.innerHeight, false)
+  renderer.setSize(innerWidth, innerHeight, false)
+  renderer.info.autoReset = false
   renderer.shadowMap.enabled = !lowPower
   renderer.shadowMap.type = THREE.PCFShadowMap
   renderer.toneMapping = THREE.NoToneMapping
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace
-
   const scene = new THREE.Scene()
   scene.fog = new THREE.FogExp2(CFG.fogColor.getHex(), CFG.fogDensity)
-  const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.5, 30000)
-  camera.position.set(95, 28, 210)
-
-  /* ═══════════════════════════════════════════════════════════════════
-   2. SHARED GLSL
-   ═══════════════════════════════════════════════════════════════════ */
-
+  const camera = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, 1, 60000)
   const GLSL_NOISE = /* glsl */ `
   float hash21(vec2 p){
     p = fract(p * vec2(123.34, 456.21));
@@ -153,9 +161,9 @@ export function createOceanSpan(
     vec3 skyBase(vec3 d, out float horizonMask){
       float h = clamp(d.y, -0.25, 1.0);
       float down = clamp(1.0 - h, 0.0, 1.0);
-      vec3 zenith  = vec3(0.045, 0.070, 0.240);
-      vec3 midsky  = vec3(0.200, 0.235, 0.470);
-      vec3 horizon = vec3(0.920, 0.440, 0.360);
+      vec3 zenith  = vec3(0.030, 0.082, 0.205);
+      vec3 midsky  = vec3(0.155, 0.265, 0.440);
+      vec3 horizon = vec3(0.880, 0.500, 0.290);
       float t2 = pow(down, 2.6);
       float t1 = pow(down, 13.0);
       vec3 col = mix(zenith, midsky, t2);
@@ -175,7 +183,7 @@ export function createOceanSpan(
 
       // wide atmospheric scatter around the sun
       col += vec3(1.00, 0.52, 0.26) * pow(cosA, 5.0)  * 0.10;
-      col += vec3(1.00, 0.70, 0.42) * pow(cosA, 42.0) * 0.34;
+      col += vec3(1.00, 0.70, 0.42) * pow(cosA, 42.0) * 0.20;
       // the disc itself
       col += uSunColor * pow(cosA, 2600.0) * 11.0;
 
@@ -194,10 +202,7 @@ export function createOceanSpan(
       vec3 cloudCol  = mix(cloudDark, cloudLit, pow(cosA, 1.6) * 0.9 + 0.16);
       col = mix(col, cloudCol, mask * 0.90);
 
-      // a long low streak of stratus on the water line, sells the scale
-      float streak = smoothstep(0.86, 1.0, fbm(vec2(d.x * 2.4 / max(d.y, 0.02) * 0.05, 3.1)))
-                   * smoothstep(0.0, 0.08, d.y) * smoothstep(0.14, 0.01, d.y);
-      col = mix(col, vec3(0.42, 0.32, 0.29), streak * 0.55);
+      // no land shapes at all on the water line — open ocean, only haze
 
       gl_FragColor = vec4(max(col, 0.0), 1.0);
     }
@@ -210,13 +215,16 @@ export function createOceanSpan(
   scene.add(skyMesh)
 
   /* ── environment map for PBR reflections ─────────────────────────── */
+  let skyEnvironment: THREE.WebGLRenderTarget
   {
     const envScene = new THREE.Scene()
     const envSky = new THREE.Mesh(new THREE.SphereGeometry(10, 48, 32), skyMaterial)
     envScene.add(envSky)
     const pmrem = new THREE.PMREMGenerator(renderer)
     pmrem.compileEquirectangularShader()
-    scene.environment = pmrem.fromScene(envScene, 0, 0.5, 60).texture
+    skyEnvironment = pmrem.fromScene(envScene, 0, 0.5, 60)
+    scene.environment = skyEnvironment.texture
+    envSky.geometry.dispose()
     scene.environmentIntensity = 0.85
     pmrem.dispose()
   }
@@ -226,17 +234,17 @@ export function createOceanSpan(
    ═══════════════════════════════════════════════════════════════════ */
 
   const sun = new THREE.DirectionalLight(0xffb277, 3.5)
-  sun.position.copy(CFG.sun).multiplyScalar(1200)
-  sun.castShadow = true
-  sun.shadow.mapSize.set(lowPower ? 1024 : 2048, lowPower ? 1024 : 2048)
-  sun.shadow.camera.near = 100
-  sun.shadow.camera.far = 3200
-  sun.shadow.camera.left = -420
-  sun.shadow.camera.right = 420
-  sun.shadow.camera.top = 260
-  sun.shadow.camera.bottom = -120
-  sun.shadow.bias = -0.0006
-  sun.shadow.normalBias = 0.6
+  sun.position.copy(CFG.sun).multiplyScalar(3000)
+  sun.castShadow = !lowPower
+  sun.shadow.mapSize.set(2048, 2048)
+  sun.shadow.camera.near = 400
+  sun.shadow.camera.far = 7000
+  sun.shadow.camera.left = -1250
+  sun.shadow.camera.right = 1250
+  sun.shadow.camera.top = 700
+  sun.shadow.camera.bottom = -260
+  sun.shadow.bias = -0.0012
+  sun.shadow.normalBias = 2.5
   scene.add(sun)
   scene.add(sun.target)
 
@@ -302,9 +310,9 @@ export function createOceanSpan(
 
     const cv = document.createElement('canvas')
     cv.width = cv.height = S
-    const ctx = cv.getContext('2d')
+    const ctx = cv.getContext('2d')!
     const img = ctx.createImageData(S, S)
-    const at = (x, y) => height[((y + S) % S) * S + ((x + S) % S)]
+    const at = (x: number, y: number) => height[((y + S) % S) * S + ((x + S) % S)]
     const STRENGTH = 30
 
     for (let y = 0; y < S; y++) {
@@ -349,9 +357,9 @@ export function createOceanSpan(
     uTexMatrix: { value: new THREE.Matrix4() },
     uFogColor: { value: CFG.fogColor.clone() },
     uFogDensity: { value: CFG.fogDensity },
-    uDeepColor: { value: new THREE.Color(0.006, 0.03, 0.043) },
-    uShallowColor: { value: new THREE.Color(0.03, 0.098, 0.112) },
-    uBridge: { value: new THREE.Vector4(CFG.halfLength, CFG.deckWidth * 0.5, CFG.deckTop, 0) },
+    uDeepColor: { value: new THREE.Color(0.005, 0.024, 0.034) },
+    uShallowColor: { value: new THREE.Color(0.022, 0.066, 0.078) },
+    uPiers: { value: [new THREE.Vector2(CFG.towerX[0], 0), new THREE.Vector2(CFG.towerX[1], 0)] },
   }
 
   const waterMaterial = new THREE.ShaderMaterial({
@@ -418,7 +426,7 @@ export function createOceanSpan(
     uniform float uFogDensity;
     uniform vec3  uDeepColor;
     uniform vec3  uShallowColor;
-    uniform vec4  uBridge;      // halfLength, halfWidth, deckTop
+    uniform vec2  uPiers[2];    // pier positions in the xz plane
 
     varying vec3  vWorld;
     varying vec3  vNormalW;
@@ -431,8 +439,12 @@ export function createOceanSpan(
     vec2 sampleSlope(vec2 p, float scale, vec2 drift, float rot){
       float c = cos(rot), s = sin(rot);
       vec2 q = vec2(p.x * c - p.y * s, p.x * s + p.y * c);
-      vec3 n = texture2D(tNormal, q * scale + drift).xyz * 2.0 - 1.0;
-      return n.xy / max(n.z, 0.28);
+      vec2 uv = q * scale + drift;
+      // domain warp in UV space — this is what actually breaks the tile lattice
+      uv += 0.075 * vec2(sin(uv.y * 5.7 + drift.x * 11.0),
+                         cos(uv.x * 4.9 - drift.y * 9.0));
+      vec3 n = texture2D(tNormal, uv).xyz * 2.0 - 1.0;
+      return n.xy / max(n.z, 0.32);
     }
 
     void main(){
@@ -444,18 +456,22 @@ export function createOceanSpan(
 
       // ---- layered wave normals ----
       vec2 slope = vec2(0.0);
-      slope += sampleSlope(vWorld.xz, 0.0040, vec2( uTime * 0.0055,  uTime * 0.0021), 0.00) * 0.90;
-      slope += sampleSlope(vWorld.xz, 0.0105, vec2(-uTime * 0.0120,  uTime * 0.0075), 1.15) * 0.62 * detailFade;
-      slope += sampleSlope(vWorld.xz, 0.0280, vec2( uTime * 0.0250, -uTime * 0.0160), 2.40) * 0.36 * detailFade;
-      slope += sampleSlope(vWorld.xz, 0.0700, vec2(-uTime * 0.0480, -uTime * 0.0310), 0.62) * 0.18 * fineFade;
+      // Energy is deliberately weighted toward the small scales: a dominant
+      // low-frequency octave reads as soft "blobs" instead of chop.
+      slope += sampleSlope(vWorld.xz, 0.0024, vec2( uTime * 0.0042,  uTime * 0.0016), 0.00) * 0.14;
+      slope += sampleSlope(vWorld.xz, 0.0063, vec2(-uTime * 0.0090,  uTime * 0.0058), 1.15) * 0.46 * detailFade;
+      slope += sampleSlope(vWorld.xz, 0.0165, vec2( uTime * 0.0190, -uTime * 0.0120), 2.40) * 0.48 * detailFade;
+      slope += sampleSlope(vWorld.xz, 0.0420, vec2(-uTime * 0.0360, -uTime * 0.0230), 0.62) * 0.38 * fineFade;
+      slope += sampleSlope(vWorld.xz, 0.1050, vec2( uTime * 0.0700,  uTime * 0.0410), 1.90) * 0.22 * fineFade;
       slope.x *= 1.14;        // stretch the chop across the wind
 
       vec3 N = normalize(vNormalW);
-      vec3 Nw = normalize(vec3(N.x - slope.x * 0.40, N.y, N.z - slope.y * 0.40));
+      slope = clamp(slope, -1.6, 1.6);              // no runaway facets
+      vec3 Nw = normalize(vec3(N.x - slope.x * 0.22, N.y, N.z - slope.y * 0.22));
 
       // ---- planar reflection: distorted, and vertically smeared as it recedes ----
       vec2 ruv = vReflectUv.xy / max(vReflectUv.w, 0.0001);
-      vec2 distort = vec2(Nw.x, Nw.z) * (0.030 / (1.0 + dist * 0.007));
+      vec2 distort = vec2(Nw.x, Nw.z) * (0.014 / (1.0 + dist * 0.007));
       float smear = 0.0006 + 0.0022 / (1.0 + dist * 0.015);
       vec3 refl = texture2D(tReflect, clamp(ruv + distort * 1.0, vec2(0.001), vec2(0.999))).rgb * 0.5
                 + texture2D(tReflect, clamp(ruv + distort * 1.7 + vec2(0.0,  smear), vec2(0.001), vec2(0.999))).rgb * 0.25
@@ -463,9 +479,9 @@ export function createOceanSpan(
 
       // ---- water body ----
       float crest = smoothstep(-1.5, 2.5, vHeight);
-      vec3 body = mix(uDeepColor, uShallowColor, crest * 0.55);
+      vec3 body = mix(uDeepColor, uShallowColor, crest * 0.28);
       float back = pow(max(dot(V, -uSunDir), 0.0), 3.0);
-      body += vec3(0.030, 0.140, 0.115) * back * smoothstep(0.1, 1.7, vHeight);
+      body += vec3(0.025, 0.065, 0.060) * back * smoothstep(0.1, 1.7, vHeight);
 
       float ndv  = clamp(dot(Nw, V), 0.0, 1.0);
       float fres = clamp(0.035 + 0.965 * pow(1.0 - ndv, 5.0), 0.0, 1.0);
@@ -479,25 +495,29 @@ export function createOceanSpan(
       float ndh = max(dot(Nw, H), 0.0);
       float rough = mix(2600.0, 320.0, clamp(dist / 1400.0, 0.0, 1.0));
       float facetGate = smoothstep(0.18, 0.72, fbm(vWorld.xz * 0.021 + vec2(uTime * 0.02, 0.0)));
-      float glint = pow(ndh, rough) * mix(9.0, 3.0, clamp(dist / 900.0, 0.0, 1.0)) * (0.45 + 0.85 * facetGate)
-                  + pow(ndh, 220.0) * 0.55
-                  + pow(ndh, 26.0) * 0.05;
+      float glint = pow(ndh, rough) * mix(5.5, 2.2, clamp(dist / 900.0, 0.0, 1.0)) * (0.45 + 0.85 * facetGate)
+                  + pow(ndh, 220.0) * 0.38
+                  + pow(ndh, 26.0) * 0.045;
       col += uSunColor * glint;
 
       // ---- foam ----
-      float fn = fbm(vWorld.xz * 0.85 + vec2(uTime * 0.05, -uTime * 0.03));
-      float crestFoam = smoothstep(1.60, 2.55, vHeight) * smoothstep(0.45, 0.85, fn);
+      vec2 warp = vec2(fbm(vWorld.xz * 0.013), fbm(vWorld.zx * 0.019 + 7.0));
+      float fn = fbm(vWorld.xz * 0.047 + warp * 2.7 + vec2(uTime * 0.023, -uTime * 0.017));
+      float aa = max(fwidth(vHeight) * 1.8, 0.38);
+      float crestFoam = smoothstep(1.9 - aa, 3.0 + aa, vHeight) * smoothstep(0.3, 0.88, fn);
 
-      float bx = abs(vWorld.x) - uBridge.x;
-      float bz = abs(vWorld.z) - uBridge.y;
-      float outside = max(bx, bz);
-      float hull = smoothstep(11.0, 0.0, outside) * smoothstep(0.0, 3.0, outside)
-                 * smoothstep(0.32, 0.80, fbm(vWorld.xz * 1.6 - uTime * 0.12));
-      float foam = clamp(crestFoam * 0.55 + hull * 0.9, 0.0, 1.0);
-      col = mix(col, vec3(0.52, 0.57, 0.60), foam);
-
-      // contact darkening directly under the deck
-      col *= mix(1.0, 0.76, smoothstep(7.0, 0.0, outside) * 0.9);
+      // churn and foam where the two piers meet the sea
+      float pierFoam = 0.0;
+      float pierShade = 0.0;
+      for (int i = 0; i < 2; i++) {
+        float d = length(vWorld.xz - uPiers[i]);
+        pierFoam += smoothstep(58.0, 30.0, d) * smoothstep(12.0, 32.0, d)
+                  * (0.45 + 0.55 * fbm(vWorld.xz * 0.09 + uTime * 0.15));
+        pierShade += smoothstep(150.0, 24.0, d);
+      }
+      float foam = clamp(crestFoam * 0.16 + pierFoam * 0.24, 0.0, 1.0);
+      col = mix(col, col * 1.14 + vec3(0.035, 0.045, 0.047), foam);
+      col *= mix(1.0, 0.80, clamp(pierShade, 0.0, 1.0) * 0.7);
 
       // ---- distance fog, matched to the sky haze ----
       float f = 1.0 - exp(-pow(dist * uFogDensity, 2.0));
@@ -561,124 +581,176 @@ export function createOceanSpan(
   }
 
   /* ═══════════════════════════════════════════════════════════════════
-   6. MATERIALS
-   ═══════════════════════════════════════════════════════════════════ */
-
-  function asphaltTexture() {
-    const S = 512
-    const cv = document.createElement('canvas')
-    cv.width = S
-    cv.height = S * 2
-    const g = cv.getContext('2d')
-    g.fillStyle = '#2a2b2e'
-    g.fillRect(0, 0, cv.width, cv.height)
-
-    // aggregate speckle
-    const img = g.getImageData(0, 0, cv.width, cv.height)
-    const d = img.data
-    for (let i = 0; i < d.length; i += 4) {
-      const n = (Math.random() - 0.5) * 46
-      d[i] = Math.max(0, Math.min(255, d[i] + n))
-      d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + n))
-      d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + n * 0.9))
-    }
-    g.putImageData(img, 0, 0)
-
-    // faint longitudinal wear
-    for (let i = 0; i < 26; i++) {
-      g.globalAlpha = 0.05 + Math.random() * 0.06
-      g.fillStyle = Math.random() > 0.5 ? '#3a3b3f' : '#232427'
-      g.fillRect(Math.random() * cv.width, 0, 2 + Math.random() * 9, cv.height)
-    }
-    g.globalAlpha = 1
-
-    // markings: centre dashes + lane lines + edge lines
-    const paint = '#d9d6c8'
-    g.fillStyle = paint
-    // centre dash
-    g.fillRect(cv.width * 0.5 - 4, cv.height * 0.04, 8, cv.height * 0.44)
-    // lane divisions
-    g.globalAlpha = 0.75
-    g.fillRect(cv.width * 0.25 - 3, 0, 6, cv.height)
-    g.fillRect(cv.width * 0.75 - 3, 0, 6, cv.height)
-    g.globalAlpha = 1
-    // outer edge lines
-    g.fillRect(cv.width * 0.035, 0, 7, cv.height)
-    g.fillRect(cv.width * 0.965 - 7, 0, 7, cv.height)
-
-    const tex = new THREE.CanvasTexture(cv)
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping
-    tex.anisotropy = renderer.capabilities.getMaxAnisotropy()
-    tex.colorSpace = THREE.SRGBColorSpace
-    tex.repeat.set(1, 56)
-    tex.rotation = 0
-    return tex
-  }
-
-  const MAT = {
-    deck: new THREE.MeshStandardMaterial({
-      color: 0x9a9c9f,
-      roughness: 0.78,
-      metalness: 0.12,
-      envMapIntensity: 0.7,
-    }),
-    road: new THREE.MeshStandardMaterial({
-      map: asphaltTexture(),
-      roughness: 0.92,
-      metalness: 0.0,
-      envMapIntensity: 0.35,
-    }),
-    steel: new THREE.MeshStandardMaterial({
-      color: 0xb4432f,
-      roughness: 0.52,
-      metalness: 0.55,
-      envMapIntensity: 0.9,
-    }),
-    steelDark: new THREE.MeshStandardMaterial({
-      color: 0x40474d,
-      roughness: 0.45,
-      metalness: 0.72,
-      envMapIntensity: 1.0,
-    }),
-    cable: new THREE.MeshStandardMaterial({
-      color: 0x6d757c,
-      roughness: 0.42,
-      metalness: 0.85,
-      envMapIntensity: 1.1,
-    }),
-    concrete: new THREE.MeshStandardMaterial({
-      color: 0xb9b6ad,
-      roughness: 0.88,
-      metalness: 0.04,
-      envMapIntensity: 0.55,
-    }),
-    lamp: new THREE.MeshBasicMaterial({ color: 0xffd9a0 }),
-  }
-
-  /* ═══════════════════════════════════════════════════════════════════
-   7. THE BRIDGE
+   7. THE BRIDGE — 1915 Çanakkale proportions, built as addressable
+      assemblies so the scroll sequence can take it apart.
    ═══════════════════════════════════════════════════════════════════ */
 
   const bridge = new THREE.Group()
   scene.add(bridge)
 
-  const L = CFG.halfLength
-  const W = CFG.deckWidth
+  const L = CFG.halfLength // 1781.5
+  const HW = CFG.deckWidth / 2 // 22.5
+  const TX = CFG.towerX[1] // 1011.5
+  const SADDLE = CFG.towerTop + 2 // cable seat height
 
-  /* ── 7a. deck: extruded cross-section ────────────────────────────── */
+  const PARTS: THREE.Group[] = []
+  function makePart(name: string, explode: [number, number, number]) {
+    const g = new THREE.Group()
+    g.name = name
+    g.userData.explode = new THREE.Vector3(explode[0], explode[1], explode[2])
+    g.userData.base = new THREE.Vector3()
+    bridge.add(g)
+    PARTS.push(g)
+    return g
+  }
+
+  /* ── painted tower livery: the red / white banding ───────────────── */
+  function towerBandTexture() {
+    const cv = document.createElement('canvas')
+    cv.width = 8
+    cv.height = 1024
+    const g = cv.getContext('2d')!
+    const bands = 9
+    for (let i = 0; i < bands; i++) {
+      g.fillStyle = i % 2 === 0 ? '#b83226' : '#e8e4d9'
+      g.fillRect(0, (i / bands) * 1024, 8, 1024 / bands + 1)
+    }
+    const t = new THREE.CanvasTexture(cv)
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping
+    t.colorSpace = THREE.SRGBColorSpace
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy()
+    return t
+  }
+
+  /* ── road: six lanes, median, shoulders ──────────────────────────── */
+  function asphaltTexture() {
+    const W2 = 512,
+      H2 = 1024 // u = across 42 m, v = 40 m of length
+    const cv = document.createElement('canvas')
+    cv.width = W2
+    cv.height = H2
+    const g = cv.getContext('2d')!
+    g.fillStyle = '#2b2c30'
+    g.fillRect(0, 0, W2, H2)
+
+    const img = g.getImageData(0, 0, W2, H2)
+    const d = img.data
+    for (let i = 0; i < d.length; i += 4) {
+      const n = (Math.random() - 0.5) * 40
+      d[i] += n
+      d[i + 1] += n
+      d[i + 2] += n * 0.92
+    }
+    g.putImageData(img, 0, 0)
+
+    const px = W2 / 42 // pixels per metre across
+    const m2x = (m: number) => (m + 21) * px
+
+    // shoulders get a slightly lighter, smoother surface
+    g.fillStyle = '#34353a'
+    g.fillRect(0, 0, m2x(-11.2), H2)
+    g.fillRect(m2x(11.2), 0, W2 - m2x(11.2), H2)
+
+    const paint = (m: number, w: number, dashed: boolean) => {
+      g.fillStyle = 'rgba(232,229,214,0.92)'
+      if (!dashed) {
+        g.fillRect(m2x(m) - w / 2, 0, w, H2)
+        return
+      }
+      const dash = H2 * 0.15,
+        gap = H2 * 0.22
+      for (let y = 0; y < H2; y += dash + gap) g.fillRect(m2x(m) - w / 2, y, w, dash)
+    }
+
+    paint(-0.9, 4, false) // median edge lines
+    paint(0.9, 4, false)
+    for (const m of [-4.4, -7.9, 4.4, 7.9]) paint(m, 3, true) // lane divisions
+    paint(-11.4, 5, false) // outer edge lines
+    paint(11.4, 5, false)
+
+    const tex = new THREE.CanvasTexture(cv)
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping
+    tex.colorSpace = THREE.SRGBColorSpace
+    tex.anisotropy = renderer.capabilities.getMaxAnisotropy()
+    tex.repeat.set(1, Math.round((L * 2) / 40))
+    return tex
+  }
+
+  /* ── materials ───────────────────────────────────────────────────── */
+  const MAT = {
+    deckSteel: new THREE.MeshStandardMaterial({
+      color: 0x9fa4a8,
+      roughness: 0.62,
+      metalness: 0.55,
+      envMapIntensity: 0.9,
+    }),
+    road: new THREE.MeshStandardMaterial({
+      map: asphaltTexture(),
+      roughness: 0.94,
+      metalness: 0.0,
+      envMapIntensity: 0.3,
+    }),
+    tower: new THREE.MeshStandardMaterial({
+      map: towerBandTexture(),
+      roughness: 0.55,
+      metalness: 0.25,
+      envMapIntensity: 0.85,
+    }),
+    towerRed: new THREE.MeshStandardMaterial({
+      color: 0xb83226,
+      roughness: 0.55,
+      metalness: 0.3,
+      envMapIntensity: 0.8,
+    }),
+    cable: new THREE.MeshStandardMaterial({
+      color: 0x7d848a,
+      roughness: 0.42,
+      metalness: 0.85,
+      envMapIntensity: 1.1,
+    }),
+    concrete: new THREE.MeshStandardMaterial({
+      color: 0xb5b2a8,
+      roughness: 0.92,
+      metalness: 0.03,
+      envMapIntensity: 0.5,
+    }),
+    barrier: new THREE.MeshStandardMaterial({
+      color: 0xc8c5bb,
+      roughness: 0.88,
+      metalness: 0.05,
+      envMapIntensity: 0.5,
+    }),
+    rail: new THREE.MeshStandardMaterial({
+      color: 0x555b60,
+      roughness: 0.45,
+      metalness: 0.8,
+      envMapIntensity: 1.0,
+    }),
+    lamp: new THREE.MeshBasicMaterial({ color: 0xffdca8 }),
+    carBody: new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.35,
+      metalness: 0.55,
+      envMapIntensity: 1.2,
+    }),
+    carDark: new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.55, metalness: 0.4 }),
+    headlight: new THREE.MeshBasicMaterial({ color: 0xfff3d6 }),
+    taillight: new THREE.MeshBasicMaterial({ color: 0xff2b18 }),
+  }
+
+  /* ── 7a. deck slab + parapets ────────────────────────────────────── */
+  const partDeck = makePart('deck', [0, 0, 0])
   {
     const s = new THREE.Shape()
-    const hw = W / 2 // 13
-    const rw = hw - 1.6 // road half width
-    s.moveTo(-hw, -3.0)
-    s.lineTo(-hw, 0.95)
-    s.lineTo(-rw, 0.95)
-    s.lineTo(-rw, 0.0)
-    s.lineTo(rw, 0.0)
-    s.lineTo(rw, 0.95)
-    s.lineTo(hw, 0.95)
-    s.lineTo(hw, -3.0)
-    s.lineTo(-hw, -3.0)
+    s.moveTo(-HW, -1.3)
+    s.lineTo(-HW, 1.5)
+    s.lineTo(-HW + 1.3, 1.5)
+    s.lineTo(-HW + 1.3, 0)
+    s.lineTo(HW - 1.3, 0)
+    s.lineTo(HW - 1.3, 1.5)
+    s.lineTo(HW, 1.5)
+    s.lineTo(HW, -1.3)
+    s.lineTo(-HW, -1.3)
 
     const geo = new THREE.ExtrudeGeometry(s, {
       depth: L * 2,
@@ -690,115 +762,125 @@ export function createOceanSpan(
     geo.rotateY(HALF_PI)
     geo.computeVertexNormals()
 
-    const deck = new THREE.Mesh(geo, MAT.deck)
+    const deck = new THREE.Mesh(geo, MAT.deckSteel)
     deck.position.y = CFG.deckTop
     deck.castShadow = true
     deck.receiveShadow = true
-    bridge.add(deck)
+    partDeck.add(deck)
   }
 
-  /* ── 7b. road surface ────────────────────────────────────────────── */
+  /* ── 7b. road surface + median barrier ───────────────────────────── */
+  const partRoad = makePart('road', [0, 70, 0])
   {
-    const roadW = W - 3.2
-    const g = new THREE.PlaneGeometry(roadW, L * 2, 1, 1)
+    const g = new THREE.PlaneGeometry(42, L * 2, 1, 1)
     g.rotateX(-HALF_PI)
     g.rotateY(HALF_PI)
     const road = new THREE.Mesh(g, MAT.road)
-    road.position.y = CFG.deckTop + 0.015
+    road.position.y = CFG.deckTop + 0.02
     road.receiveShadow = true
-    bridge.add(road)
+    partRoad.add(road)
+
+    const median = new THREE.Mesh(new THREE.BoxGeometry(L * 2, 0.95, 1.1), MAT.barrier)
+    median.position.set(0, CFG.deckTop + 0.5, 0)
+    median.castShadow = true
+    partRoad.add(median)
   }
 
-  /* ── 7c. under-deck girders & cross bracing ──────────────────────── */
+  /* ── 7c. twin box girder + cross bracing ─────────────────────────── */
+  const partGirders = makePart('girders', [0, -52, 0])
   {
-    const girders = []
-    for (const gz of [-8.5, -3.2, 3.2, 8.5]) {
-      const g = new THREE.BoxGeometry(L * 2, 1.5, 1.1)
-      g.translate(0, CFG.deckTop - 3.7, gz)
-      girders.push(g)
+    const boxes = []
+    const boxZ = CFG.boxGap / 2 + 5.5 // 4.5 + 5.5 = 10
+    for (const sgn of [-1, 1]) {
+      const b = new THREE.BoxGeometry(L * 2, 6.2, 11)
+      b.translate(0, CFG.deckTop - 4.4, sgn * boxZ)
+      boxes.push(b)
     }
-    const gGeo = mergeGeometries(girders)
-    const gm = new THREE.Mesh(gGeo, MAT.steelDark)
+    const gm = new THREE.Mesh(mergeGeometries(boxes), MAT.deckSteel)
     gm.castShadow = true
-    bridge.add(gm)
+    gm.receiveShadow = true
+    partGirders.add(gm)
 
-    const braceCount = Math.floor((L * 2) / 16)
-    const braceGeo = new THREE.BoxGeometry(1.0, 1.05, 17.2)
-    const braces = new THREE.InstancedMesh(braceGeo, MAT.steelDark, braceCount)
+    const braceCount = Math.floor((L * 2) / 26)
+    const braces = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(1.6, 2.6, 9.2),
+      MAT.deckSteel,
+      braceCount,
+    )
     const m = new THREE.Matrix4()
     for (let i = 0; i < braceCount; i++) {
-      m.makeTranslation(-L + 8 + i * 16, CFG.deckTop - 4.1, 0)
+      m.makeTranslation(-L + 13 + i * 26, CFG.deckTop - 5.2, 0)
       braces.setMatrixAt(i, m)
     }
     braces.instanceMatrix.needsUpdate = true
     braces.castShadow = true
-    bridge.add(braces)
+    partGirders.add(braces)
   }
 
-  /* ── 7d. railings ────────────────────────────────────────────────── */
+  /* ── 7d. parapet railings ────────────────────────────────────────── */
+  const partRailL = makePart('railL', [0, 140, -60])
+  const partRailR = makePart('railR', [0, 140, 60])
   {
-    const railY = CFG.deckTop + 0.95
-    const postGeo = new THREE.BoxGeometry(0.16, 1.5, 0.16)
-    postGeo.translate(0, 0.75, 0)
-    const perSide = Math.floor((L * 2) / 3.2)
-    const posts = new THREE.InstancedMesh(postGeo, MAT.steelDark, perSide * 2)
-    const m = new THREE.Matrix4()
-    let n = 0
-    for (const sgn of [-1, 1]) {
-      for (let i = 0; i < perSide; i++) {
-        m.makeTranslation(-L + 2 + i * 3.2, railY, sgn * (W / 2 - 0.35))
-        posts.setMatrixAt(n++, m)
+    const railY = CFG.deckTop + 1.5
+    for (const [sgn, part] of [
+      [-1, partRailL],
+      [1, partRailR],
+    ] as [number, THREE.Group][]) {
+      const posts = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 1.5, 0.22), MAT.rail, 220)
+      const m = new THREE.Matrix4()
+      const step = (L * 2) / 220
+      for (let i = 0; i < 220; i++) {
+        m.makeTranslation(-L + i * step, railY + 0.75, sgn * (HW - 1.9))
+        posts.setMatrixAt(i, m)
       }
-    }
-    posts.instanceMatrix.needsUpdate = true
-    bridge.add(posts)
+      posts.instanceMatrix.needsUpdate = true
+      part.add(posts)
 
-    for (const sgn of [-1, 1]) {
-      for (const yy of [1.42, 0.95, 0.48]) {
-        const r = new THREE.Mesh(new THREE.BoxGeometry(L * 2, 0.11, 0.11), MAT.steelDark)
-        r.position.set(0, railY + yy, sgn * (W / 2 - 0.35))
-        bridge.add(r)
+      for (const yy of [1.45, 1.0, 0.55]) {
+        const r = new THREE.Mesh(new THREE.BoxGeometry(L * 2, 0.16, 0.16), MAT.rail)
+        r.position.set(0, railY + yy, sgn * (HW - 1.9))
+        part.add(r)
       }
     }
   }
 
-  /* ── 7e. street lamps ────────────────────────────────────────────── */
+  /* ── 7e. lamp columns ────────────────────────────────────────────── */
+  const partLamps = makePart('lamps', [0, 196, 0])
   {
     const parts = []
-    const post = new THREE.CylinderGeometry(0.16, 0.26, 10, 10)
-    post.translate(0, 5, 0)
+    const post = new THREE.CylinderGeometry(0.22, 0.36, 13, 8)
+    post.translate(0, 6.5, 0)
     parts.push(post)
-    const arm = new THREE.BoxGeometry(3.4, 0.24, 0.24)
-    arm.translate(1.7, 10.05, 0)
+    const arm = new THREE.BoxGeometry(4.2, 0.3, 0.3)
+    arm.translate(2.1, 13, 0)
     parts.push(arm)
-    const head = new THREE.BoxGeometry(1.5, 0.26, 0.85)
-    head.translate(3.1, 9.9, 0)
+    const head = new THREE.BoxGeometry(1.9, 0.3, 1.0)
+    head.translate(3.9, 12.8, 0)
     parts.push(head)
 
     const lampGeo = mergeGeometries(parts)
-    const spacing = 46
-    const perSide = Math.floor((L * 2) / spacing) - 1
-    const lamps = new THREE.InstancedMesh(lampGeo, MAT.steelDark, perSide * 2)
+    const spacing = 54
+    const perSide = Math.floor((L * 2) / spacing)
+    const lamps = new THREE.InstancedMesh(lampGeo, MAT.rail, perSide * 2)
     const lens = new THREE.InstancedMesh(
-      new THREE.BoxGeometry(1.25, 0.09, 0.66),
+      new THREE.BoxGeometry(1.6, 0.12, 0.8),
       MAT.lamp,
       perSide * 2,
     )
-    const m = new THREE.Matrix4()
-    const q = new THREE.Quaternion()
-    const v = new THREE.Vector3()
-    const sc = new THREE.Vector3(1, 1, 1)
+    const m = new THREE.Matrix4(),
+      q = new THREE.Quaternion(),
+      v = new THREE.Vector3(),
+      sc = new THREE.Vector3(1, 1, 1)
     let n = 0
     for (const sgn of [-1, 1]) {
       for (let i = 0; i < perSide; i++) {
-        const lx = -L + spacing * (i + 1)
-        const lz = sgn * (W / 2 - 0.6)
+        const lx = -L + spacing * (i + 0.5)
+        const lz = sgn * (HW - 1.1)
         q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), sgn > 0 ? Math.PI : 0)
-        v.set(lx, CFG.deckTop + 0.95, lz)
+        v.set(lx, CFG.deckTop + 1.5, lz)
         m.compose(v, q, sc)
         lamps.setMatrixAt(n, m)
-        q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), sgn > 0 ? Math.PI : 0)
-        v.set(lx - sgn * 3.1, CFG.deckTop + 10.72, lz)
+        v.set(lx - sgn * 3.9, CFG.deckTop + 14.3, lz)
         m.compose(v, q, sc)
         lens.setMatrixAt(n, m)
         n++
@@ -806,145 +888,392 @@ export function createOceanSpan(
     }
     lamps.instanceMatrix.needsUpdate = true
     lens.instanceMatrix.needsUpdate = true
-    bridge.add(lamps, lens)
+    partLamps.add(lamps, lens)
   }
 
-  /* ── 7f. towers ──────────────────────────────────────────────────── */
-  function buildTower(x0) {
+  /* ── 7f. pylons: two tapered legs, cross beams, cable saddles ────── */
+  function buildTower() {
     const g = new THREE.Group()
-    const baseY = -14
-    const topY = CFG.towerTop
-    const h = topY - baseY
-    const lean = (2.2 * Math.PI) / 180
+    const baseY = CFG.pierTop
+    const h = CFG.towerTop - baseY
 
     for (const sgn of [-1, 1]) {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 2.9, h, 4, 1), MAT.steel)
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 5.2, h, 4, 1), MAT.tower)
       leg.rotation.y = Math.PI / 4
-      leg.scale.z = 1.15
-      leg.position.set(0, baseY + h / 2, sgn * (W / 2 + 1.4))
-      leg.rotation.z = 0
-      leg.rotation.x = sgn * -lean
+      leg.scale.z = 1.45
+      leg.position.set(0, baseY + h / 2, sgn * CFG.cableZ)
       leg.castShadow = true
       leg.receiveShadow = true
-      // nudge the top inward to match the lean
-      leg.position.z += Math.sin(lean) * h * 0.5 * -sgn
       g.add(leg)
     }
 
-    // portal beams
-    const beams = [
-      [18, 3.0],
-      [46, 2.4],
-      [74, 2.2],
-      [94, 3.4],
-    ]
-    for (const [y, thick] of beams) {
-      const w = W + 2.8 - (y / topY) * 2.0
-      const b = new THREE.Mesh(new THREE.BoxGeometry(2.6, thick, w), MAT.steel)
+    for (const [y, thick] of [
+      [120, 4.2],
+      [232, 3.6],
+      [306, 5.0],
+    ]) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(6.4, thick, CFG.cableZ * 2 + 8), MAT.towerRed)
       b.position.set(0, y, 0)
       b.castShadow = true
       g.add(b)
     }
 
-    // saddle caps
     for (const sgn of [-1, 1]) {
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.0, 5.0), MAT.steelDark)
-      cap.position.set(0, topY + 0.4, sgn * CFG.cableZ)
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(9, 4.5, 8), MAT.rail)
+      cap.position.set(0, CFG.towerTop + 1, sgn * CFG.cableZ)
       cap.castShadow = true
       g.add(cap)
     }
-
-    g.position.x = x0
     return g
   }
-  for (const x of CFG.towerX) bridge.add(buildTower(x))
 
-  /* ── 7g. main cables + hangers ───────────────────────────────────── */
-  function cableY(x) {
-    const tx = Math.abs(CFG.towerX[1])
-    const ax = Math.abs(x)
-    const saddle = CFG.towerTop + 1.2
-    if (ax <= tx) {
-      // main span parabola, low point just over the deck
-      const low = CFG.deckTop + 3.6
-      const t = ax / tx
-      return low + (saddle - low) * t * t
+  const partTowerL = makePart('towerL', [-190, 0, 0])
+  const partTowerR = makePart('towerR', [190, 0, 0])
+  partTowerL.position.x = CFG.towerX[0]
+  partTowerR.position.x = CFG.towerX[1]
+  partTowerL.add(buildTower())
+  partTowerR.add(buildTower())
+
+  /* ── 7g. concrete piers standing in the sea ──────────────────────── */
+  const partPierL = makePart('pierL', [0, 0, 0])
+  const partPierR = makePart('pierR', [0, 0, 0])
+  {
+    for (const [x, part] of [
+      [CFG.towerX[0], partPierL],
+      [CFG.towerX[1], partPierR],
+    ] as [number, THREE.Group][]) {
+      const g = new THREE.Group()
+      // wide caisson at the waterline
+      const base = new THREE.Mesh(new THREE.BoxGeometry(52, 64, 40), MAT.concrete)
+      base.position.y = -30
+      base.castShadow = true
+      base.receiveShadow = true
+      g.add(base)
+      // tapering shaft up to the tower base
+      const shaft = new THREE.Mesh(
+        new THREE.CylinderGeometry(11, 17, CFG.pierTop + 12, 4, 1),
+        MAT.concrete,
+      )
+      shaft.rotation.y = Math.PI / 4
+      shaft.scale.z = 0.72
+      shaft.position.y = (CFG.pierTop + 12) / 2 - 4
+      shaft.castShadow = true
+      shaft.receiveShadow = true
+      g.add(shaft)
+      g.position.x = x
+      part.add(g)
     }
-    // side span: steep drop past the tower, anchored at deck level near the ends
-    const over = ax - tx
-    const endX = L
-    const t = over / (endX - tx)
-    return saddle - (saddle - (CFG.deckTop + 0.6)) * (2 * t - t * t)
   }
 
+  /* ── 7h. cable anchorages at the deck ends ───────────────────────── */
+  const partAnchorL = makePart('anchorL', [0, 0, 0])
+  const partAnchorR = makePart('anchorR', [0, 0, 0])
+  {
+    for (const [x, part] of [
+      [-L, partAnchorL],
+      [L, partAnchorR],
+    ] as [number, THREE.Group][]) {
+      const g = new THREE.Group()
+      const blk = new THREE.Mesh(new THREE.BoxGeometry(90, 96, 58), MAT.concrete)
+      blk.position.y = 14
+      blk.castShadow = true
+      blk.receiveShadow = true
+      g.add(blk)
+      g.position.x = x
+      part.add(g)
+    }
+  }
+
+  /* ── 7i. main cables + hangers ───────────────────────────────────── */
+  function cableY(x: number) {
+    const ax = Math.abs(x)
+    const low = CFG.deckTop + 12
+    const anchorY = CFG.deckTop - 16
+    if (ax <= TX) {
+      const t = ax / TX
+      return low + (SADDLE - low) * t * t
+    }
+    const t = Math.min(1, (ax - TX) / (L - TX))
+    return SADDLE - (SADDLE - anchorY) * (2 * t - t * t)
+  }
+
+  const partCableL = makePart('cableL', [0, 310, -150])
+  const partCableR = makePart('cableR', [0, 310, 150])
+  const partHangers = makePart('hangers', [0, 250, 0])
   {
     const pts = []
-    const steps = 220
+    const steps = 300
     for (let i = 0; i <= steps; i++) {
       const x = -L + 2 * L * (i / steps)
       pts.push(new THREE.Vector3(x, cableY(x), 0))
     }
-    const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.05)
+    const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.02)
+    const cableGeo = new THREE.TubeGeometry(curve, 420, 0.95, 8, false)
 
-    for (const sgn of [-1, 1]) {
-      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 240, 0.62, 8, false), MAT.cable)
+    for (const [sgn, part] of [
+      [-1, partCableL],
+      [1, partCableR],
+    ] as [number, THREE.Group][]) {
+      const tube = new THREE.Mesh(cableGeo, MAT.cable)
       tube.position.z = sgn * CFG.cableZ
       tube.castShadow = true
-      bridge.add(tube)
+      part.add(tube)
     }
 
-    // hangers
-    const spacing = 9.0
+    const spacing = 20
     const xs = []
-    for (let x = -L + 12; x <= L - 12; x += spacing) xs.push(x)
-    const hangerGeo = new THREE.CylinderGeometry(0.1, 0.1, 1, 5)
+    for (let x = -L + 26; x <= L - 26; x += spacing) xs.push(x)
+    const hangerGeo = new THREE.CylinderGeometry(0.16, 0.16, 1, 5)
     hangerGeo.translate(0, 0.5, 0)
-    const hangers = new THREE.InstancedMesh(hangerGeo, MAT.cable, xs.length * 2)
-    const m = new THREE.Matrix4()
-    const q = new THREE.Quaternion()
-    const v = new THREE.Vector3()
-    const sc = new THREE.Vector3()
-    let n = 0
+    // collect first — leftover identity matrices would leave ghost rods at the origin
+    const list = []
     for (const sgn of [-1, 1]) {
       for (const x of xs) {
-        const top = cableY(x)
-        const bottom = CFG.deckTop + 0.95
-        const len = top - bottom
-        if (len < 0.4) {
-          n++
-          continue
-        }
-        v.set(x, bottom, sgn * CFG.cableZ)
-        sc.set(1, len, 1)
-        m.compose(v, q, sc)
-        hangers.setMatrixAt(n++, m)
+        const bottom = CFG.deckTop + 1.4
+        const len = cableY(x) - bottom
+        if (len >= 1) list.push({ x, z: sgn * CFG.cableZ, bottom, len })
       }
     }
+    const hangers = new THREE.InstancedMesh(hangerGeo, MAT.cable, list.length)
+    const m = new THREE.Matrix4(),
+      q = new THREE.Quaternion(),
+      v = new THREE.Vector3(),
+      sc = new THREE.Vector3()
+    list.forEach((h, i) => {
+      v.set(h.x, h.bottom, h.z)
+      sc.set(1, h.len, 1)
+      m.compose(v, q, sc)
+      hangers.setMatrixAt(i, m)
+    })
     hangers.instanceMatrix.needsUpdate = true
-    bridge.add(hangers)
+    partHangers.add(hangers)
   }
 
   /* ═══════════════════════════════════════════════════════════════════
-   8. POST PROCESSING
+   7j. TRAFFIC — instanced cars streaming both ways
    ═══════════════════════════════════════════════════════════════════ */
 
+  const LANES = [2.45, 5.95, 9.45] // lane centres, mirrored
+  const CAR_SPAN = L * 2 - 60
+
+  function carGeometries() {
+    // body + cabin, built facing +X
+    const body = new THREE.BoxGeometry(4.7, 0.95, 1.95)
+    body.translate(0, 0.62, 0)
+    const nose = new THREE.BoxGeometry(1.4, 0.55, 1.8)
+    nose.translate(2.0, 0.45, 0)
+    const cabin = new THREE.BoxGeometry(2.5, 0.72, 1.78)
+    cabin.translate(-0.25, 1.42, 0)
+    const bodyGeo = mergeGeometries([body, nose, cabin])
+
+    const wheels = []
+    for (const wx of [1.55, -1.5]) {
+      for (const wz of [0.92, -0.92]) {
+        const w = new THREE.CylinderGeometry(0.36, 0.36, 0.26, 10)
+        w.rotateX(HALF_PI)
+        w.translate(wx, 0.36, wz)
+        wheels.push(w)
+      }
+    }
+    const wheelGeo = mergeGeometries(wheels)
+
+    const heads = []
+    for (const hz of [0.68, -0.68]) {
+      const h = new THREE.BoxGeometry(0.12, 0.26, 0.5)
+      h.translate(2.72, 0.62, hz)
+      heads.push(h)
+    }
+    const headGeo = mergeGeometries(heads)
+
+    const tails = []
+    for (const tz of [0.68, -0.68]) {
+      const t = new THREE.BoxGeometry(0.1, 0.22, 0.46)
+      t.translate(-2.38, 0.72, tz)
+      tails.push(t)
+    }
+    const tailGeo = mergeGeometries(tails)
+
+    return { bodyGeo, wheelGeo, headGeo, tailGeo }
+  }
+
+  const CARS: { i: number; x: number; z: number; dir: number; speed: number; len: number }[] = []
+  const carParts = {} as Record<'body' | 'wheels' | 'heads' | 'tails', THREE.InstancedMesh>
+
+  {
+    const { bodyGeo, wheelGeo, headGeo, tailGeo } = carGeometries()
+    const perLane = lowPower ? 24 : 62
+    const total = perLane * LANES.length * 2
+
+    const body = new THREE.InstancedMesh(bodyGeo, MAT.carBody, total)
+    const wheels = new THREE.InstancedMesh(wheelGeo, MAT.carDark, total)
+    const heads = new THREE.InstancedMesh(headGeo, MAT.headlight, total)
+    const tails = new THREE.InstancedMesh(tailGeo, MAT.taillight, total)
+
+    body.castShadow = true
+    body.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+    wheels.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+    heads.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+    tails.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+
+    const palette = [0xdadde0, 0x2b2f36, 0xb8bcc0, 0x7d1f27, 0x1f3550, 0x4a4f56, 0xe8e6e1, 0x27423a]
+    const col = new THREE.Color()
+
+    let i = 0
+    for (const sgn of [1, -1]) {
+      // +1 eastbound, -1 westbound
+      for (const lane of LANES) {
+        const baseSpeed = 24 + lane * 0.9 // outer lanes slightly faster
+        for (let k = 0; k < perLane; k++) {
+          const x = -CAR_SPAN / 2 + (k / perLane) * CAR_SPAN + (Math.random() - 0.5) * 22
+          CARS.push({ i, x, z: sgn * lane, dir: sgn, speed: baseSpeed, len: 4.7 })
+          body.setColorAt(i, col.setHex(palette[(Math.random() * palette.length) | 0]))
+          i++
+        }
+      }
+    }
+    body.instanceColor!.needsUpdate = true
+
+    partRoad.add(body, wheels, heads, tails)
+    carParts.body = body
+    carParts.wheels = wheels
+    carParts.heads = heads
+    carParts.tails = tails
+  }
+
+  /* soft round glow sprite (no external asset) for the distant light points */
+  function glowSprite() {
+    const S = 64
+    const cv = document.createElement('canvas')
+    cv.width = cv.height = S
+    const g = cv.getContext('2d')!
+    const grd = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2)
+    grd.addColorStop(0.0, 'rgba(255,255,255,1)')
+    grd.addColorStop(0.25, 'rgba(255,255,255,0.75)')
+    grd.addColorStop(0.6, 'rgba(255,255,255,0.18)')
+    grd.addColorStop(1.0, 'rgba(255,255,255,0)')
+    g.fillStyle = grd
+    g.fillRect(0, 0, S, S)
+    const t = new THREE.CanvasTexture(cv)
+    t.colorSpace = THREE.SRGBColorSpace
+    return t
+  }
+
+  /* At 500 m a 4.7 m car is ~8 px, so the traffic is carried by its lights.
+   Two extra points per car, additive, sized in world units. */
+  const N_CARS = CARS.length
+  const headPos = new Float32Array(N_CARS * 2 * 3)
+  const tailPos = new Float32Array(N_CARS * 2 * 3)
+  const headGeo = new THREE.BufferGeometry()
+  const tailGeo = new THREE.BufferGeometry()
+  headGeo.setAttribute('position', new THREE.BufferAttribute(headPos, 3))
+  tailGeo.setAttribute('position', new THREE.BufferAttribute(tailPos, 3))
+
+  const headPoints = new THREE.Points(
+    headGeo,
+    new THREE.PointsMaterial({
+      size: 3.6,
+      map: glowSprite(),
+      color: 0xffeecb,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      sizeAttenuation: true,
+      opacity: 0.95,
+    }),
+  )
+  const tailPoints = new THREE.Points(
+    tailGeo,
+    new THREE.PointsMaterial({
+      size: 3.2,
+      map: glowSprite(),
+      color: 0xff3419,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      sizeAttenuation: true,
+      opacity: 0.9,
+    }),
+  )
+  headPoints.frustumCulled = false
+  tailPoints.frustumCulled = false
+  partRoad.add(headPoints, tailPoints)
+
+  const _cm = new THREE.Matrix4()
+  const _cq = new THREE.Quaternion()
+  const _cv = new THREE.Vector3()
+  const _cs = new THREE.Vector3(1, 1, 1)
+  const _carUp = new THREE.Vector3(0, 1, 0)
+
+  function updateTraffic(dt: number) {
+    const y = CFG.deckTop + 0.04
+    for (const car of CARS) {
+      car.x += car.dir * car.speed * dt
+      if (car.x > CAR_SPAN / 2) car.x = -CAR_SPAN / 2
+      if (car.x < -CAR_SPAN / 2) car.x = CAR_SPAN / 2
+
+      _cq.setFromAxisAngle(_carUp, car.dir > 0 ? 0 : Math.PI)
+      _cv.set(car.x, y, car.z)
+      _cm.compose(_cv, _cq, _cs)
+      carParts.body.setMatrixAt(car.i, _cm)
+      carParts.wheels.setMatrixAt(car.i, _cm)
+      carParts.heads.setMatrixAt(car.i, _cm)
+      carParts.tails.setMatrixAt(car.i, _cm)
+
+      // distant light points: two per car, offset to the lamps
+      const hx = car.x + car.dir * 2.45,
+        tx = car.x - car.dir * 2.45
+      const b = car.i * 6
+      headPos[b] = hx
+      headPos[b + 1] = y + 0.72
+      headPos[b + 2] = car.z + 0.68
+      headPos[b + 3] = hx
+      headPos[b + 4] = y + 0.72
+      headPos[b + 5] = car.z - 0.68
+      tailPos[b] = tx
+      tailPos[b + 1] = y + 0.78
+      tailPos[b + 2] = car.z + 0.68
+      tailPos[b + 3] = tx
+      tailPos[b + 4] = y + 0.78
+      tailPos[b + 5] = car.z - 0.68
+    }
+    carParts.body.instanceMatrix.needsUpdate = true
+    carParts.wheels.instanceMatrix.needsUpdate = true
+    carParts.heads.instanceMatrix.needsUpdate = true
+    carParts.tails.instanceMatrix.needsUpdate = true
+    headGeo.attributes.position.needsUpdate = true
+    tailGeo.attributes.position.needsUpdate = true
+  }
+  updateTraffic(0)
+
+  /* InstancedMesh culls against the geometry's bounding sphere, which sits at the
+   origin — every instanced part would vanish as soon as the origin left frame. */
+  bridge.traverse((o) => {
+    if (o instanceof THREE.InstancedMesh) o.frustumCulled = false
+  })
+
+  /* rest pose for every assembly, captured once */
+  for (const part of PARTS) part.userData.base.copy(part.position)
+
+  /* labels anchored to the assemblies */
   const composer = new EffectComposer(renderer)
   composer.setPixelRatio(DPR)
   composer.setSize(window.innerWidth, window.innerHeight)
   composer.addPass(new RenderPass(scene, camera))
+
   const bloom = new UnrealBloomPass(
     new THREE.Vector2(window.innerWidth, window.innerHeight),
-    lowPower ? 0.22 : 0.34,
-    0.72,
-    1.3,
+    0.2, // strength
+    0.6, // radius
+    1.55, // threshold
   )
   composer.addPass(bloom)
+
   const GradeShader = {
     uniforms: {
       tDiffuse: { value: null },
       uTime: { value: 0 },
       uRes: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
-      uExposure: { value: 0.92 },
+      uExposure: { value: 0.8 },
       uVignette: { value: 0.85 },
       uGrain: { value: 0.028 },
     },
@@ -970,7 +1299,7 @@ export function createOceanSpan(
       vec2 uv = vUv;
       vec2 c = uv - 0.5;
       float r = length(c);
-      vec2 off = c * r * 0.0016;
+      vec2 off = c * r * 0.00055;
 
       vec3 col;
       col.r = texture2D(tDiffuse, uv + off).r;
@@ -980,8 +1309,14 @@ export function createOceanSpan(
       col = aces(col);
       col = pow(col, vec3(1.0 / 2.2));      // linear -> sRGB
 
+      // editorial contrast curve: deepen the shadows, hold the highlights
+      col = mix(vec3(0.5), col, 1.16);
+      col = mix(col, col * col * (3.0 - 2.0 * col), 0.18);   // soft S
+      col = clamp(col, 0.0, 1.0);
+
       // cool the shadows, warm the highlights
       float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
+      col = mix(vec3(lum), col, 1.10);                       // saturation
       col = mix(col, col * vec3(0.92, 0.98, 1.10), smoothstep(0.55, 0.0, lum) * 0.5);
       col = mix(col, col * vec3(1.05, 1.00, 0.94), smoothstep(0.55, 1.0, lum) * 0.5);
 
@@ -998,374 +1333,252 @@ export function createOceanSpan(
   const gradePass = new ShaderPass(GradeShader)
   composer.addPass(gradePass)
 
-  function waveHeightAt(x, z, t) {
-    let h = 0
-    for (const w of WAVES) {
-      const k = (2 * Math.PI) / w.len
-      const omega = Math.sqrt(9.8 * k)
-      h += w.amp * Math.sin(k * (w.dx * x + w.dz * z) - omega * t)
-    }
-    return h
+  /* ═══════════════════════════════════════════════════════════════════
+   9. LOOP
+   ═══════════════════════════════════════════════════════════════════ */
+
+  // A pedestrian lane separates service volunteers from six lanes of traffic.
+  const lane = new THREE.Mesh(
+    new THREE.BoxGeometry(L * 2, 0.22, 9),
+    new THREE.MeshStandardMaterial({ color: 0x466566, roughness: 0.9 }),
+  )
+  lane.position.set(0, CFG.deckTop + 0.18, 16.5)
+  partRoad.add(lane)
+  const walkers = createVolunteers()
+  walkers.group.position.set(0, CFG.deckTop + 0.32, 16.5)
+  partRoad.add(walkers.group)
+  const pedestrianLight = new THREE.DirectionalLight(0xc8dced, 2.2)
+  pedestrianLight.position.set(-90, 150, 110)
+  scene.add(pedestrianLight)
+
+  // Part-local anchor coordinates follow the assemblies, including during reverse scroll.
+  const anchors: Record<string, { part: THREE.Object3D; local: THREE.Vector3 }> = {
+    pylons: { part: partTowerR, local: new THREE.Vector3(0, 250, 26) },
+    cables: { part: partCableR, local: new THREE.Vector3(520, cableY(520), CFG.cableZ) },
+    hangers: { part: partHangers, local: new THREE.Vector3(420, 170, CFG.cableZ) },
+    road: { part: partRoad, local: new THREE.Vector3(40, CFG.deckTop, 0) },
+    girders: { part: partGirders, local: new THREE.Vector3(-160, CFG.deckTop - 4.4, 10) },
+    piers: { part: partPierR, local: new THREE.Vector3(1011.5, 14, 20) },
+    lamps: { part: partLamps, local: new THREE.Vector3(-260, CFG.deckTop + 14, 21) },
+    rail: { part: partRailR, local: new THREE.Vector3(180, CFG.deckTop + 2, HW - 2) },
   }
-
-  /* ═══ SevaSetu stage objects (same scene, same context) ═══ */
-  const anchors = {}
-  const stage = new THREE.Group()
-  scene.add(stage)
-  const fillLight = new THREE.DirectionalLight(0xc9d2ff, 1.7)
-  fillLight.position.set(0.3, 0.55, 1).multiplyScalar(300)
-  scene.add(fillLight)
-  const pinLight = new THREE.PointLight(0xb426ff, 0, 220)
-  scene.add(pinLight)
-
-  let logo = null,
-    mapG = null,
-    orb = null,
-    vols = null
-  const pins = [] // { name, obj, i }
-  const agentHolders = []
-  const orbitPivots = []
-  const runners = []
-  const loader = new GLTFLoader()
-  const load = (url) =>
-    new Promise((res, rej) => loader.load(url, (g) => res(g.scene), undefined, rej))
-  const LOGO_POS = new THREE.Vector3(48, 70, 0)
-  const MAP_POS = new THREE.Vector3(-235, 50, 70)
-  const ORB_POS = new THREE.Vector3(-560, 56, 70)
-  const VOL_POS = new THREE.Vector3(-150, CFG.deckTop + 0.02, 0)
-
-  Promise.all([
-    load('/models/setu.glb'),
-    load('/models/up-map.glb'),
-    load('/models/orb.glb'),
-    load('/models/volunteer.glb'),
-  ])
-    .then(([s, m, o, v]) => {
-      logo = s
-      logo.scale.setScalar(17)
-      logo.position.copy(LOGO_POS)
-      logo.rotation.y = -0.18
-      stage.add(logo)
-      anchors.logo = logo
-      mapG = m
-      mapG.scale.setScalar(10)
-      mapG.position.copy(MAP_POS)
-      mapG.rotation.set(0.95, 0, 0)
-      stage.add(mapG)
-      // holographic landing pad on the water under the tilted map
-      const pad = new THREE.Group()
-      pad.position.set(MAP_POS.x, 3.2, MAP_POS.z)
-      stage.add(pad)
-      const ring = new THREE.Mesh(
-        new THREE.RingGeometry(48, 49, 96),
-        new THREE.MeshBasicMaterial({
-          color: 0x4c86f6,
-          transparent: true,
-          opacity: 0.6,
-          side: THREE.DoubleSide,
-        }),
-      )
-      ring.rotation.x = -Math.PI / 2
-      const ring2 = new THREE.Mesh(
-        new THREE.RingGeometry(34, 34.5, 96),
-        new THREE.MeshBasicMaterial({
-          color: 0xb426ff,
-          transparent: true,
-          opacity: 0.5,
-          side: THREE.DoubleSide,
-        }),
-      )
-      ring2.rotation.x = -Math.PI / 2
-      const disc = new THREE.Mesh(
-        new THREE.CircleGeometry(48, 96),
-        new THREE.MeshBasicMaterial({
-          color: 0x1b2f8f,
-          transparent: true,
-          opacity: 0.16,
-          side: THREE.DoubleSide,
-          depthWrite: false,
-        }),
-      )
-      disc.rotation.x = -Math.PI / 2
-      disc.position.y = -0.05
-      pad.add(ring, ring2, disc)
-      mapG.traverse((c) => {
-        if (c.name.startsWith('pin_')) {
-          const name = c.name.slice(4)
-          const idx = PIN_STORIES.findIndex((p) => p.pin === name)
-          pins.push({ name, obj: c, i: idx })
-          c.scale.setScalar(0.001)
-          const head = new THREE.Object3D()
-          head.position.set(0, 0.5, 0)
-          c.add(head)
-          anchors['pin_' + name] = head
-        }
-      })
-      orb = o
-      orb.scale.setScalar(19)
-      orb.position.copy(ORB_POS)
-      stage.add(orb)
-      orb.traverse((c) => {
-        if (c.name.startsWith('orbit_')) orbitPivots.push(c)
-        if (c.name.startsWith('agent_') && c.name !== 'agent_orb') {
-          agentHolders.push(c)
-          anchors[c.name] = c
-        }
-      })
-      anchors.orb = orb
-      vols = new THREE.Group()
-      vols.position.copy(VOL_POS)
-      bridge.add(vols)
-      vols.position.y = CFG.deckTop + 0.02
-      const names = ['volunteer_book', 'volunteer_box', 'volunteer_flag']
-      for (let i = 0; i < 10; i++) {
-        const proto = v.getObjectByName(names[i % 3])
-        const f = proto.clone(true)
-        f.position.set(0, 0, 0)
-        const lane = (i % 4) - 1.5
-        const holder = new THREE.Group()
-        holder.add(f)
-        holder.scale.setScalar(2.6)
-        holder.userData = { lane: lane * 4.4, phase: i * 0.9, speed: 0.9 + (i % 3) * 0.12, f }
-        vols.add(holder)
-        runners.push(holder)
-      }
-      anchors.volunteers = vols
-      opts.onReady?.()
-    })
-    .catch((e) => {
-      console.warn('SevaSetu models failed to load', e)
-      opts.onReady?.()
-    })
-
-  /* ═══ camera path driven by scroll ═══ */
-  const V = (x, y, z) => new THREE.Vector3(x, y, z)
-  const KF = [
-    { t: KEY.hero, pos: V(150, 30, 215), look: V(-12, 62, 25), fov: 42, ctr: V(48, 66, 0) },
-    { t: KEY.up, pos: V(-150, 58, 235), look: V(-259, 46, 86), fov: 42, ctr: V(-235, 50, 70) },
-    { t: KEY.agents, pos: V(-492, 66, 190), look: V(-606, 54, 70), fov: 42, ctr: V(-560, 56, 70) },
-    { t: KEY.how, pos: V(-690, 16, 95), look: V(-850, 34, -60), fov: 46, ctr: V(-850, 34, -60) },
-    { t: KEY.final, pos: V(-176, 74, 66), look: V(-208, 6, -4), fov: 44, ctr: V(-150, 6, 0) },
+  const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
+  // Each framing corresponds to a real section centre, supplied by ScrollTrigger.
+  const views = [
+    { pos: V(1450, 420, 1450), look: V(-850, 135, 0), fov: 60 }, // hero: sun beside the headline, right pylon in frame
+    { pos: V(700, 300, 400), look: V(200, 60, -80), fov: 48 }, // problem: deck run
+    { pos: V(700, 300, 400), look: V(200, 60, -80), fov: 48 }, // assembled bridge at pin entrance
+    { pos: V(300, 1250, 1500), look: V(0, 60, 0), fov: 48 }, // UP: aerial
+    { pos: V(260, 34, 250), look: V(760, 78, 0), fov: 56 }, // agents: under deck
+    { pos: V(940, 108, 62), look: V(420, 78, 0), fov: 46 }, // how: road level
+    { pos: V(1250, 125, 350), look: V(1011, 100, 0), fov: 48 }, // trust: pier + pylon
+    { pos: V(860, 165, 150), look: V(700, 81, 0), fov: 48 }, // certificates: lamps
+    { pos: V(1350, 290, 540), look: V(970, 180, 0), fov: 48 }, // organisations: anchor
+    { pos: V(260, 50, 360), look: V(800, 95, 0), fov: 56 }, // architecture: structure
+    { pos: V(700, 300, 400), look: V(200, 60, -80), fov: 48 }, // FAQ
+    { pos: V(-112, 99, 97), look: V(-144, 103, 16.5), fov: 49 }, // walk: people, not distant dots
   ]
-  const posCurve = new THREE.CatmullRomCurve3(
-    KF.map((k) => k.pos),
-    false,
-    'centripetal',
-  )
-  const lookCurve = new THREE.CatmullRomCurve3(
-    KF.map((k) => k.look),
-    false,
-    'centripetal',
-  )
-  // map scroll t to curve u so that each keyframe lands exactly on its section
-  function curveU(t) {
-    for (let i = 0; i < KF.length - 1; i++) {
-      if (t <= KF[i + 1].t) {
-        const f = (t - KF[i].t) / (KF[i + 1].t - KF[i].t)
-        const e = smooth(0.2, 0.8, f)
-        return (i + e) / (KF.length - 1)
-      }
-    }
-    return 1
-  }
-  let targetProgress = 0,
-    progress = 0
-  const mouse = { x: 0, y: 0, sx: 0, sy: 0 }
-  const tmpC = new THREE.Vector3(),
-    tmpP = new THREE.Vector3(),
-    tmpL = new THREE.Vector3(),
-    right = new THREE.Vector3()
-  function applyCamera() {
-    const u = curveU(clamp01(progress))
-    posCurve.getPoint(u, tmpP)
-    lookCurve.getPoint(u, tmpL)
-    const fi = Math.min(KF.length - 2, Math.floor(u * (KF.length - 1)))
-    const ff = u * (KF.length - 1) - fi
-    const fov = KF[fi].fov + (KF[fi + 1].fov - KF[fi].fov) * ff
-    // hero keeps a little more distance on narrow screens so the logo still fits
-    if (camera.aspect < 0.8) {
-      const k = clamp01((0.8 - camera.aspect) / 0.35)
-      const c0 = KF[fi].ctr,
-        c1 = KF[fi + 1].ctr
-      if (c0 && c1) {
-        tmpC.lerpVectors(c0, c1, ff)
-        tmpL.lerp(tmpC, k)
-        tmpL.y += 36 * k
-      }
-    }
-    const narrow = camera.aspect < 0.8 ? 1 + (0.8 - camera.aspect) * 1.1 : 1
-    if (narrow > 1) tmpP.sub(tmpL).multiplyScalar(narrow).add(tmpL)
-    camera.fov = fov
-    camera.position.copy(tmpP)
-    camera.lookAt(tmpL)
-    // mouse parallax
-    right.set(1, 0, 0).applyQuaternion(camera.quaternion)
-    camera.position.addScaledVector(right, mouse.sx * 5).addScaledVector(camera.up, mouse.sy * 2.5)
-    camera.lookAt(tmpL)
-    camera.updateProjectionMatrix()
-  }
-  window.addEventListener('pointermove', onPointer, { passive: true })
-  function onPointer(e) {
-    mouse.x = (e.clientX / window.innerWidth) * 2 - 1
-    mouse.y = (e.clientY / window.innerHeight) * 2 - 1
-  }
-
-  /* ═══ per-frame stage animation ═══ */
-  const q = new THREE.Quaternion(),
-    pq = new THREE.Quaternion()
-  function animateStage(time) {
-    if (logo) {
-      const reach = 0.5 + 0.5 * Math.sin(time * 0.6)
-      const hl = logo.getObjectByName('hand_left'),
-        hr = logo.getObjectByName('hand_right'),
-        sp = logo.getObjectByName('spark')
-      if (hl) hl.position.x = -0.22 + reach * 0.22
-      if (hr) hr.position.x = 0.22 - reach * 0.22
-      if (sp) sp.scale.setScalar(1 + 0.25 * Math.sin(time * 3.1) + reach * 0.15)
-      logo.position.y = LOGO_POS.y + Math.sin(time * 0.7) * 1.4
-      logo.rotation.y = -0.18 + Math.sin(time * 0.35) * 0.12 + mouse.sx * 0.1
-    }
-    if (mapG) {
-      mapG.position.y = MAP_POS.y + Math.sin(time * 0.5) * 0.8
-      mapG.rotation.z = Math.sin(time * 0.18) * 0.05
-      for (const p of pins) {
-        const r = p.i >= 0 ? pinReveal(progress, p.i) : smooth(0.15, 0.3, progress) * 0.85
-        const pulse = 1 + 0.12 * Math.sin(time * 2.4 + p.obj.position.x * 3)
-        p.obj.scale.setScalar(Math.max(0.001, r * pulse))
-      }
-    }
-    if (orb) {
-      orb.rotation.y = time * 0.12
-      orb.getObjectByName('orb_core')?.rotation.set(time * 0.4, time * 0.55, 0)
-      orbitPivots.forEach((pv, i) => {
-        pv.rotation.y = (i / 5) * Math.PI * 2 + time * (0.28 + i * 0.03)
-      })
-      orb.updateWorldMatrix(true, true)
-      for (const h of agentHolders) {
-        h.parent.getWorldQuaternion(pq)
-        h.quaternion.copy(pq).invert().multiply(camera.quaternion)
-      }
-    }
-    if (vols) {
-      const span = 52
-      runners.forEach((r) => {
-        const d = r.userData
-        const x =
-          ((((time * d.speed * 3.2 + d.phase * 9) % (span * 2)) + span * 2) % (span * 2)) - span
-        r.position.set(-x, 0, d.lane * 0.55)
-        r.rotation.y = -Math.PI / 2 + (d.lane > 0 ? 0 : Math.PI) * 0
-        const w = time * 5.5 * d.speed + d.phase
-        const f = d.f
-        const lL = f.getObjectByName('leg_L'),
-          lR = f.getObjectByName('leg_R')
-        if (lL) lL.rotation.x = Math.sin(w) * 0.55
-        if (lR) lR.rotation.x = -Math.sin(w) * 0.55
-        f.position.y = Math.abs(Math.sin(w)) * 0.07
-      })
-    }
-    // soft light that follows the map pins section
-    pinLight.position.set(MAP_POS.x, MAP_POS.y + 40, MAP_POS.z + 20)
-    pinLight.intensity = 2200 * smooth(0.12, 0.27, progress) * (1 - smooth(0.4, 0.5, progress))
-  }
-
-  /* ═══ loop ═══ */
-  let _last = performance.now()
-  const clock = {
-    getDelta() {
-      const n = performance.now()
-      const d = (n - _last) / 1000
-      _last = n
-      return d
-    },
-  }
-  let elapsed = 0,
+  const splitView = { pos: V(1100, 500, 1800), look: V(250, 260, 0) }
+  const phoneSplit = { pos: V(1050, 620, 1850), look: V(850, 250, 0) }
+  const phoneWalk = { pos: V(-140, 118, 310), look: V(-145, 155, 16.5) }
+  let progress = 0,
+    bridgeProgress = 0,
+    storyActive = false
+  let elapsed = 4,
     frames = 0,
-    fpsT = 0,
+    fpsTime = 0,
     fps = 0,
-    raf = 0,
-    disposed = false,
-    running = true
-  function renderFrame(dt) {
+    raf = 0
+  let previous = performance.now(),
+    disposed = false
+  const tempPos = new THREE.Vector3(),
+    tempLook = new THREE.Vector3(),
+    projected = new THREE.Vector3()
+  function applyCamera() {
+    const index = clamp01(progress) * (views.length - 1)
+    const i = Math.min(views.length - 2, Math.floor(index))
+    const blend = smooth(0, 1, index - i)
+    tempPos.lerpVectors(views[i].pos, views[i + 1].pos, blend)
+    tempLook.lerpVectors(views[i].look, views[i + 1].look, blend)
+    camera.fov = THREE.MathUtils.lerp(views[i].fov, views[i + 1].fov, blend)
+    if (camera.aspect < 0.8) {
+      const walking = index > 10.7
+      tempPos.sub(tempLook).multiplyScalar(1.35).add(tempLook)
+      let walkBlend = 0
+      if (walking) {
+        walkBlend = smooth(10.7, 11, index)
+        tempPos.lerp(phoneWalk.pos, walkBlend)
+        tempLook.lerp(phoneWalk.look, walkBlend)
+      }
+      camera.fov = THREE.MathUtils.lerp(58, 64, walkBlend)
+    }
+    if (storyActive) {
+      const amount = bridgeCameraAt(bridgeProgress)
+      const target = camera.aspect < 0.8 ? phoneSplit : splitView
+      tempPos.lerp(target.pos, amount)
+      tempLook.lerp(target.look, amount)
+      camera.fov = THREE.MathUtils.lerp(camera.fov, camera.aspect < 0.8 ? 58 : 48, amount)
+    }
+    camera.position.copy(tempPos)
+    camera.lookAt(tempLook)
+    camera.updateProjectionMatrix()
+    camera.updateMatrixWorld()
+    // The later bridge views move into blue hour while retaining the natural dusk sky.
+    const fog = CFG.fogDensity * (1 - (storyActive ? explodeAt(bridgeProgress) * 0.8 : 0))
+    ;(scene.fog as THREE.FogExp2).density = fog
+    waterUniforms.uFogDensity.value = fog
+    const night = smooth(5, 9, index) * (1 - smooth(10, 11, index))
+    gradePass.uniforms.uExposure.value = 0.8 - night * 0.16
+    sun.intensity = 3.5 - night * 1.1
+  }
+  function project(name: string): ScreenPoint | null {
+    const anchor = anchors[name]
+    if (!anchor) return null
+    projected.copy(anchor.local)
+    if (camera.aspect < 0.8 && !['pylons', 'piers'].includes(name)) {
+      projected.x = name === 'cables' ? 700 : 850
+      if (name === 'cables') projected.y = cableY(projected.x)
+    }
+    anchor.part.localToWorld(projected)
+    projected.project(camera)
+    return {
+      x: (projected.x * 0.5 + 0.5) * innerWidth,
+      y: (-projected.y * 0.5 + 0.5) * innerHeight,
+      visible:
+        projected.z > -1 &&
+        projected.z < 1 &&
+        Math.abs(projected.x) < 1 &&
+        Math.abs(projected.y) < 1,
+      depth: projected.z,
+    }
+  }
+
+  function renderFrame(dt: number) {
+    renderer.info.reset()
     elapsed += dt
-    mouse.sx += (mouse.x - mouse.sx) * Math.min(1, dt * 3)
-    mouse.sy += (mouse.y - mouse.sy) * Math.min(1, dt * 3)
-    progress += (targetProgress - progress) * Math.min(1, reduced ? 1 : dt * 4.5)
+    const spread = explodeAt(bridgeProgress)
+    for (const part of PARTS)
+      part.position.copy(part.userData.base).addScaledVector(part.userData.explode, spread)
+    // A suspension bridge is fixed to its piers; only the water moves.
     waterUniforms.uTime.value = elapsed
     skyUniforms.uTime.value = elapsed
     gradePass.uniforms.uTime.value = elapsed
-    const hC = waveHeightAt(0, 0, elapsed),
-      hL = waveHeightAt(-160, 0, elapsed),
-      hR = waveHeightAt(160, 0, elapsed)
-    const hF = waveHeightAt(0, 40, elapsed),
-      hA = waveHeightAt(0, -40, elapsed)
-    bridge.position.y = hC * 0.55
-    bridge.rotation.z = (hR - hL) * 0.00055
-    bridge.rotation.x = (hF - hA) * 0.00085
+    updateTraffic(dt)
+    walkers.update(elapsed, camera.aspect < 0.8 ? 1 + smooth(10.5, 11, progress * 11) * 1.2 : 1)
     applyCamera()
-    animateStage(elapsed)
+    scene.updateMatrixWorld(true)
+    const chapter = bridgeChapter(bridgeProgress)
+    for (const label of document.querySelectorAll<HTMLElement>('[data-bridge-anchor]')) {
+      const point = project(label.dataset.bridgeAnchor!)
+      const selected = Number(label.dataset.pair) === chapter
+      const visible = storyActive && spread > 0.25 && selected && point?.visible
+      label.style.opacity = visible ? '1' : '0'
+      if (point && visible) {
+        label.style.transform = `translate3d(${point.x.toFixed(1)}px,${(point.y - (label.parentElement?.getBoundingClientRect().top ?? 0)).toFixed(1)}px,0)`
+        const tag = label.querySelector('span')!
+        const line = label.querySelector('line')!
+        const narrow = camera.aspect < 0.8
+        const tagWidth = tag.offsetWidth
+        const tagHeight = tag.offsetHeight
+        const narrativeTop =
+          document.querySelector('.ix-bridge-narrative')?.getBoundingClientRect().top ?? innerHeight
+        // Dots stay on their 3D parts. Leaders place phone captions in two clear lanes.
+        const x = narrow
+          ? (label.dataset.side === '0' ? 20 : innerWidth - tagWidth - 20) - point.x
+          : Math.min(26, innerWidth - point.x - tagWidth - 20)
+        const y = narrow
+          ? Math.min(-tagHeight - 12, narrativeTop - tagHeight - 14 - point.y)
+          : -tagHeight / 2
+        tag.style.transform = `translate(${x}px, ${y}px)`
+        line.setAttribute('x2', String(x + (narrow ? tagWidth / 2 : x < 0 ? tagWidth : 0)))
+        line.setAttribute('y2', String(y + (narrow ? tagHeight : tagHeight / 2)))
+      }
+    }
     updateReflection()
     composer.render()
   }
-  function frame() {
-    raf = requestAnimationFrame(frame)
-    if (!running) {
-      clock.getDelta()
-      return
+  function frame(now: number) {
+    if (disposed) return
+    const delta = Math.max(0, (now - previous) / 1000)
+    previous = now
+    if (!document.hidden && !reduced) {
+      renderFrame(Math.min(delta, 0.05))
+      frames++
+      fpsTime += delta
+      if (fpsTime > 1) {
+        fps = frames / fpsTime
+        frames = 0
+        fpsTime = 0
+      }
     }
-    const dt = Math.min(clock.getDelta(), 0.05)
-    renderFrame(dt)
-    frames++
-    fpsT += dt
-    if (fpsT > 0.5) {
-      fps = frames / fpsT
-      frames = 0
-      fpsT = 0
-    }
+    if (!document.hidden && !reduced) raf = requestAnimationFrame(frame)
   }
-  function onVis() {
-    running = !document.hidden && !reduced
-    if (running) clock.getDelta()
+  function restart() {
+    cancelAnimationFrame(raf)
+    previous = performance.now()
+    if (!document.hidden && !reduced) raf = requestAnimationFrame(frame)
   }
-  document.addEventListener('visibilitychange', onVis)
-  function onResize() {
-    const w = window.innerWidth,
-      h = window.innerHeight
-    camera.aspect = w / h
-    camera.updateProjectionMatrix()
-    renderer.setSize(w, h, false)
-    composer.setSize(w, h)
-    bloom.setSize(w, h)
-    gradePass.uniforms.uRes.value.set(w, h)
+  function resize() {
+    camera.aspect = innerWidth / innerHeight
+    renderer.setSize(innerWidth, innerHeight, false)
+    composer.setSize(innerWidth, innerHeight)
+    gradePass.uniforms.uRes.value.set(innerWidth, innerHeight)
     if (reduced) renderFrame(0)
   }
-  window.addEventListener('resize', onResize)
-  elapsed = 4
-  if (reduced) {
-    running = false
-    progress = 0
-    renderFrame(0)
+  function contextLost(event: Event) {
+    event.preventDefault()
+    cancelAnimationFrame(raf)
+    opts.onError?.(new Error('WebGL context lost'))
   }
-  frame()
-
-  const proj = new THREE.Vector3()
+  window.addEventListener('resize', resize)
+  document.addEventListener('visibilitychange', restart)
+  canvas.addEventListener('webglcontextlost', contextLost)
+  renderFrame(0)
+  restart()
+  opts.onReady?.()
   return {
     setProgress(t) {
-      targetProgress = clamp01(t)
-      if (reduced) {
-        progress = targetProgress
-        renderFrame(0)
-      }
+      progress = clamp01(t)
+      if (reduced) renderFrame(0)
     },
-    project(name) {
-      const o = anchors[name]
-      if (!o) return null
-      o.getWorldPosition(proj)
-      proj.project(camera)
+    setBridgeProgress(t, active) {
+      bridgeProgress = clamp01(t)
+      storyActive = active
+      if (reduced) renderFrame(0)
+    },
+    setReducedMotion(value) {
+      reduced = value
+      renderFrame(0)
+      restart()
+    },
+    project,
+    inspect() {
+      let visibleVolunteers = 0
+      for (const [x, y, z] of walkers.positions()) {
+        projected
+          .set(x, y + 3, z)
+          .applyMatrix4(walkers.group.matrixWorld)
+          .project(camera)
+        if (
+          projected.z > -1 &&
+          projected.z < 1 &&
+          Math.abs(projected.x) < 0.95 &&
+          Math.abs(projected.y) < 0.95
+        )
+          visibleVolunteers++
+      }
       return {
-        x: (proj.x * 0.5 + 0.5) * window.innerWidth,
-        y: (-proj.y * 0.5 + 0.5) * window.innerHeight,
-        visible: proj.z < 1 && proj.z > -1,
-        depth: proj.z,
+        bridge: {
+          progress: bridgeProgress,
+          spread: explodeAt(bridgeProgress),
+          chapter: bridgeChapter(bridgeProgress),
+          parts: PARTS.map((p) => ({ name: p.name, position: p.position.toArray() })),
+        },
+        volunteers: walkers.positions(),
+        visibleVolunteers,
+        waterSegments: CFG.waterSegs,
+        traffic: CARS.length,
+        view: progress * (views.length - 1),
       }
     },
     stats() {
@@ -1378,18 +1591,35 @@ export function createOceanSpan(
     dispose() {
       disposed = true
       cancelAnimationFrame(raf)
-      window.removeEventListener('resize', onResize)
-      window.removeEventListener('pointermove', onPointer)
-      document.removeEventListener('visibilitychange', onVis)
-      scene.traverse((o) => {
-        if (o.geometry) o.geometry.dispose()
-        if (o.material)
-          (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose())
+      window.removeEventListener('resize', resize)
+      document.removeEventListener('visibilitychange', restart)
+      canvas.removeEventListener('webglcontextlost', contextLost)
+      const geometries = new Set<THREE.BufferGeometry>(),
+        materials = new Set<THREE.Material>(),
+        textures = new Set<THREE.Texture>()
+      scene.traverse((object) => {
+        if (object instanceof THREE.Mesh || object instanceof THREE.Points) {
+          geometries.add(object.geometry)
+          for (const material of Array.isArray(object.material)
+            ? object.material
+            : [object.material]) {
+            materials.add(material)
+            for (const value of Object.values(material))
+              if (value instanceof THREE.Texture) textures.add(value)
+          }
+        }
       })
+      geometries.forEach((g) => g.dispose())
+      materials.forEach((m) => m.dispose())
+      textures.forEach((t) => t.dispose())
+      waterNormalTex.dispose()
+      skyEnvironment.dispose()
       reflectRT.dispose()
-      composer.dispose?.()
+      composer.dispose()
+      bloom.dispose()
+      gradePass.dispose()
       renderer.dispose()
-      renderer.forceContextLoss()
+      if (!canvas.isConnected) renderer.forceContextLoss()
     },
   }
 }

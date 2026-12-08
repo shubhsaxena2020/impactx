@@ -1,0 +1,2180 @@
+{
+  "origin": "http://127.0.0.1:5182",
+  "capturedAt": "2026-12-08T21:14:00.719Z",
+  "captures": [
+    {
+      "file": "desktop-hero.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#home",
+      "tile": 1
+    },
+    {
+      "file": "desktop-problem-1.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#problem",
+      "tile": 1
+    },
+    {
+      "file": "desktop-problem-2.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#problem",
+      "tile": 2
+    },
+    {
+      "file": "desktop-bridge-foundations.png",
+      "width": 1440,
+      "height": 900,
+      "section": "bridge dissection",
+      "progress": 0.28
+    },
+    {
+      "file": "desktop-bridge-people.png",
+      "width": 1440,
+      "height": 900,
+      "section": "bridge dissection",
+      "progress": 0.35
+    },
+    {
+      "file": "desktop-bridge-tools-trust.png",
+      "width": 1440,
+      "height": 900,
+      "section": "bridge dissection",
+      "progress": 0.55
+    },
+    {
+      "file": "desktop-bridge-records-rules.png",
+      "width": 1440,
+      "height": 900,
+      "section": "bridge dissection",
+      "progress": 0.75
+    },
+    {
+      "file": "desktop-bridge-together.png",
+      "width": 1440,
+      "height": 900,
+      "section": "bridge dissection",
+      "progress": 0.98
+    },
+    {
+      "file": "desktop-projects-1.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#projects",
+      "tile": 1
+    },
+    {
+      "file": "desktop-projects-2.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#projects",
+      "tile": 2
+    },
+    {
+      "file": "desktop-projects-varanasi-1.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#projects",
+      "tile": 1
+    },
+    {
+      "file": "desktop-projects-varanasi-2.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#projects",
+      "tile": 2
+    },
+    {
+      "file": "desktop-projects-empty-1.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#projects",
+      "tile": 1
+    },
+    {
+      "file": "desktop-projects-empty-2.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#projects",
+      "tile": 2
+    },
+    {
+      "file": "desktop-agents-project-1.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#agents",
+      "tile": 1
+    },
+    {
+      "file": "desktop-agents-project-2.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#agents",
+      "tile": 2
+    },
+    {
+      "file": "desktop-agents-project-3.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#agents",
+      "tile": 3
+    },
+    {
+      "file": "desktop-agents-team-1.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#agents",
+      "tile": 1
+    },
+    {
+      "file": "desktop-agents-team-2.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#agents",
+      "tile": 2
+    },
+    {
+      "file": "desktop-agents-team-3.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#agents",
+      "tile": 3
+    },
+    {
+      "file": "desktop-agents-match-1.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#agents",
+      "tile": 1
+    },
+    {
+      "file": "desktop-agents-match-2.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#agents",
+      "tile": 2
+    },
+    {
+      "file": "desktop-agents-match-3.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#agents",
+      "tile": 3
+    },
+    {
+      "file": "desktop-agents-help-1.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#agents",
+      "tile": 1
+    },
+    {
+      "file": "desktop-agents-help-2.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#agents",
+      "tile": 2
+    },
+    {
+      "file": "desktop-agents-help-3.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#agents",
+      "tile": 3
+    },
+    {
+      "file": "desktop-agents-impact-1.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#agents",
+      "tile": 1
+    },
+    {
+      "file": "desktop-agents-impact-2.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#agents",
+      "tile": 2
+    },
+    {
+      "file": "desktop-agents-impact-3.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#agents",
+      "tile": 3
+    },
+    {
+      "file": "desktop-how-organisation-1.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#how-it-works",
+      "tile": 1
+    },
+    {
+      "file": "desktop-how-organisation-2.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#how-it-works",
+      "tile": 2
+    },
+    {
+      "file": "desktop-how-volunteer-1.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#how-it-works",
+      "tile": 1
+    },
+    {
+      "file": "desktop-how-volunteer-2.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#how-it-works",
+      "tile": 2
+    },
+    {
+      "file": "desktop-how-community-member-1.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#how-it-works",
+      "tile": 1
+    },
+    {
+      "file": "desktop-how-community-member-2.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#how-it-works",
+      "tile": 2
+    },
+    {
+      "file": "desktop-trust-1.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#trust",
+      "tile": 1
+    },
+    {
+      "file": "desktop-trust-2.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#trust",
+      "tile": 2
+    },
+    {
+      "file": "desktop-service.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#verified-service",
+      "tile": 1
+    },
+    {
+      "file": "desktop-organisations-1.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#organisations",
+      "tile": 1
+    },
+    {
+      "file": "desktop-organisations-2.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#organisations",
+      "tile": 2
+    },
+    {
+      "file": "desktop-architecture-1.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#architecture",
+      "tile": 1
+    },
+    {
+      "file": "desktop-architecture-2.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#architecture",
+      "tile": 2
+    },
+    {
+      "file": "desktop-faq.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#faq",
+      "tile": 1
+    },
+    {
+      "file": "desktop-walk-1.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#walk-the-bridge",
+      "tile": 1
+    },
+    {
+      "file": "desktop-walk-2.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#walk-the-bridge",
+      "tile": 2
+    },
+    {
+      "file": "desktop-footer.png",
+      "width": 1440,
+      "height": 900,
+      "section": ".ix-footer",
+      "tile": 1
+    },
+    {
+      "file": "desktop-faq-open-1.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#faq",
+      "tile": 1
+    },
+    {
+      "file": "desktop-faq-open-2.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#faq",
+      "tile": 2
+    },
+    {
+      "file": "desktop-reduced-motion-bridge-1.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#bridge-story",
+      "tile": 1
+    },
+    {
+      "file": "desktop-reduced-motion-bridge-2.png",
+      "width": 1440,
+      "height": 900,
+      "section": "#bridge-story",
+      "tile": 2
+    },
+    {
+      "file": "mobile-hero.png",
+      "width": 375,
+      "height": 812,
+      "section": "#home",
+      "tile": 1
+    },
+    {
+      "file": "mobile-problem-1.png",
+      "width": 375,
+      "height": 812,
+      "section": "#problem",
+      "tile": 1
+    },
+    {
+      "file": "mobile-problem-2.png",
+      "width": 375,
+      "height": 812,
+      "section": "#problem",
+      "tile": 2
+    },
+    {
+      "file": "mobile-problem-3.png",
+      "width": 375,
+      "height": 812,
+      "section": "#problem",
+      "tile": 3
+    },
+    {
+      "file": "mobile-bridge-foundations.png",
+      "width": 375,
+      "height": 812,
+      "section": "bridge dissection",
+      "progress": 0.28
+    },
+    {
+      "file": "mobile-bridge-people.png",
+      "width": 375,
+      "height": 812,
+      "section": "bridge dissection",
+      "progress": 0.35
+    },
+    {
+      "file": "mobile-bridge-tools-trust.png",
+      "width": 375,
+      "height": 812,
+      "section": "bridge dissection",
+      "progress": 0.55
+    },
+    {
+      "file": "mobile-bridge-records-rules.png",
+      "width": 375,
+      "height": 812,
+      "section": "bridge dissection",
+      "progress": 0.75
+    },
+    {
+      "file": "mobile-bridge-together.png",
+      "width": 375,
+      "height": 812,
+      "section": "bridge dissection",
+      "progress": 0.98
+    },
+    {
+      "file": "mobile-projects-1.png",
+      "width": 375,
+      "height": 812,
+      "section": "#projects",
+      "tile": 1
+    },
+    {
+      "file": "mobile-projects-2.png",
+      "width": 375,
+      "height": 812,
+      "section": "#projects",
+      "tile": 2
+    },
+    {
+      "file": "mobile-projects-3.png",
+      "width": 375,
+      "height": 812,
+      "section": "#projects",
+      "tile": 3
+    },
+    {
+      "file": "mobile-projects-varanasi-1.png",
+      "width": 375,
+      "height": 812,
+      "section": "#projects",
+      "tile": 1
+    },
+    {
+      "file": "mobile-projects-varanasi-2.png",
+      "width": 375,
+      "height": 812,
+      "section": "#projects",
+      "tile": 2
+    },
+    {
+      "file": "mobile-projects-varanasi-3.png",
+      "width": 375,
+      "height": 812,
+      "section": "#projects",
+      "tile": 3
+    },
+    {
+      "file": "mobile-projects-empty-1.png",
+      "width": 375,
+      "height": 812,
+      "section": "#projects",
+      "tile": 1
+    },
+    {
+      "file": "mobile-projects-empty-2.png",
+      "width": 375,
+      "height": 812,
+      "section": "#projects",
+      "tile": 2
+    },
+    {
+      "file": "mobile-projects-empty-3.png",
+      "width": 375,
+      "height": 812,
+      "section": "#projects",
+      "tile": 3
+    },
+    {
+      "file": "mobile-agents-project-1.png",
+      "width": 375,
+      "height": 812,
+      "section": "#agents",
+      "tile": 1
+    },
+    {
+      "file": "mobile-agents-project-2.png",
+      "width": 375,
+      "height": 812,
+      "section": "#agents",
+      "tile": 2
+    },
+    {
+      "file": "mobile-agents-project-3.png",
+      "width": 375,
+      "height": 812,
+      "section": "#agents",
+      "tile": 3
+    },
+    {
+      "file": "mobile-agents-project-4.png",
+      "width": 375,
+      "height": 812,
+      "section": "#agents",
+      "tile": 4
+    },
+    {
+      "file": "mobile-agents-team-1.png",
+      "width": 375,
+      "height": 812,
+      "section": "#agents",
+      "tile": 1
+    },
+    {
+      "file": "mobile-agents-team-2.png",
+      "width": 375,
+      "height": 812,
+      "section": "#agents",
+      "tile": 2
+    },
+    {
+      "file": "mobile-agents-team-3.png",
+      "width": 375,
+      "height": 812,
+      "section": "#agents",
+      "tile": 3
+    },
+    {
+      "file": "mobile-agents-team-4.png",
+      "width": 375,
+      "height": 812,
+      "section": "#agents",
+      "tile": 4
+    },
+    {
+      "file": "mobile-agents-match-1.png",
+      "width": 375,
+      "height": 812,
+      "section": "#agents",
+      "tile": 1
+    },
+    {
+      "file": "mobile-agents-match-2.png",
+      "width": 375,
+      "height": 812,
+      "section": "#agents",
+      "tile": 2
+    },
+    {
+      "file": "mobile-agents-match-3.png",
+      "width": 375,
+      "height": 812,
+      "section": "#agents",
+      "tile": 3
+    },
+    {
+      "file": "mobile-agents-match-4.png",
+      "width": 375,
+      "height": 812,
+      "section": "#agents",
+      "tile": 4
+    },
+    {
+      "file": "mobile-agents-help-1.png",
+      "width": 375,
+      "height": 812,
+      "section": "#agents",
+      "tile": 1
+    },
+    {
+      "file": "mobile-agents-help-2.png",
+      "width": 375,
+      "height": 812,
+      "section": "#agents",
+      "tile": 2
+    },
+    {
+      "file": "mobile-agents-help-3.png",
+      "width": 375,
+      "height": 812,
+      "section": "#agents",
+      "tile": 3
+    },
+    {
+      "file": "mobile-agents-help-4.png",
+      "width": 375,
+      "height": 812,
+      "section": "#agents",
+      "tile": 4
+    },
+    {
+      "file": "mobile-agents-impact-1.png",
+      "width": 375,
+      "height": 812,
+      "section": "#agents",
+      "tile": 1
+    },
+    {
+      "file": "mobile-agents-impact-2.png",
+      "width": 375,
+      "height": 812,
+      "section": "#agents",
+      "tile": 2
+    },
+    {
+      "file": "mobile-agents-impact-3.png",
+      "width": 375,
+      "height": 812,
+      "section": "#agents",
+      "tile": 3
+    },
+    {
+      "file": "mobile-agents-impact-4.png",
+      "width": 375,
+      "height": 812,
+      "section": "#agents",
+      "tile": 4
+    },
+    {
+      "file": "mobile-how-organisation-1.png",
+      "width": 375,
+      "height": 812,
+      "section": "#how-it-works",
+      "tile": 1
+    },
+    {
+      "file": "mobile-how-organisation-2.png",
+      "width": 375,
+      "height": 812,
+      "section": "#how-it-works",
+      "tile": 2
+    },
+    {
+      "file": "mobile-how-organisation-3.png",
+      "width": 375,
+      "height": 812,
+      "section": "#how-it-works",
+      "tile": 3
+    },
+    {
+      "file": "mobile-how-organisation-4.png",
+      "width": 375,
+      "height": 812,
+      "section": "#how-it-works",
+      "tile": 4
+    },
+    {
+      "file": "mobile-how-organisation-5.png",
+      "width": 375,
+      "height": 812,
+      "section": "#how-it-works",
+      "tile": 5
+    },
+    {
+      "file": "mobile-how-volunteer-1.png",
+      "width": 375,
+      "height": 812,
+      "section": "#how-it-works",
+      "tile": 1
+    },
+    {
+      "file": "mobile-how-volunteer-2.png",
+      "width": 375,
+      "height": 812,
+      "section": "#how-it-works",
+      "tile": 2
+    },
+    {
+      "file": "mobile-how-volunteer-3.png",
+      "width": 375,
+      "height": 812,
+      "section": "#how-it-works",
+      "tile": 3
+    },
+    {
+      "file": "mobile-how-volunteer-4.png",
+      "width": 375,
+      "height": 812,
+      "section": "#how-it-works",
+      "tile": 4
+    },
+    {
+      "file": "mobile-how-volunteer-5.png",
+      "width": 375,
+      "height": 812,
+      "section": "#how-it-works",
+      "tile": 5
+    },
+    {
+      "file": "mobile-how-community-member-1.png",
+      "width": 375,
+      "height": 812,
+      "section": "#how-it-works",
+      "tile": 1
+    },
+    {
+      "file": "mobile-how-community-member-2.png",
+      "width": 375,
+      "height": 812,
+      "section": "#how-it-works",
+      "tile": 2
+    },
+    {
+      "file": "mobile-how-community-member-3.png",
+      "width": 375,
+      "height": 812,
+      "section": "#how-it-works",
+      "tile": 3
+    },
+    {
+      "file": "mobile-how-community-member-4.png",
+      "width": 375,
+      "height": 812,
+      "section": "#how-it-works",
+      "tile": 4
+    },
+    {
+      "file": "mobile-trust-1.png",
+      "width": 375,
+      "height": 812,
+      "section": "#trust",
+      "tile": 1
+    },
+    {
+      "file": "mobile-trust-2.png",
+      "width": 375,
+      "height": 812,
+      "section": "#trust",
+      "tile": 2
+    },
+    {
+      "file": "mobile-trust-3.png",
+      "width": 375,
+      "height": 812,
+      "section": "#trust",
+      "tile": 3
+    },
+    {
+      "file": "mobile-trust-4.png",
+      "width": 375,
+      "height": 812,
+      "section": "#trust",
+      "tile": 4
+    },
+    {
+      "file": "mobile-service-1.png",
+      "width": 375,
+      "height": 812,
+      "section": "#verified-service",
+      "tile": 1
+    },
+    {
+      "file": "mobile-service-2.png",
+      "width": 375,
+      "height": 812,
+      "section": "#verified-service",
+      "tile": 2
+    },
+    {
+      "file": "mobile-organisations-1.png",
+      "width": 375,
+      "height": 812,
+      "section": "#organisations",
+      "tile": 1
+    },
+    {
+      "file": "mobile-organisations-2.png",
+      "width": 375,
+      "height": 812,
+      "section": "#organisations",
+      "tile": 2
+    },
+    {
+      "file": "mobile-architecture-1.png",
+      "width": 375,
+      "height": 812,
+      "section": "#architecture",
+      "tile": 1
+    },
+    {
+      "file": "mobile-architecture-2.png",
+      "width": 375,
+      "height": 812,
+      "section": "#architecture",
+      "tile": 2
+    },
+    {
+      "file": "mobile-architecture-3.png",
+      "width": 375,
+      "height": 812,
+      "section": "#architecture",
+      "tile": 3
+    },
+    {
+      "file": "mobile-faq-1.png",
+      "width": 375,
+      "height": 812,
+      "section": "#faq",
+      "tile": 1
+    },
+    {
+      "file": "mobile-faq-2.png",
+      "width": 375,
+      "height": 812,
+      "section": "#faq",
+      "tile": 2,
+      "refinedAt": "2026-12-08T21:22:21.405Z"
+    },
+    {
+      "file": "mobile-walk-1.png",
+      "width": 375,
+      "height": 812,
+      "section": "#walk-the-bridge",
+      "tile": 1,
+      "refinedAt": "2026-12-08T21:22:18.950Z"
+    },
+    {
+      "file": "mobile-walk-2.png",
+      "width": 375,
+      "height": 812,
+      "section": "#walk-the-bridge",
+      "tile": 2,
+      "refinedAt": "2026-12-08T21:22:19.703Z"
+    },
+    {
+      "file": "mobile-footer.png",
+      "width": 375,
+      "height": 812,
+      "section": ".ix-footer",
+      "tile": 1,
+      "refinedAt": "2026-12-08T21:22:20.491Z"
+    },
+    {
+      "file": "mobile-faq-open-1.png",
+      "width": 375,
+      "height": 812,
+      "section": "#faq",
+      "tile": 1
+    },
+    {
+      "file": "mobile-faq-open-2.png",
+      "width": 375,
+      "height": 812,
+      "section": "#faq",
+      "tile": 2,
+      "refinedAt": "2026-12-08T21:22:22.266Z"
+    },
+    {
+      "file": "mobile-reduced-motion-bridge-1.png",
+      "width": 375,
+      "height": 812,
+      "section": "#bridge-story",
+      "tile": 1
+    },
+    {
+      "file": "mobile-reduced-motion-bridge-2.png",
+      "width": 375,
+      "height": 812,
+      "section": "#bridge-story",
+      "tile": 2
+    }
+  ],
+  "performance": [
+    {
+      "viewport": "desktop",
+      "section": "hero",
+      "fps": 60.090635044183834,
+      "meanMs": 16.64152823921254,
+      "p95Ms": 16.80000000000291,
+      "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 130T GPU (24GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": {
+        "fps": 60.00393468424212,
+        "drawCalls": 171,
+        "triangles": 1454370
+      },
+      "scene": {
+        "bridge": {
+          "progress": 0,
+          "spread": 0,
+          "chapter": 0,
+          "parts": [
+            {
+              "name": "deck",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "road",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "girders",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "railL",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "railR",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "lamps",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "towerL",
+              "position": [
+                -1011.5,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "towerR",
+              "position": [
+                1011.5,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "pierL",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "pierR",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "anchorL",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "anchorR",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "cableL",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "cableR",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "hangers",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        "volunteers": [
+          [
+            -157.23816265287383,
+            0.12,
+            3.7882210048284497
+          ],
+          [
+            -196.31493012274674,
+            0.12,
+            3.283352015199171
+          ],
+          [
+            -226.2184576664677,
+            0.12,
+            2.128174891289798
+          ],
+          [
+            -241.025984911305,
+            0.12,
+            0.5514866298082755
+          ],
+          [
+            -237.80469948401458,
+            0.12,
+            -1.1344303222464331
+          ],
+          [
+            -217.19261646994448,
+            0.12,
+            -2.595659436105366
+          ],
+          [
+            -183.2722117006401,
+            0.12,
+            -3.542786364969734
+          ],
+          [
+            -142.76183734712615,
+            0.12,
+            -3.7882210048284493
+          ],
+          [
+            -103.68506987725327,
+            0.12,
+            -3.2833520151991715
+          ],
+          [
+            -73.78154233353231,
+            0.12,
+            -2.1281748912897984
+          ],
+          [
+            -58.97401508869501,
+            0.12,
+            -0.5514866298082759
+          ],
+          [
+            -62.195300515985394,
+            0.12,
+            1.1344303222464296
+          ],
+          [
+            -82.80738353005549,
+            0.12,
+            2.595659436105366
+          ],
+          [
+            -116.72778829935997,
+            0.12,
+            3.542786364969735
+          ]
+        ],
+        "visibleVolunteers": 14,
+        "waterSegments": 720,
+        "traffic": 372,
+        "view": 0
+      }
+    },
+    {
+      "viewport": "desktop",
+      "section": "bridge",
+      "fps": 60.11223613527833,
+      "meanMs": 16.635548172747573,
+      "p95Ms": 16.80000000000291,
+      "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 130T GPU (24GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": {
+        "fps": 59.982005398380316,
+        "drawCalls": 171,
+        "triangles": 1454370
+      },
+      "scene": {
+        "bridge": {
+          "progress": 0.55,
+          "spread": 1,
+          "chapter": 2,
+          "parts": [
+            {
+              "name": "deck",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "road",
+              "position": [
+                0,
+                70,
+                0
+              ]
+            },
+            {
+              "name": "girders",
+              "position": [
+                0,
+                -52,
+                0
+              ]
+            },
+            {
+              "name": "railL",
+              "position": [
+                0,
+                140,
+                -60
+              ]
+            },
+            {
+              "name": "railR",
+              "position": [
+                0,
+                140,
+                60
+              ]
+            },
+            {
+              "name": "lamps",
+              "position": [
+                0,
+                196,
+                0
+              ]
+            },
+            {
+              "name": "towerL",
+              "position": [
+                -1201.5,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "towerR",
+              "position": [
+                1201.5,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "pierL",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "pierR",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "anchorL",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "anchorR",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "cableL",
+              "position": [
+                0,
+                310,
+                -150
+              ]
+            },
+            {
+              "name": "cableR",
+              "position": [
+                0,
+                310,
+                150
+              ]
+            },
+            {
+              "name": "hangers",
+              "position": [
+                0,
+                250,
+                0
+              ]
+            }
+          ]
+        },
+        "volunteers": [
+          [
+            -168.85000169990084,
+            0.12,
+            3.719381970408511
+          ],
+          [
+            -206.05371227059976,
+            0.12,
+            3.013231112787406
+          ],
+          [
+            -232.15529767243953,
+            0.12,
+            1.7102728784243204
+          ],
+          [
+            -241.98501880164847,
+            0.12,
+            0.06857412536893764
+          ],
+          [
+            -233.59597883496838,
+            0.12,
+            -1.58670657422222
+          ],
+          [
+            -208.64973002262363,
+            0.12,
+            -2.927720577109576
+          ],
+          [
+            -172.08718288756307,
+            0.12,
+            -3.688863613563844
+          ],
+          [
+            -131.14999830009916,
+            0.12,
+            -3.719381970408511
+          ],
+          [
+            -93.94628772940025,
+            0.12,
+            -3.0132311127874063
+          ],
+          [
+            -67.84470232756046,
+            0.12,
+            -1.7102728784243209
+          ],
+          [
+            -58.014981198351535,
+            0.12,
+            -0.0685741253689381
+          ],
+          [
+            -66.4040211650316,
+            0.12,
+            1.5867065742222164
+          ],
+          [
+            -91.35026997737637,
+            0.12,
+            2.927720577109576
+          ],
+          [
+            -127.912817112437,
+            0.12,
+            3.688863613563845
+          ]
+        ],
+        "visibleVolunteers": 14,
+        "waterSegments": 720,
+        "traffic": 372,
+        "view": 2.450513497652582
+      }
+    },
+    {
+      "viewport": "desktop",
+      "section": "walk",
+      "fps": 60.09183469750863,
+      "meanMs": 16.64119601329895,
+      "p95Ms": 16.80000000000291,
+      "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 130T GPU (24GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": {
+        "fps": 60.00983767830793,
+        "drawCalls": 133,
+        "triangles": 1453866
+      },
+      "scene": {
+        "bridge": {
+          "progress": 1,
+          "spread": 0,
+          "chapter": 4,
+          "parts": [
+            {
+              "name": "deck",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "road",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "girders",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "railL",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "railR",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "lamps",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "towerL",
+              "position": [
+                -1011.5,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "towerR",
+              "position": [
+                1011.5,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "pierL",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "pierR",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "anchorL",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "anchorR",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "cableL",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "cableR",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "hangers",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        "volunteers": [
+          [
+            -180.28287709183812,
+            0.12,
+            3.588239556546992
+          ],
+          [
+            -214.9767845426985,
+            0.12,
+            2.6901840637790846
+          ],
+          [
+            -236.80124292691085,
+            0.12,
+            1.2593046242373502
+          ],
+          [
+            -241.43365060206494,
+            0.12,
+            -0.42099554049227106
+          ],
+          [
+            -227.95650241534474,
+            0.12,
+            -2.017912375255927
+          ],
+          [
+            -199.03911285150582,
+            0.12,
+            -3.2151569160289566
+          ],
+          [
+            -160.40892556217557,
+            0.12,
+            -3.775600198270559
+          ],
+          [
+            -119.71712290816193,
+            0.12,
+            -3.5882395565469922
+          ],
+          [
+            -85.02321545730153,
+            0.12,
+            -2.690184063779086
+          ],
+          [
+            -63.19875707308918,
+            0.12,
+            -1.2593046242373522
+          ],
+          [
+            -58.566349397935056,
+            0.12,
+            0.4209955404922689
+          ],
+          [
+            -72.04349758465523,
+            0.12,
+            2.0179123752559254
+          ],
+          [
+            -100.96088714849417,
+            0.12,
+            3.215156916028956
+          ],
+          [
+            -139.59107443782457,
+            0.12,
+            3.77560019827056
+          ]
+        ],
+        "visibleVolunteers": 11,
+        "waterSegments": 720,
+        "traffic": 372,
+        "view": 10.906117994931005
+      }
+    },
+    {
+      "viewport": "mobile",
+      "section": "hero",
+      "fps": 60.13024891122715,
+      "meanMs": 16.630564784063054,
+      "p95Ms": 16.80000000000291,
+      "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 130T GPU (24GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": {
+        "fps": 60.009837678307946,
+        "drawCalls": 93,
+        "triangles": 264970
+      },
+      "scene": {
+        "bridge": {
+          "progress": 0,
+          "spread": 0,
+          "chapter": 0,
+          "parts": [
+            {
+              "name": "deck",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "road",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "girders",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "railL",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "railR",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "lamps",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "towerL",
+              "position": [
+                -1011.5,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "towerR",
+              "position": [
+                1011.5,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "pierL",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "pierR",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "anchorL",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "anchorR",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "cableL",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "cableR",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "hangers",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        "volunteers": [
+          [
+            -102.22697220285622,
+            0.12,
+            3.247514209495138
+          ],
+          [
+            -141.07167658220234,
+            0.12,
+            3.7820632413959494
+          ],
+          [
+            -181.68474491314413,
+            0.12,
+            3.5675282643765867
+          ],
+          [
+            -216.02226092614248,
+            0.12,
+            2.6464005617345623
+          ],
+          [
+            -237.2832584528253,
+            0.12,
+            1.2011207718680421
+          ],
+          [
+            -241.25673618401004,
+            0.12,
+            -0.48205571764650257
+          ],
+          [
+            -227.15569812352922,
+            0.12,
+            -2.0697551602557573
+          ],
+          [
+            -197.7730277971438,
+            0.12,
+            -3.2475142094951375
+          ],
+          [
+            -158.92832341779769,
+            0.12,
+            -3.782063241395949
+          ],
+          [
+            -118.31525508685588,
+            0.12,
+            -3.567528264376587
+          ],
+          [
+            -83.97773907385752,
+            0.12,
+            -2.6464005617345623
+          ],
+          [
+            -62.716741547174735,
+            0.12,
+            -1.201120771868046
+          ],
+          [
+            -58.74326381598995,
+            0.12,
+            0.482055717646502
+          ],
+          [
+            -72.84430187647082,
+            0.12,
+            2.06975516025576
+          ]
+        ],
+        "visibleVolunteers": 14,
+        "waterSegments": 180,
+        "traffic": 144,
+        "view": 0
+      }
+    },
+    {
+      "viewport": "mobile",
+      "section": "bridge",
+      "fps": 60.055865921823454,
+      "meanMs": 16.651162790687764,
+      "p95Ms": 16.80000000000291,
+      "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 130T GPU (24GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": {
+        "fps": 59.99803285138169,
+        "drawCalls": 91,
+        "triangles": 264946
+      },
+      "scene": {
+        "bridge": {
+          "progress": 0.55,
+          "spread": 1,
+          "chapter": 2,
+          "parts": [
+            {
+              "name": "deck",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "road",
+              "position": [
+                0,
+                70,
+                0
+              ]
+            },
+            {
+              "name": "girders",
+              "position": [
+                0,
+                -52,
+                0
+              ]
+            },
+            {
+              "name": "railL",
+              "position": [
+                0,
+                140,
+                -60
+              ]
+            },
+            {
+              "name": "railR",
+              "position": [
+                0,
+                140,
+                60
+              ]
+            },
+            {
+              "name": "lamps",
+              "position": [
+                0,
+                196,
+                0
+              ]
+            },
+            {
+              "name": "towerL",
+              "position": [
+                -1201.5,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "towerR",
+              "position": [
+                1201.5,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "pierL",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "pierR",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "anchorL",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "anchorR",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "cableL",
+              "position": [
+                0,
+                310,
+                -150
+              ]
+            },
+            {
+              "name": "cableR",
+              "position": [
+                0,
+                310,
+                150
+              ]
+            },
+            {
+              "name": "hangers",
+              "position": [
+                0,
+                250,
+                0
+              ]
+            }
+          ]
+        },
+        "volunteers": [
+          [
+            -112.68180859923105,
+            0.12,
+            3.473337742262213
+          ],
+          [
+            -152.86333411738858,
+            0.12,
+            3.798159112661201
+          ],
+          [
+            -192.47774119710888,
+            0.12,
+            3.370708489433025
+          ],
+          [
+            -223.6789106774337,
+            0.12,
+            2.2756477108458903
+          ],
+          [
+            -240.28706828555295,
+            0.12,
+            0.7298669941380826
+          ],
+          [
+            -239.01276472149235,
+            0.12,
+            -0.960472831990031
+          ],
+          [
+            -220.10839143442178,
+            0.12,
+            -2.46057923431626
+          ],
+          [
+            -187.31819140076897,
+            0.12,
+            -3.473337742262213
+          ],
+          [
+            -147.13666588261142,
+            0.12,
+            -3.798159112661201
+          ],
+          [
+            -107.52225880289112,
+            0.12,
+            -3.3707084894330253
+          ],
+          [
+            -76.3210893225663,
+            0.12,
+            -2.275647710845891
+          ],
+          [
+            -59.712931714447095,
+            0.12,
+            -0.7298669941380864
+          ],
+          [
+            -60.987235278507654,
+            0.12,
+            0.9604728319900303
+          ],
+          [
+            -79.89160856557825,
+            0.12,
+            2.460579234316262
+          ]
+        ],
+        "visibleVolunteers": 0,
+        "waterSegments": 180,
+        "traffic": 144,
+        "view": 2.449724437148218
+      }
+    },
+    {
+      "viewport": "mobile",
+      "section": "walk",
+      "fps": 60.19518438523125,
+      "meanMs": 16.612624584722557,
+      "p95Ms": 16.799999999999272,
+      "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 130T GPU (24GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": {
+        "fps": 59.999999999999986,
+        "drawCalls": 73,
+        "triangles": 264706
+      },
+      "scene": {
+        "bridge": {
+          "progress": 1,
+          "spread": 0,
+          "chapter": 4,
+          "parts": [
+            {
+              "name": "deck",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "road",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "girders",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "railL",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "railR",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "lamps",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "towerL",
+              "position": [
+                -1011.5,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "towerR",
+              "position": [
+                1011.5,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "pierL",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "pierR",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "anchorL",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "anchorR",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "cableL",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "cableR",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "hangers",
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        "volunteers": [
+          [
+            -63.421798900166095,
+            0.12,
+            1.2852324840415486
+          ],
+          [
+            -85.49652979495968,
+            0.12,
+            2.709547062151564
+          ],
+          [
+            -120.34696404700873,
+            0.12,
+            3.597202614188492
+          ],
+          [
+            -161.07054574016774,
+            0.12,
+            3.7723880716904925
+          ],
+          [
+            -199.60147007815306,
+            0.12,
+            3.2004058062906533
+          ],
+          [
+            -228.3082149450508,
+            0.12,
+            1.9945439205535453
+          ],
+          [
+            -241.50505745485037,
+            0.12,
+            0.3936381498749076
+          ],
+          [
+            -236.5782010998339,
+            0.12,
+            -1.285232484041549
+          ],
+          [
+            -214.5034702050403,
+            0.12,
+            -2.709547062151564
+          ],
+          [
+            -179.65303595299127,
+            0.12,
+            -3.5972026141884923
+          ],
+          [
+            -138.92945425983226,
+            0.12,
+            -3.7723880716904925
+          ],
+          [
+            -100.39852992184703,
+            0.12,
+            -3.2004058062906555
+          ],
+          [
+            -71.69178505494921,
+            0.12,
+            -1.9945439205535458
+          ],
+          [
+            -58.49494254514963,
+            0.12,
+            -0.3936381498749047
+          ]
+        ],
+        "visibleVolunteers": 6,
+        "waterSegments": 180,
+        "traffic": 144,
+        "view": 10.842318219683447
+      }
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "reviewRefinements": [
+    "Moved the mobile local-demo caption below the walking scene; recaptured both walk tiles, footer and adjacent FAQ end frames."
+  ]
+}
