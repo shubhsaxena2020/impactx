@@ -3991,6 +3991,9 @@ h4 {
   font-size: 25px;
 }
 .logo img {
+  display: block;
+  width: 170px;
+  height: auto;
   object-fit: contain;
 }
 .hero {
@@ -4017,6 +4020,9 @@ h4 {
 .hero-wordmark .logo {
   font-size: 44px;
   letter-spacing: -2px;
+}
+.hero-wordmark .logo img {
+  width: 320px;
 }
 .hero h1 {
   font-size: clamp(38px, 4.7vw, 66px);
@@ -4150,6 +4156,12 @@ h4 {
   }
   .hero-wordmark .logo {
     font-size: 36px;
+  }
+  .public-header .logo img {
+    width: 140px;
+  }
+  .hero-wordmark .logo img {
+    width: min(280px, 75vw);
   }
   .hero-copy .eyebrow {
     font-size: 8px;

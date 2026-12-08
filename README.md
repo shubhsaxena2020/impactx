@@ -65,9 +65,17 @@ Organisation sessions support attendance, completion, outcomes and certificates 
 
 Activity is stored through `src/api/` under `sevasetu.v1`; round-one browser data has a separate namespace. Settings includes **Reset demo data**. Certificate IDs use `SS-`; the seeded public verification example is `/verify/SS-DEMO-2026`.
 
+## Routes
+
+- Public: `/`, `/login`, `/guides`, `/guides/:id`, `/verify/:id`.
+- Guide: `/guide/onboarding`, `/guide/listing`, `/guide/dashboard`.
+- Learner: `/learn/start`, `/learn/match`, `/learn/results`.
+- Organisation: `/org/start`, `/org/people`, `/org/match`, `/org/groups`, `/org/dashboard`.
+- Shared: `/session/:id`, `/results/:sessionId`, `/settings`. Unknown routes show a recovery page; protected routes guide signed-out visitors to the account picker.
+
 ## Logo slot
 
-The wordmark is **SevaSetu**. Place the designer’s small mark at `public/logo.png`; the UI displays it alongside the wordmark when the image loads, otherwise the wordmark stands alone. No government logo or external image request is used.
+The designer’s full SevaSetu wordmark is included at `public/logo.png`, with a separate `logo-icon.png` and `favicon.png`. The UI preserves the logo’s aspect ratio and falls back to a text wordmark if the image cannot load. All branding assets are local; no government logo or external image request is used.
 
 ## Source and boundaries
 

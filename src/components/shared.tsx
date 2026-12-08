@@ -23,12 +23,13 @@ export function Logo() {
   const [hasLogo, setHasLogo] = useState(true)
   return (
     <Link to="/" className="logo" aria-label="SevaSetu home">
-      {hasLogo && (
-        <img src="/logo.png" alt="" width="32" height="32" onError={() => setHasLogo(false)} />
+      {hasLogo ? (
+        <img src="/logo.png" alt="" width="170" height="36" onError={() => setHasLogo(false)} />
+      ) : (
+        <span>
+          Seva<span className="accent">Setu</span>
+        </span>
       )}
-      <span>
-        Seva<span className="accent">Setu</span>
-      </span>
     </Link>
   )
 }

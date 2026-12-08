@@ -38,7 +38,7 @@ Live screenshots: `live-match-desktop.png`, `live-group-desktop.png`, `live-onbo
 
 ## Browser acceptance coverage
 
-Final uninterrupted command: **`npm run test:e2e` — 14 passed (4.8 minutes)**. Application code and Vite configuration were unchanged during this run.
+Final uninterrupted command, repeated after integrating the supplied designer assets: **`npm run test:e2e` — 14 passed (4.4 minutes)**. Application code and Vite configuration were unchanged during this run. Formatting checks also passed.
 
 The browser suite uses a shared automatic `/api/agent` mock so neither agent tests nor simulated incoming calls depend on a live provider. Realistic fixtures use actual seeded records and engine outputs.
 
@@ -54,6 +54,6 @@ The first visual pass found a pill-tab overflow at 375 px and two keyboard-focus
 
 ## Review boundaries
 
-The designer’s mark has not been supplied. `public/logo.png` is ready as the image slot and the SevaSetu wordmark is the working fallback. This is the requested logo behavior, not a missing application flow.
+The designer’s logo assets arrived during the final handoff. The full wordmark at `public/logo.png` is displayed at its correct aspect ratio, the supplied favicon is connected, and `logo-icon.png` is retained as the separate mark. Text branding remains the image-error fallback. All images loaded successfully at 375 px and 1440 px without horizontal overflow, and the production build includes the logo and favicon.
 
 Accounts, identity review, calls, payments and certificates remain simulated and stored on one device. Only agent model calls are real. The agent endpoint is a demo service: production deployment would require authenticated server-owned records and distributed rate limiting. The pre-existing `.gitignore` edit was preserved outside the implementation commits.

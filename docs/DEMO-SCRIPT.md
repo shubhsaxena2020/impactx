@@ -50,4 +50,4 @@ Show profile drafting and the formalities check. Edit a draft field, point out i
 
 If the model is unavailable, every agent displays **Offline demo agent (AI unavailable)** and still runs deterministic tools. Say that it is the offline demo; do not describe it as a live AI call. Real calls normally finish within the server’s 25-second budget. Retry after a minute if the per-IP demo rate limit is reached.
 
-The designer can add the mark at `public/logo.png`. Refresh to display it next to the wordmark. The app never uploads document contents, starts a real camera call or transfers money.
+The supplied designer wordmark and favicon are included in `public/`. The text wordmark remains the image-error fallback. The app never uploads document contents, starts a real camera call or transfers money.
