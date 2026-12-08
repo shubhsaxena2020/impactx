@@ -380,7 +380,8 @@ export function execute(prep: Prep, llmFields: Fields | null = null): Exec {
     const det: Fields = extractProfile(latest) as Fields
     const age = detectAge(all)
     if (age !== undefined) det.age = Math.max(14, age)
-    const fields = merge(det, checkedLlmFields('profile', llmFields, all)) as Partial<Volunteer>
+    const llmProfile = checkedLlmFields('profile', llmFields, all)
+    const fields = merge(det, llmProfile) as Partial<Volunteer>
     const additive = /\balso\b|\badd\b|\bbhi\b|भी|\band\b.*\btoo\b/i.test(latest)
     for (const k of ['languages', 'skills', 'causes'] as const)
       if (additive && fields[k])
@@ -398,7 +399,8 @@ export function execute(prep: Prep, llmFields: Fields | null = null): Exec {
     const statedDistrict = findDistricts(all).length > 0
     const hasDistrict =
       agent === 'onboarding' ? statedDistrict || !!fields.district : !!profile.district
-    if (agent === 'onboarding' && detectAge(all) === undefined)
+    // The model's age only counts when that number appears in the user's own words.
+    if (agent === 'onboarding' && detectAge(all) === undefined && llmProfile.age === undefined)
       return ask('need_age', 'Asked for age before drafting the profile.')
     if (!hasDistrict) return ask('need_district_volunteer', 'Asked for the district.')
     if (!profile.skills.length && !profile.causes.length && agent === 'match')

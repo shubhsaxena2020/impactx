@@ -236,6 +236,8 @@ const AGE = [
   /(\d{1,2})\s*(?:साल|वर्ष)/,
   /(?:उम्र|आयु)\s*(?:है)?\s*[:=]?\s*(\d{1,2})/,
   /\b(\d{2})[- ]year\b/i,
+  // "I am Neha, 20, from Lucknow"
+  /\b(?:i am|i'm|im|this is|my name is)\s+[a-z]+(?:\s+[a-z]+)?\s*,\s*(\d{2})\b(?!\s*(?:km|kms|%|\+|hours?|hrs?|years?\s+(?:of|in|exp)))/i,
 ]
 export function detectAge(value: string) {
   for (const p of AGE) {

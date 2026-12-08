@@ -18,6 +18,14 @@ describe('clarifying questions', () => {
     expect(r.reply).toMatch(/If you skip/)
     expect(r.data.projectDraft).toBeUndefined()
   })
+  it('reads "Name, 20," as an age and does not ask for it again', () => {
+    const r = ask(
+      'onboarding',
+      'I am Neha, 20, from Lucknow. I speak Hindi and English, good at teaching kids and Canva. Free on Sundays.',
+    )
+    expect(r.reply).not.toMatch(/How old are you/)
+    expect(r.data.profile?.age).toBe(20)
+  })
   it('does not ask when everything is given and states the defaults it used', () => {
     const r = ask('project', 'Digital literacy camp in Barabanki, 3 volunteers, Hindi.')
     expect(r.data.question).toBeUndefined()
