@@ -8,7 +8,8 @@ function HeaderLink() {
   if (pathname === '/signup/volunteer')
     return (
       <p className="ob-header-link">
-        <span>Here to post projects?</span> <Link to="/signup/organisation">Join as an organisation</Link>
+        <span>Here to post projects?</span>{' '}
+        <Link to="/signup/organisation">Join as an organisation</Link>
       </p>
     )
   if (pathname === '/signup/organisation')

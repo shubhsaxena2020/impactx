@@ -102,7 +102,9 @@ test('volunteer: sign-up, every wizard step, review, submit, finish, home', asyn
   await expectStep(page, 8, /bio/)
   await next(page, /Next, set your availability/)
   await expect(page.getByText(/Too short/)).toBeVisible()
-  await page.getByLabel('Your bio').fill('I enjoy helping elders and children use phones safely. '.repeat(3))
+  await page
+    .getByLabel('Your bio')
+    .fill('I enjoy helping elders and children use phones safely. '.repeat(3))
   await expect(page.getByText(/characters$/).first()).toBeVisible()
   await expect(page.getByLabel('Example volunteer profile')).toBeVisible()
   await next(page, /Next, set your availability/)
@@ -142,7 +144,12 @@ test('volunteer: sign-up, every wizard step, review, submit, finish, home', asyn
   await page.getByRole('button', { name: 'Submit profile' }).first().click()
   await expect(page).toHaveURL(/create-profile\/done/)
   await expect(page.getByRole('heading', { level: 1, name: 'Your profile is live' })).toBeVisible()
-  await expect(page.getByRole('listitem').filter({ hasText: /% match|View/ }).first()).toBeVisible()
+  await expect(
+    page
+      .getByRole('listitem')
+      .filter({ hasText: /% match|View/ })
+      .first(),
+  ).toBeVisible()
   await page.getByRole('link', { name: 'Go to your home' }).click()
   await expect(page).toHaveURL(/volunteer\/dashboard/)
 })
@@ -163,7 +170,9 @@ test('organisation: sign-up, setup wizard, dashboard', async ({ page }) => {
   await next(page, /Next, choose your causes/)
   await expect(page.getByText('Choose the kind of organisation.')).toBeVisible()
   await page.getByLabel('Kind of organisation').selectOption('Youth club')
-  await page.getByLabel('What does your organisation do?').fill('We run weekend reading circles and clean-up drives for our neighbourhood.')
+  await page
+    .getByLabel('What does your organisation do?')
+    .fill('We run weekend reading circles and clean-up drives for our neighbourhood.')
   await next(page, /Next, choose your causes/)
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2')
   await page.getByRole('button', { name: /Education/ }).click()
@@ -198,6 +207,10 @@ for (const path of ['/signup', '/signup/volunteer', '/signup/organisation', '/lo
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
-    expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => ({ id: v.id, n: v.nodes.map((x) => x.target) }))).toEqual([])
+    expect(
+      r.violations
+        .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+        .map((v) => ({ id: v.id, n: v.nodes.map((x) => x.target) })),
+    ).toEqual([])
   })
 }

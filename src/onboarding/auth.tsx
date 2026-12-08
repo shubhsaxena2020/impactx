@@ -23,11 +23,27 @@ function OrgIllustration() {
         </linearGradient>
       </defs>
       <rect x="22" y="40" width="50" height="62" rx="6" stroke="#14142b" strokeWidth="4" />
-      <path d="M34 56h8M52 56h8M34 70h8M52 70h8M34 84h8M52 84h8" stroke="#14142b" strokeWidth="4" strokeLinecap="round" />
-      <path d="M72 62h24a6 6 0 0 1 6 6v34H72" stroke="#14142b" strokeWidth="4" strokeLinejoin="round" />
+      <path
+        d="M34 56h8M52 56h8M34 70h8M52 70h8M34 84h8M52 84h8"
+        stroke="#14142b"
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M72 62h24a6 6 0 0 1 6 6v34H72"
+        stroke="#14142b"
+        strokeWidth="4"
+        strokeLinejoin="round"
+      />
       <path d="M84 78h8M84 92h8" stroke="#14142b" strokeWidth="4" strokeLinecap="round" />
       <path d="M52 34V18" stroke="#14142b" strokeWidth="4" strokeLinecap="round" />
-      <path d="M52 18h18l-5 6 5 6H52" fill="url(#ob-g1)" stroke="#14142b" strokeWidth="3" strokeLinejoin="round" />
+      <path
+        d="M52 18h18l-5 6 5 6H52"
+        fill="url(#ob-g1)"
+        stroke="#14142b"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
     </svg>
   )
 }
@@ -42,8 +58,19 @@ function VolunteerIllustration() {
         </linearGradient>
       </defs>
       <circle cx="52" cy="36" r="14" stroke="#14142b" strokeWidth="4" />
-      <path d="M24 100c0-18 12-30 28-30s28 12 28 30" stroke="#14142b" strokeWidth="4" strokeLinecap="round" />
-      <path d="M84 56V32m0 0a5 5 0 0 1 10 0v14m0-10a5 5 0 0 1 10 0v18c0 14-8 22-20 22h-2c-8 0-13-4-17-10" stroke="#14142b" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M24 100c0-18 12-30 28-30s28 12 28 30"
+        stroke="#14142b"
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M84 56V32m0 0a5 5 0 0 1 10 0v14m0-10a5 5 0 0 1 10 0v18c0 14-8 22-20 22h-2c-8 0-13-4-17-10"
+        stroke="#14142b"
+        strokeWidth="4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
       <path d="M60 20l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="url(#ob-g2)" />
     </svg>
   )
@@ -51,8 +78,18 @@ function VolunteerIllustration() {
 
 export function RolePicker() {
   const cards = [
-    { to: '/signup/organisation', title: 'I’m an organisation', sub: 'Post community projects and find volunteers', art: <OrgIllustration /> },
-    { to: '/signup/volunteer', title: 'I’m a volunteer', sub: 'Find projects near you and give your time', art: <VolunteerIllustration /> },
+    {
+      to: '/signup/organisation',
+      title: 'I’m an organisation',
+      sub: 'Post community projects and find volunteers',
+      art: <OrgIllustration />,
+    },
+    {
+      to: '/signup/volunteer',
+      title: 'I’m a volunteer',
+      sub: 'Find projects near you and give your time',
+      art: <VolunteerIllustration />,
+    },
   ]
   return (
     <section className="ob-picker">
@@ -78,7 +115,10 @@ export function RolePicker() {
         ))}
       </div>
       <p className="ob-alt">
-        Already have an account? <Link to="/login" className="sv-link">Log in</Link>
+        Already have an account?{' '}
+        <Link to="/login" className="sv-link">
+          Log in
+        </Link>
       </p>
     </section>
   )
@@ -89,7 +129,16 @@ export function SignUp({ kind }: { kind: 'volunteer' | 'organisation' }) {
   const { update } = useCommunity()
   const navigate = useNavigate()
   const isOrg = kind === 'organisation'
-  const [f, setF] = useState({ first: '', last: '', orgName: '', email: '', password: '', district: '', tips: true, terms: false })
+  const [f, setF] = useState({
+    first: '',
+    last: '',
+    orgName: '',
+    email: '',
+    password: '',
+    district: '',
+    tips: true,
+    terms: false,
+  })
   const [errors, setErrors] = useState<Errors>({})
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }))
@@ -114,7 +163,15 @@ export function SignUp({ kind }: { kind: 'volunteer' | 'organisation' }) {
     ev.preventDefault()
     const e = validate()
     setErrors(e)
-    setTouched({ first: true, last: true, orgName: true, email: true, password: true, district: true, terms: true })
+    setTouched({
+      first: true,
+      last: true,
+      orgName: true,
+      email: true,
+      password: true,
+      district: true,
+      terms: true,
+    })
     const bad = Object.keys(e)[0]
     if (bad) {
       document.getElementById(`su-${bad}`)?.focus()
@@ -123,7 +180,12 @@ export function SignUp({ kind }: { kind: 'volunteer' | 'organisation' }) {
     const email = f.email.trim().toLowerCase()
     const name = `${f.first.trim()} ${f.last.trim()}`
     if (isOrg) {
-      signUpOrganisation(update, { name: f.orgName.trim(), contactName: name, email, district: f.district })
+      signUpOrganisation(update, {
+        name: f.orgName.trim(),
+        contactName: name,
+        email,
+        district: f.district,
+      })
       toast.success('Account created. Let’s set up your organisation.')
       navigate('/org/setup')
     } else {
@@ -135,28 +197,95 @@ export function SignUp({ kind }: { kind: 'volunteer' | 'organisation' }) {
   return (
     <section className="ob-form-page">
       <h1>{isOrg ? 'Sign up to find volunteers' : 'Sign up to find projects you love'}</h1>
-      <form className="ob-form" onSubmit={submit} noValidate aria-label={isOrg ? 'Organisation sign-up' : 'Volunteer sign-up'}>
+      <form
+        className="ob-form"
+        onSubmit={submit}
+        noValidate
+        aria-label={isOrg ? 'Organisation sign-up' : 'Volunteer sign-up'}
+      >
         <div className="ob-row2">
-          <TextField id="su-first" label="First name" value={f.first} onChange={(v) => set('first', v)} onBlur={() => blur('first')} error={shown('first')} autoComplete="given-name" />
-          <TextField id="su-last" label="Last name" value={f.last} onChange={(v) => set('last', v)} onBlur={() => blur('last')} error={shown('last')} autoComplete="family-name" />
+          <TextField
+            id="su-first"
+            label="First name"
+            value={f.first}
+            onChange={(v) => set('first', v)}
+            onBlur={() => blur('first')}
+            error={shown('first')}
+            autoComplete="given-name"
+          />
+          <TextField
+            id="su-last"
+            label="Last name"
+            value={f.last}
+            onChange={(v) => set('last', v)}
+            onBlur={() => blur('last')}
+            error={shown('last')}
+            autoComplete="family-name"
+          />
         </div>
         {isOrg && (
-          <TextField id="su-orgName" label="Organisation name" value={f.orgName} onChange={(v) => set('orgName', v)} onBlur={() => blur('orgName')} error={shown('orgName')} autoComplete="organization" />
+          <TextField
+            id="su-orgName"
+            label="Organisation name"
+            value={f.orgName}
+            onChange={(v) => set('orgName', v)}
+            onBlur={() => blur('orgName')}
+            error={shown('orgName')}
+            autoComplete="organization"
+          />
         )}
-        <TextField id="su-email" label="Email" type="email" value={f.email} onChange={(v) => set('email', v)} onBlur={() => blur('email')} error={shown('email')} autoComplete="email" inputMode="email" />
-        <PasswordField id="su-password" label="Password" value={f.password} onChange={(v) => set('password', v)} onBlur={() => blur('password')} error={shown('password')} placeholder="Password (8 or more characters)" autoComplete="new-password" />
-        <SelectField id="su-district" label="District" value={f.district} onChange={(v) => set('district', v)} options={UP_DISTRICTS} placeholder="Choose your district" error={shown('district')} />
+        <TextField
+          id="su-email"
+          label="Email"
+          type="email"
+          value={f.email}
+          onChange={(v) => set('email', v)}
+          onBlur={() => blur('email')}
+          error={shown('email')}
+          autoComplete="email"
+          inputMode="email"
+        />
+        <PasswordField
+          id="su-password"
+          label="Password"
+          value={f.password}
+          onChange={(v) => set('password', v)}
+          onBlur={() => blur('password')}
+          error={shown('password')}
+          placeholder="Password (8 or more characters)"
+          autoComplete="new-password"
+        />
+        <SelectField
+          id="su-district"
+          label="District"
+          value={f.district}
+          onChange={(v) => set('district', v)}
+          options={UP_DISTRICTS}
+          placeholder="Choose your district"
+          error={shown('district')}
+        />
         <Check_ id="su-tips" checked={f.tips} onChange={(v) => set('tips', v)}>
-          {isOrg ? 'Send me tips on running good volunteer projects.' : 'Send me helpful emails about projects near me.'}
+          {isOrg
+            ? 'Send me tips on running good volunteer projects.'
+            : 'Send me helpful emails about projects near me.'}
         </Check_>
-        <Check_ id="su-terms" checked={f.terms} onChange={(v) => set('terms', v)} error={shown('terms')}>
-          Yes, I understand and agree to the SevaSetu terms of use, including the safety rules and privacy notice.
+        <Check_
+          id="su-terms"
+          checked={f.terms}
+          onChange={(v) => set('terms', v)}
+          error={shown('terms')}
+        >
+          Yes, I understand and agree to the SevaSetu terms of use, including the safety rules and
+          privacy notice.
         </Check_>
         <button className="sv-btn ob-submit" type="submit">
           Create my account
         </button>
         <p className="ob-alt">
-          Already have an account? <Link to="/login" className="sv-link">Log in</Link>
+          Already have an account?{' '}
+          <Link to="/login" className="sv-link">
+            Log in
+          </Link>
         </p>
       </form>
     </section>
@@ -164,15 +293,26 @@ export function SignUp({ kind }: { kind: 'volunteer' | 'organisation' }) {
 }
 
 const DEMOS = [
-  ['volunteer', 'Verified volunteer Aarav Sharma', '/volunteer/dashboard', 'Give your skills and time to your community.'],
+  [
+    'volunteer',
+    'Verified volunteer Aarav Sharma',
+    '/volunteer/dashboard',
+    'Give your skills and time to your community.',
+  ],
   ['new', 'New volunteer', '/volunteer/onboarding', 'Give your skills and time to your community.'],
-  ['org', 'Organisation admin Ritika Sharma', '/org/dashboard', 'Coordinate projects and confirm service.'],
+  [
+    'org',
+    'Organisation admin Ritika Sharma',
+    '/org/dashboard',
+    'Coordinate projects and confirm service.',
+  ],
   ['community', 'Community member Meena Devi', '/help', 'Request small, safe help nearby.'],
 ] as const
 
 function afterLogin(role: AccountRole, next: string, fallback: string) {
   return (role === 'org' && next.startsWith('/org/')) ||
-    ((role === 'volunteer' || role === 'new') && (next.startsWith('/volunteer/') || next.startsWith('/check-in/'))) ||
+    ((role === 'volunteer' || role === 'new') &&
+      (next.startsWith('/volunteer/') || next.startsWith('/check-in/'))) ||
     (role === 'community' && next === '/help')
     ? next
     : fallback
@@ -206,7 +346,9 @@ export function Login() {
       return
     }
     const known = state.onboarding?.accounts.find((a) => a.email === email.trim().toLowerCase())
-    const role: AccountRole = known?.role ?? (next.startsWith('/org/') ? 'org' : next === '/help' ? 'community' : 'volunteer')
+    const role: AccountRole =
+      known?.role ??
+      (next.startsWith('/org/') ? 'org' : next === '/help' ? 'community' : 'volunteer')
     const fallback =
       role === 'org'
         ? known && !state.organisations.find((o) => o.id === state.onboarding?.orgId)?.kind
@@ -228,8 +370,24 @@ export function Login() {
         <h1>Welcome back</h1>
         <p className="ob-sub">Log in to SevaSetu. In this demo any email and password work.</p>
         <form onSubmit={submit} noValidate aria-label="Log in">
-          <TextField id="li-email" label="Email" type="email" value={email} onChange={setEmail} error={errors.email} autoComplete="email" inputMode="email" />
-          <PasswordField id="li-password" label="Password" value={password} onChange={setPassword} error={errors.password} autoComplete="current-password" />
+          <TextField
+            id="li-email"
+            label="Email"
+            type="email"
+            value={email}
+            onChange={setEmail}
+            error={errors.email}
+            autoComplete="email"
+            inputMode="email"
+          />
+          <PasswordField
+            id="li-password"
+            label="Password"
+            value={password}
+            onChange={setPassword}
+            error={errors.password}
+            autoComplete="current-password"
+          />
           <Check_ id="li-keep" checked={keep} onChange={setKeep}>
             Keep me logged in
           </Check_>
@@ -238,12 +396,17 @@ export function Login() {
           </button>
         </form>
         <p className="ob-alt">
-          New to SevaSetu? <Link to="/signup" className="sv-link">Sign up</Link>
+          New to SevaSetu?{' '}
+          <Link to="/signup" className="sv-link">
+            Sign up
+          </Link>
         </p>
       </div>
       <div className="ob-demo">
         <h2>Try a demo account</h2>
-        <p className="ob-sub">One tap to explore SevaSetu as someone from the seeded demo. Profiles are fictional.</p>
+        <p className="ob-sub">
+          One tap to explore SevaSetu as someone from the seeded demo. Profiles are fictional.
+        </p>
         <div className="ob-demo-grid">
           {DEMOS.map(([role, name, path, blurb]) => (
             <motion.button
@@ -254,7 +417,13 @@ export function Login() {
               whileHover={{ y: -3 }}
               onClick={() => enter(role, path)}
             >
-              <Avatar name={name.replace(/^(Verified volunteer|Organisation admin|Community member)\s/, '')} size={44} />
+              <Avatar
+                name={name.replace(
+                  /^(Verified volunteer|Organisation admin|Community member)\s/,
+                  '',
+                )}
+                size={44}
+              />
               <span className="ob-demo-text">
                 <strong>{name}</strong>
                 <span>{blurb}</span>
@@ -263,7 +432,10 @@ export function Login() {
             </motion.button>
           ))}
         </div>
-        <button type="button" className="ob-reset" onClick={() => {
+        <button
+          type="button"
+          className="ob-reset"
+          onClick={() => {
             reset()
             toast.success('Demo data reset.')
           }}

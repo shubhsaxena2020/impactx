@@ -8,21 +8,59 @@ import type { ProfileDraft } from '../community/types'
 import { STEPS } from './data'
 import type { StepSlug } from './data'
 import { commitProfile, useOnboarding } from './store'
-import { BioExample, HEADINGS, STEP_COMPONENTS, TIPS, eduMeta, expMeta, validateStep } from './steps'
+import {
+  BioExample,
+  HEADINGS,
+  STEP_COMPONENTS,
+  TIPS,
+  eduMeta,
+  expMeta,
+  validateStep,
+} from './steps'
 import { Avatar } from './ui'
 
-const REQUIRED: StepSlug[] = ['causes', 'skills', 'headline', 'languages', 'bio', 'availability', 'location']
+const REQUIRED: StepSlug[] = [
+  'causes',
+  'skills',
+  'headline',
+  'languages',
+  'bio',
+  'availability',
+  'location',
+]
 
 export function ProgressBar({ value, max, label }: { value: number; max: number; label: string }) {
   return (
-    <div className="ob-bar" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value}>
-      <motion.div className="ob-bar-fill" initial={false} animate={{ width: `${(value / max) * 100}%` }} transition={{ duration: 0.45, ease: 'easeOut' }} />
+    <div
+      className="ob-bar"
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={max}
+      aria-valuenow={value}
+    >
+      <motion.div
+        className="ob-bar-fill"
+        initial={false}
+        animate={{ width: `${(value / max) * 100}%` }}
+        transition={{ duration: 0.45, ease: 'easeOut' }}
+      />
     </div>
   )
 }
 
 export function StepShell({
-  title, counter, bar, children, aside, back, next, nextLabel, onNext, skip, stepKey,
+  title,
+  counter,
+  bar,
+  children,
+  aside,
+  back,
+  next,
+  nextLabel,
+  onNext,
+  skip,
+  stepKey,
 }: {
   title: string
   counter: string
@@ -39,7 +77,11 @@ export function StepShell({
   return (
     <div className="ob-wizard">
       <p className="ob-wiz-top">
-        <span className="ob-wiz-title">{title}</span> <span className="ob-counter"><span className="ob-visually-hidden">Step </span>{counter}</span>
+        <span className="ob-wiz-title">{title}</span>{' '}
+        <span className="ob-counter">
+          <span className="ob-visually-hidden">Step </span>
+          {counter}
+        </span>
       </p>
       <ProgressBar value={bar.value} max={bar.max} label={`${title} progress`} />
       <AnimatePresence mode="wait" initial={false}>
@@ -49,7 +91,9 @@ export function StepShell({
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -28 }}
           transition={{ duration: 0.2, ease: 'easeOut' }}
-          onAnimationComplete={() => document.querySelector<HTMLElement>('.ob-step .ob-h1')?.focus({ preventScroll: true })}
+          onAnimationComplete={() =>
+            document.querySelector<HTMLElement>('.ob-step .ob-h1')?.focus({ preventScroll: true })
+          }
         >
           <div className={aside ? 'ob-step ob-step-aside' : 'ob-step'}>
             <div className="ob-step-main">{children}</div>
@@ -108,7 +152,8 @@ function Wizard({ slug }: { slug: StepSlug }) {
   useEffect(() => setShow(false), [slug])
   const errors = show ? validateStep(slug, p) : {}
   const Comp = STEP_COMPONENTS[slug]
-  const target = (i: number) => (i >= STEPS.length ? '/create-profile/review' : `/create-profile/${STEPS[i]!.slug}`)
+  const target = (i: number) =>
+    i >= STEPS.length ? '/create-profile/review' : `/create-profile/${STEPS[i]!.slug}`
   const forward = fromReview ? '/create-profile/review' : target(idx + 1)
   function goNext() {
     if (Object.keys(validateStep(slug, p)).length) {
@@ -121,7 +166,11 @@ function Wizard({ slug }: { slug: StepSlug }) {
     }
     navigate(forward)
   }
-  const nextLabel = fromReview ? 'Save and back to preview' : idx === STEPS.length - 1 ? 'Next, preview your profile' : `Next, ${step.next}`
+  const nextLabel = fromReview
+    ? 'Save and back to preview'
+    : idx === STEPS.length - 1
+      ? 'Next, preview your profile'
+      : `Next, ${step.next}`
   return (
     <StepShell
       stepKey={slug}
@@ -144,7 +193,13 @@ function Wizard({ slug }: { slug: StepSlug }) {
       }
     >
       <StepBody slug={slug}>
-        <Comp p={p} set={ob.setProfile} errors={errors} name={ob.volunteer.name} goNext={() => navigate(forward)} />
+        <Comp
+          p={p}
+          set={ob.setProfile}
+          errors={errors}
+          name={ob.volunteer.name}
+          goNext={() => navigate(forward)}
+        />
       </StepBody>
     </StepShell>
   )
@@ -158,7 +213,11 @@ export function Review() {
   const [problem, setProblem] = useState<StepSlug | null>(null)
   const missing = REQUIRED.filter((s) => Object.keys(validateStep(s, p)).length)
   const edit = (slug: StepSlug, label: string) => (
-    <Link to={`/create-profile/${slug}?from=review`} className="ob-edit" aria-label={`Edit ${label}`}>
+    <Link
+      to={`/create-profile/${slug}?from=review`}
+      className="ob-edit"
+      aria-label={`Edit ${label}`}
+    >
       <Pencil size={18} aria-hidden="true" />
     </Link>
   )
@@ -177,24 +236,62 @@ export function Review() {
       <h1 className="ob-h1" tabIndex={-1} ref={(el) => el?.focus({ preventScroll: true })}>
         Preview your profile
       </h1>
-      <motion.div className="ob-banner" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+      <motion.div
+        className="ob-banner"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+      >
         <div>
           <h2>Looking good{v.name ? `, ${v.name.split(' ')[0]}` : ''}!</h2>
-          <p>Make any edits you want, then submit your profile. You can change everything after it is live.</p>
+          <p>
+            Make any edits you want, then submit your profile. You can change everything after it is
+            live.
+          </p>
           <button type="button" className="sv-btn" onClick={submit}>
             Submit profile
           </button>
           {problem && (
             <p className="ob-error" role="alert">
-              Almost there. <Link to={`/create-profile/${problem}?from=review`} className="sv-link">Finish “{STEPS.find((s) => s.slug === problem)!.title}”</Link> first.
+              Almost there.{' '}
+              <Link to={`/create-profile/${problem}?from=review`} className="sv-link">
+                Finish “{STEPS.find((s) => s.slug === problem)!.title}”
+              </Link>{' '}
+              first.
             </p>
           )}
         </div>
-        <svg viewBox="0 0 160 110" width="160" height="110" fill="none" aria-hidden="true" className="ob-banner-art">
-          <rect x="14" y="14" width="110" height="82" rx="10" fill="#fff" stroke="#14142b" strokeWidth="4" />
+        <svg
+          viewBox="0 0 160 110"
+          width="160"
+          height="110"
+          fill="none"
+          aria-hidden="true"
+          className="ob-banner-art"
+        >
+          <rect
+            x="14"
+            y="14"
+            width="110"
+            height="82"
+            rx="10"
+            fill="#fff"
+            stroke="#14142b"
+            strokeWidth="4"
+          />
           <circle cx="42" cy="44" r="12" fill="#f1ebff" stroke="#14142b" strokeWidth="4" />
-          <path d="M62 38h48M62 52h36M30 72h80" stroke="#14142b" strokeWidth="4" strokeLinecap="round" />
-          <path d="M120 70l26-40 8 6-26 40-12 4z" fill="#b426ff" stroke="#14142b" strokeWidth="4" strokeLinejoin="round" />
+          <path
+            d="M62 38h48M62 52h36M30 72h80"
+            stroke="#14142b"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+          <path
+            d="M120 70l26-40 8 6-26 40-12 4z"
+            fill="#b426ff"
+            stroke="#14142b"
+            strokeWidth="4"
+            strokeLinejoin="round"
+          />
         </svg>
       </motion.div>
       <div className="ob-review-grid">
@@ -303,11 +400,35 @@ export function Review() {
               {edit('availability', 'availability')}
             </div>
             <ul className="ob-plain">
-              <li><strong>Days</strong> <span className="ob-meta">{p.weekdays.join(', ') || 'Not set'}</span></li>
-              <li><strong>Times</strong> <span className="ob-meta">{p.timeSlots.map((t) => t.split(' (')[0]).join(', ') || 'Not set'}</span></li>
-              <li><strong>Per week</strong> <span className="ob-meta">{p.hoursPerWeek >= 15 ? 'More than 10 hours' : `Up to ${p.hoursPerWeek} hours`}</span></li>
-              <li><strong>Travel</strong> <span className="ob-meta">Up to {p.travelKm} km</span></li>
-              <li><strong>Mode</strong> <span className="ob-meta">{p.mode === 'either' ? 'On-site or online' : p.mode === 'online' ? 'Online' : 'On-site'}</span></li>
+              <li>
+                <strong>Days</strong>{' '}
+                <span className="ob-meta">{p.weekdays.join(', ') || 'Not set'}</span>
+              </li>
+              <li>
+                <strong>Times</strong>{' '}
+                <span className="ob-meta">
+                  {p.timeSlots.map((t) => t.split(' (')[0]).join(', ') || 'Not set'}
+                </span>
+              </li>
+              <li>
+                <strong>Per week</strong>{' '}
+                <span className="ob-meta">
+                  {p.hoursPerWeek >= 15 ? 'More than 10 hours' : `Up to ${p.hoursPerWeek} hours`}
+                </span>
+              </li>
+              <li>
+                <strong>Travel</strong> <span className="ob-meta">Up to {p.travelKm} km</span>
+              </li>
+              <li>
+                <strong>Mode</strong>{' '}
+                <span className="ob-meta">
+                  {p.mode === 'either'
+                    ? 'On-site or online'
+                    : p.mode === 'online'
+                      ? 'Online'
+                      : 'On-site'}
+                </span>
+              </li>
             </ul>
           </section>
           <section className="sv-card ob-panel">
@@ -316,8 +437,12 @@ export function Review() {
               {edit('location', 'age and contact')}
             </div>
             <ul className="ob-plain">
-              <li><strong>Age</strong> <span className="ob-meta">{p.age || 'Not set'}</span></li>
-              <li><strong>Mobile</strong> <span className="ob-meta">{p.phone || 'Not shared'}</span></li>
+              <li>
+                <strong>Age</strong> <span className="ob-meta">{p.age || 'Not set'}</span>
+              </li>
+              <li>
+                <strong>Mobile</strong> <span className="ob-meta">{p.phone || 'Not shared'}</span>
+              </li>
             </ul>
           </section>
         </div>
@@ -340,15 +465,25 @@ export function Finish() {
   const title = (id: string) => ob.state.projects.find((p) => p.id === id)
   return (
     <div className="ob-wizard ob-finish">
-      <motion.div className="ob-finish-head" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-        <motion.span initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 16 }} className="ob-finish-icon">
+      <motion.div
+        className="ob-finish-head"
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+      >
+        <motion.span
+          initial={{ scale: 0.4 }}
+          animate={{ scale: 1 }}
+          transition={{ type: 'spring', stiffness: 260, damping: 16 }}
+          className="ob-finish-icon"
+        >
           <CheckCircle2 size={44} aria-hidden="true" />
         </motion.span>
         <h1 className="ob-h1" tabIndex={-1} ref={(el) => el?.focus({ preventScroll: true })}>
           Your profile is live
         </h1>
         <p className="ob-lead">
-          Organisers can now find you, {ob.volunteer.name.split(' ')[0]}. Here are the projects that fit you best today.
+          Organisers can now find you, {ob.volunteer.name.split(' ')[0]}. Here are the projects that
+          fit you best today.
         </p>
       </motion.div>
       {matches.length ? (
@@ -356,18 +491,33 @@ export function Finish() {
           {matches.map((m, i) => {
             const pr = title(m.projectId)
             return (
-              <motion.li key={m.projectId} className="sv-card ob-match" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.08 }} whileHover={{ y: -4 }}>
+              <motion.li
+                key={m.projectId}
+                className="sv-card ob-match"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.15 + i * 0.08 }}
+                whileHover={{ y: -4 }}
+              >
                 <span className="ob-score" aria-label={`${m.score} percent match`}>
                   {m.score}%
                 </span>
                 <div>
                   <h2>{m.projectTitle}</h2>
                   <p className="ob-meta">
-                    {pr?.cause} · {pr?.mode === 'online' ? 'Online' : `${pr?.locality}, ${pr?.district}`}
+                    {pr?.cause} ·{' '}
+                    {pr?.mode === 'online' ? 'Online' : `${pr?.locality}, ${pr?.district}`}
                   </p>
-                  <p className="ob-match-why">{m.matchingSkills.join(', ')} · {m.shifts.length} shift{m.shifts.length === 1 ? '' : 's'} that fit your days</p>
+                  <p className="ob-match-why">
+                    {m.matchingSkills.join(', ')} · {m.shifts.length} shift
+                    {m.shifts.length === 1 ? '' : 's'} that fit your days
+                  </p>
                 </div>
-                <Link to={`/projects/${m.projectId}`} className="sv-btn-outline" aria-label={`View ${m.projectTitle}`}>
+                <Link
+                  to={`/projects/${m.projectId}`}
+                  className="sv-btn-outline"
+                  aria-label={`View ${m.projectTitle}`}
+                >
                   View
                 </Link>
               </motion.li>
@@ -376,10 +526,13 @@ export function Finish() {
         </ul>
       ) : (
         <p className="ob-empty sv-card">
-          No project fits all of your answers right now. New projects are posted every week. You can browse all projects from your home.
+          No project fits all of your answers right now. New projects are posted every week. You can
+          browse all projects from your home.
         </p>
       )}
-      <p className="ob-meta ob-center">Matches assume your ID and college ID get verified. You can do that from your home.</p>
+      <p className="ob-meta ob-center">
+        Matches assume your ID and college ID get verified. You can do that from your home.
+      </p>
       <div className="ob-center">
         <Link to="/volunteer/dashboard" className="sv-btn">
           Go to your home <ArrowRight size={18} aria-hidden="true" />

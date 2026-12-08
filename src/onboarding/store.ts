@@ -66,7 +66,10 @@ export function signUpVolunteer(
     const prev = s.onboarding
     s.onboarding = {
       email: f.email,
-      accounts: [...(prev?.accounts ?? []).filter((a) => a.email !== f.email), { email: f.email, role: 'new' }],
+      accounts: [
+        ...(prev?.accounts ?? []).filter((a) => a.email !== f.email),
+        { email: f.email, role: 'new' },
+      ],
       volunteerId: v.id,
       orgId: prev?.orgId,
       profile: emptyProfile(f.district),
@@ -81,12 +84,22 @@ export function signUpOrganisation(
 ) {
   update((s) => {
     const id = `org-${s.organisations.length + 1}`
-    s.organisations.push({ id, name: f.name, district: f.district, kind: '', email: f.email, contactName: f.contactName })
+    s.organisations.push({
+      id,
+      name: f.name,
+      district: f.district,
+      kind: '',
+      email: f.email,
+      contactName: f.contactName,
+    })
     s.account = 'org'
     const prev = s.onboarding
     s.onboarding = {
       email: f.email,
-      accounts: [...(prev?.accounts ?? []).filter((a) => a.email !== f.email), { email: f.email, role: 'org' }],
+      accounts: [
+        ...(prev?.accounts ?? []).filter((a) => a.email !== f.email),
+        { email: f.email, role: 'org' },
+      ],
       volunteerId: prev?.volunteerId,
       profile: prev?.profile,
       orgId: id,
@@ -95,10 +108,7 @@ export function signUpOrganisation(
   })
 }
 
-export function commitProfile(
-  update: ReturnType<typeof useCommunity>['update'],
-  p: ProfileDraft,
-) {
+export function commitProfile(update: ReturnType<typeof useCommunity>['update'], p: ProfileDraft) {
   update((s) => {
     const v = s.volunteers[NEW_VOLUNTEER_SLOT]!
     v.district = p.district

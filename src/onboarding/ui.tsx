@@ -3,9 +3,24 @@ import type { ReactNode } from 'react'
 import { Eye, EyeOff, Check, X, CircleAlert } from 'lucide-react'
 import { initials } from './data'
 
-export function Avatar({ name, photo, size = 72 }: { name: string; photo?: string; size?: number }) {
+export function Avatar({
+  name,
+  photo,
+  size = 72,
+}: {
+  name: string
+  photo?: string
+  size?: number
+}) {
   return photo ? (
-    <img className="ob-avatar" src={photo} alt="" width={size} height={size} style={{ width: size, height: size }} />
+    <img
+      className="ob-avatar"
+      src={photo}
+      alt=""
+      width={size}
+      height={size}
+      style={{ width: size, height: size }}
+    />
   ) : (
     <span
       className="ob-avatar ob-avatar-initials"
@@ -33,7 +48,19 @@ interface BaseProps {
   hint?: string
 }
 export function TextField({
-  id, label, error, hint, value, onChange, onBlur, type = 'text', autoComplete, placeholder, required, maxLength, inputMode,
+  id,
+  label,
+  error,
+  hint,
+  value,
+  onChange,
+  onBlur,
+  type = 'text',
+  autoComplete,
+  placeholder,
+  required,
+  maxLength,
+  inputMode,
 }: BaseProps & {
   value: string
   onChange: (v: string) => void
@@ -51,7 +78,11 @@ export function TextField({
         {label}
         {required === false && <span className="ob-optional"> (optional)</span>}
       </label>
-      {hint && <p className="ob-hint" id={`${id}-hint`}>{hint}</p>}
+      {hint && (
+        <p className="ob-hint" id={`${id}-hint`}>
+          {hint}
+        </p>
+      )}
       <input
         id={id}
         name={id}
@@ -64,7 +95,10 @@ export function TextField({
         inputMode={inputMode}
         aria-required={required === false ? undefined : true}
         aria-invalid={error ? true : undefined}
-        aria-describedby={[hint ? `${id}-hint` : '', error ? `${id}-err` : ''].filter(Boolean).join(' ') || undefined}
+        aria-describedby={
+          [hint ? `${id}-hint` : '', error ? `${id}-err` : ''].filter(Boolean).join(' ') ||
+          undefined
+        }
         onChange={(e) => onChange(e.target.value)}
         onBlur={onBlur}
       />
@@ -74,7 +108,14 @@ export function TextField({
 }
 
 export function PasswordField({
-  id, label, value, onChange, onBlur, error, placeholder, autoComplete,
+  id,
+  label,
+  value,
+  onChange,
+  onBlur,
+  error,
+  placeholder,
+  autoComplete,
 }: Omit<BaseProps, 'hint'> & {
   value: string
   onChange: (v: string) => void
@@ -117,7 +158,14 @@ export function PasswordField({
 }
 
 export function SelectField({
-  id, label, value, onChange, options, error, placeholder, required,
+  id,
+  label,
+  value,
+  onChange,
+  options,
+  error,
+  placeholder,
+  required,
 }: BaseProps & {
   value: string
   onChange: (v: string) => void
@@ -157,7 +205,15 @@ export function SelectField({
 }
 
 export function TextArea({
-  id, label, value, onChange, error, hint, rows = 6, maxLength, required,
+  id,
+  label,
+  value,
+  onChange,
+  error,
+  hint,
+  rows = 6,
+  maxLength,
+  required,
 }: BaseProps & {
   value: string
   onChange: (v: string) => void
@@ -179,17 +235,28 @@ export function TextArea({
         value={value}
         maxLength={maxLength}
         aria-invalid={error ? true : undefined}
-        aria-describedby={[hint ? `${id}-hint` : '', error ? `${id}-err` : ''].filter(Boolean).join(' ') || undefined}
+        aria-describedby={
+          [hint ? `${id}-hint` : '', error ? `${id}-err` : ''].filter(Boolean).join(' ') ||
+          undefined
+        }
         onChange={(e) => onChange(e.target.value)}
       />
-      {hint && <p className="ob-hint" id={`${id}-hint`}>{hint}</p>}
+      {hint && (
+        <p className="ob-hint" id={`${id}-hint`}>
+          {hint}
+        </p>
+      )}
       <FieldError id={`${id}-err`}>{error}</FieldError>
     </div>
   )
 }
 
 export function Check_({
-  id, checked, onChange, children, error,
+  id,
+  checked,
+  onChange,
+  children,
+  error,
 }: {
   id: string
   checked: boolean
@@ -220,7 +287,10 @@ export function Check_({
 }
 
 export function ChipToggle({
-  on, onClick, children, disabled,
+  on,
+  onClick,
+  children,
+  disabled,
 }: {
   on: boolean
   onClick: () => void
@@ -228,7 +298,13 @@ export function ChipToggle({
   disabled?: boolean
 }) {
   return (
-    <button type="button" className="ob-chip" aria-pressed={on} disabled={disabled && !on} onClick={onClick}>
+    <button
+      type="button"
+      className="ob-chip"
+      aria-pressed={on}
+      disabled={disabled && !on}
+      onClick={onClick}
+    >
       {on && <Check size={16} aria-hidden="true" />}
       {children}
     </button>
@@ -236,7 +312,9 @@ export function ChipToggle({
 }
 
 export function Modal({
-  title, onClose, children,
+  title,
+  onClose,
+  children,
 }: {
   title: string
   onClose: () => void
