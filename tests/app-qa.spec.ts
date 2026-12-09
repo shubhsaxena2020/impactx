@@ -194,3 +194,24 @@ test('community help request does not save private numbers typed into the form',
   const st = await store(page)
   expect(JSON.stringify(st.help)).not.toMatch(/9876543210|me@example\.com/)
 })
+
+test.describe('mobile tab bar', () => {
+  for (const width of [375, 320]) {
+    for (const role of ['volunteer', 'org', 'community'] as const) {
+      test(`no overlapping labels or sideways scroll at ${width}px as ${role}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 700 })
+        await demo(page, role)
+        await page.waitForTimeout(500)
+        const boxes = await page.locator('.sv-tabbar .sv-rail-label').evaluateAll((els) =>
+          els.map((el) => {
+            const r = el.getBoundingClientRect()
+            return { l: r.left, r: r.right, clipped: el.scrollWidth > el.clientWidth + 1 }
+          }),
+        )
+        for (let i = 1; i < boxes.length; i++) expect(boxes[i].l).toBeGreaterThanOrEqual(boxes[i - 1].r - 0.5)
+        for (const b of boxes) expect(b.clipped).toBe(false)
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+      })
+    }
+  }
+})

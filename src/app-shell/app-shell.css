@@ -285,6 +285,21 @@ body:has(.sv-light) {
     padding: 20px 16px 104px;
   }
 }
+@media (max-width: 400px) {
+  .sv-tabbar {
+    padding-inline: 0;
+  }
+  .sv-tabbar .sv-rail-item {
+    flex: 1 1 auto;
+    padding-inline: 0;
+    font-size: 9.5px;
+    letter-spacing: -0.03em;
+  }
+  .sv-tabbar .sv-rail-label {
+    max-width: 100%;
+    white-space: nowrap;
+  }
+}
 
 /* ---------- Shared bits ---------- */
 .sv-icon-btn {
