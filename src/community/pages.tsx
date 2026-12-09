@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ArrowLink, Button, Field, Logo, PageTitle, Pill, Scene } from '../components/shared'
 import { HeroWaves } from '../components/hero-waves'
 import { useCommunity } from './store'
+import { FilterBar } from './filter-bar'
 import type { Project } from './types'
 export function ProjectCard({ project: p }: { project: Project }) {
   const { state } = useCommunity()
@@ -224,63 +225,23 @@ export function Marketplace() {
         title="Community projects"
         description="Small, local, doable. Find your next opportunity to serve."
       />
-      <section className="panel filters grid three">
-        <Field label="Search">
-          <input
-            type="search"
-            placeholder="Title, cause, skill or place"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
-        </Field>
-        <Field label="District">
-          <select value={district} onChange={(e) => setDistrict(e.target.value)}>
-            <option value="">All districts</option>
-            {DISTRICTS.map((d) => (
-              <option key={d}>{d}</option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Cause">
-          <select value={cause} onChange={(e) => setCause(e.target.value)}>
-            <option value="">All causes</option>
-            {CAUSES.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Mode">
-          <select value={mode} onChange={(e) => setMode(e.target.value)}>
-            <option value="">All modes</option>
-            <option>on-site</option>
-            <option>online</option>
-          </select>
-        </Field>
-        <Field label="Skill">
-          <select value={skill} onChange={(e) => setSkill(e.target.value)}>
-            <option value="">All skills</option>
-            {SKILLS.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Shift date">
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-        </Field>
-        <Button
-          variant="outline"
-          onClick={() => {
-            setDistrict('')
-            setCause('')
-            setMode('')
-            setSkill('')
-            setDate('')
-            setQ('')
-          }}
-        >
-          Clear filters
-        </Button>
-      </section>
+      <FilterBar
+        values={{ q, district, cause, mode, skill, date }}
+        set={(key, value) =>
+          ({ q: setQ, district: setDistrict, cause: setCause, mode: setMode, skill: setSkill, date: setDate })[key](value)
+        }
+        clearAll={() => {
+          setDistrict('')
+          setCause('')
+          setMode('')
+          setSkill('')
+          setDate('')
+          setQ('')
+        }}
+        districts={DISTRICTS}
+        causes={CAUSES}
+        skills={SKILLS}
+      />
       <p className="muted small">{rows.length} projects found</p>
       <div className="grid three">
         {rows.map((p) => (
