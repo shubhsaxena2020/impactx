@@ -1,5 +1,5 @@
 {
-  "functions": { "api/agent.ts": { "maxDuration": 25 }, "api/harness.ts": { "maxDuration": 25 } },
+  "functions": { "api/agent.ts": { "maxDuration": 25 }, "api/harness.ts": { "maxDuration": 25 }, "api/tts.ts": { "maxDuration": 15 } },
   "rewrites": [
     { "source": "/api/agent", "destination": "/api/agent" },
     { "source": "/((?!api/|assets/).*)", "destination": "/index.html" }

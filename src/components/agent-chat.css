@@ -303,3 +303,60 @@
   content: 'source · ';
   opacity: 0.7;
 }
+
+/* Voice controls (Saathi hands-free). */
+.agent-pane .harness-voice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--sv-ink-2, #5a5670);
+}
+.agent-pane .harness-voice-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.agent-pane .harness-voice-lang select {
+  padding: 6px 10px;
+  border: 1px solid #d6d2ea;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  color: #2a2540;
+}
+.agent-pane .harness-handsfree {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.agent-pane .harness-handsfree input { width: 18px; height: 18px; accent-color: #5b3fd1; }
+.agent-pane .harness-voice-status { min-height: 1.2em; color: #3d4fb8; font-weight: 500; }
+.agent-pane .chat-mic {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #d6d2ea;
+  border-radius: 50%;
+  color: #4a3bb8;
+  background: #f3f1ff;
+  cursor: pointer;
+}
+.agent-pane .chat-mic[data-state='listening'] {
+  color: #fff;
+  background: #5b3fd1;
+  border-color: #5b3fd1;
+  animation: mic-pulse 1.3s ease-in-out infinite;
+}
+.agent-pane .chat-mic[data-state='speaking'] { color: #fff; background: #2f6fde; border-color: #2f6fde; }
+.agent-pane .chat-mic:disabled { opacity: 0.4; cursor: default; }
+@keyframes mic-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(91, 63, 209, 0.45); }
+  50% { box-shadow: 0 0 0 8px rgba(91, 63, 209, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .agent-pane .chat-mic[data-state='listening'] { animation: none; } }

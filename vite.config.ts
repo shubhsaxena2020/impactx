@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath, URL } from 'node:url'
 import agentHandler from './api/agent.ts'
 import harnessHandler from './api/harness.ts'
+import ttsHandler from './api/tts.ts'
 export default defineConfig({
   plugins: [
     react(),
@@ -21,6 +22,10 @@ export default defineConfig({
         })
         server.middlewares.use('/api/harness', (req, res) => {
           void harnessHandler(req, res)
+        })
+        server.middlewares.use('/api/tts', (req, res) => {
+          // Connect strips the mount path; the handler reads only the query string.
+          void ttsHandler(req, res)
         })
       },
     },

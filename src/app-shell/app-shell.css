@@ -1336,3 +1336,29 @@ body:has(.sv-light) {
     justify-content: center;
   }
 }
+
+/* Floating voice entry: hands-free Saathi from any page. */
+.sv-voice-fab {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px 12px 14px;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  background: linear-gradient(135deg, #5b3fd1, #2f6fde);
+  box-shadow: 0 8px 24px rgba(47, 60, 160, 0.32);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.sv-voice-fab:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(47, 60, 160, 0.38); }
+.sv-voice-fab:focus-visible { outline: 3px solid #9cc4ff; outline-offset: 3px; }
+@media (max-width: 760px) {
+  .sv-voice-fab { bottom: 88px; right: 14px; padding: 12px; }
+  .sv-voice-fab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}

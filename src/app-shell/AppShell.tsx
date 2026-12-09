@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { DropdownMenu } from 'radix-ui'
-import { Bell, CircleHelp, LogOut, Search, UserRoundCog } from 'lucide-react'
+import { Bell, CircleHelp, LogOut, Mic, Search, UserRoundCog } from 'lucide-react'
 import { Toaster } from 'sonner'
 import { useCommunity } from '../community/store'
 import { clearSavedChats } from '../components/chat-store'
@@ -251,6 +251,12 @@ export function AppShell() {
                 <RailItem key={item.id} item={item} badge={badge(item.id)} open={openPanel} />
               ))}
           </nav>
+        )}
+        {(role === 'volunteer' || role === 'org') && location.pathname !== '/saathi' && (
+          <Link to="/saathi?voice=1" className="sv-voice-fab" inert={panel !== null} aria-label="Talk to Saathi, hands-free">
+            <Mic size={22} aria-hidden="true" />
+            <span>Talk to Saathi</span>
+          </Link>
         )}
         <Panels panel={panel} onClose={() => setPanel(null)} container={root} returnFocus={panelOpener.current} />
         <Toaster theme="light" richColors position="bottom-right" mobileOffset={{ bottom: 88 }} />
