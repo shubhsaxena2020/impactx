@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { AgentPane } from '../components/agent-pane'
 import { ArrowLink, Button, Field, PageTitle, Pill } from '../components/shared'
 import { useCommunity } from './store'
+import { activeOrgId } from '../app-shell/ext'
 import { useAgentContext, Decisions } from './organisation'
 import { useVolunteer } from './volunteer'
 import { checkIn, confirmImpact, serviceCsv } from './actions'
@@ -13,7 +14,7 @@ import type { ImpactSummary } from '../api/agent-schema'
 export function ProjectDashboard() {
   const { id } = useParams()
   const { state, update } = useCommunity()
-  const p = state.projects.find((p) => p.id === id)
+  const p = state.projects.find((p) => p.id === id && p.organisationId === activeOrgId(state))
   const context = useAgentContext(p)
   const [notes, setNotes] = useState(p?.impact?.notes ?? '')
   const [impact, setImpact] = useState<ImpactSummary | undefined>(() =>
@@ -231,6 +232,7 @@ export function ShiftCheckIn() {
   const rows = state.assignments.filter(
     (a) => a.projectId === id && a.volunteerId === v.id && a.status === 'accepted',
   )
+  if (!p) return <PageTitle title="Project not found" />
   return (
     <>
       <PageTitle

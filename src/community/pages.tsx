@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Apply, useVolunteer } from './volunteer'
 import { eligible, DISTRICTS } from './engine'
 import { CAUSES, SKILLS } from './seed'
@@ -193,6 +193,8 @@ export function Marketplace() {
     [date, setDate] = useState(''),
     [params] = useSearchParams(),
     [q, setQ] = useState(params.get('q') ?? '')
+  const urlQ = params.get('q') ?? ''
+  useEffect(() => setQ(urlQ), [urlQ])
   const words = q.toLowerCase().split(/\s+/).filter(Boolean)
   const rows = state.projects.filter(
     (p) =>
@@ -352,7 +354,9 @@ export function ProjectDetail() {
             </Field>
           </div>
           {state.account === 'volunteer' || state.account === 'new' ? (
-            safety.ok ? (
+            p.status === 'completed' ? (
+              <p className="muted">This project is completed and is no longer taking applications.</p>
+            ) : safety.ok ? (
               <Apply projectId={p.id} roleId={role.id} shiftId={shift.id} />
             ) : (
               <p className="error-text">{safety.reasons.join(' · ')}</p>

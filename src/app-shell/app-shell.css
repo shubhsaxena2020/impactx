@@ -285,6 +285,21 @@ body:has(.sv-light) {
     padding: 20px 16px 104px;
   }
 }
+@media (max-width: 400px) {
+  .sv-tabbar {
+    padding-inline: 0;
+  }
+  .sv-tabbar .sv-rail-item {
+    flex: 1 1 auto;
+    padding-inline: 0;
+    font-size: 9.5px;
+    letter-spacing: -0.03em;
+  }
+  .sv-tabbar .sv-rail-label {
+    max-width: 100%;
+    white-space: nowrap;
+  }
+}
 
 /* ---------- Shared bits ---------- */
 .sv-icon-btn {
@@ -1088,4 +1103,9 @@ body:has(.sv-light) {
 }
 .sv-home-side > .sv-btn {
   width: 100%;
+}
+
+/* Long unbroken text (a pasted link, a 200-character title) must wrap instead of widening the page. */
+.sv-main :is(h1, h2, h3, h4, p, li, strong, dd, .sv-muted) {
+  overflow-wrap: anywhere;
 }

@@ -7,7 +7,7 @@ import { ArrowLink, Button, Field, PageTitle, Pill } from '../components/shared'
 import type { AgentContext, AgentResponse } from '../api/agent-schema'
 import type { ProjectDraft, TeamDraft } from './engine'
 import { eligible } from './engine'
-import { confirmApplication } from './actions'
+import { confirmApplication, declineApplication } from './actions'
 import { useCommunity } from './store'
 import { volunteerIndex } from './active'
 import type { Project } from './types'
@@ -307,6 +307,7 @@ export function OrgPost() {
                 project.expectedHours = project.shifts.reduce((n, s) => n + s.hours, 0)
                 s.projects.unshift(project)
               })
+              setDraft(undefined)
               toast.success('Project published locally')
               navigate(`/org/team/${id}`)
             }}
@@ -321,7 +322,7 @@ export function OrgPost() {
 export function OrgTeam() {
   const { id } = useParams()
   const { state, update } = useCommunity()
-  const p = state.projects.find((p) => p.id === id)
+  const p = state.projects.find((p) => p.id === id && p.organisationId === activeOrgId(state))
   const context = useAgentContext(p)
   const [team, setTeam] = useState<TeamDraft>()
   if (!p) return <PageTitle title="Project not found" />
@@ -432,6 +433,21 @@ export function OrgTeam() {
                   }}
                 >
                   Confirm application
+                </Button>
+              )}
+              {a.status === 'applied' && (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    try {
+                      update((s) => declineApplication(s, a.id))
+                      toast.success('Application declined')
+                    } catch (e) {
+                      toast.error((e as Error).message)
+                    }
+                  }}
+                >
+                  Decline application
                 </Button>
               )}
             </div>

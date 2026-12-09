@@ -102,6 +102,17 @@ export function confirmApplication(s: CommunityState, id: string) {
     href: '/volunteer/dashboard',
   })
 }
+export function declineApplication(s: CommunityState, id: string) {
+  const a = s.assignments.find((a) => a.id === id)
+  if (!a || a.status !== 'applied') throw new Error('Application not awaiting a reply.')
+  a.status = 'declined'
+  s.notices.push({
+    id: crypto.randomUUID(),
+    recipient: a.volunteerId,
+    text: 'An organisation could not confirm your application this time.',
+    href: '/volunteer/commitments',
+  })
+}
 export function respondToInvite(
   s: CommunityState,
   id: string,

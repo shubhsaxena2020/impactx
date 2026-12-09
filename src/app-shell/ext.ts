@@ -93,7 +93,10 @@ export function completion(v: VolunteerX) {
 }
 
 export function headlineOf(v: VolunteerX) {
-  return v.headline || `${v.skills.slice(0, 2).join(' and ')} volunteer in ${v.district}`
+  if (v.headline) return v.headline
+  return v.skills.length
+    ? `${v.skills.slice(0, 2).join(' and ')} volunteer in ${v.district}`
+    : `Volunteer in ${v.district}`
 }
 
 export function shiftOf(state: CommunityState, projectId: string, shiftId: string) {
