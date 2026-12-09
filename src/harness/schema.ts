@@ -18,6 +18,7 @@ export const harnessRequest = z.object({
   role: z.enum(['volunteer', 'org']),
   name: z.string().max(80).optional(),
   page: z.string().max(120).optional(),
+  lang: z.enum(['en', 'hi']).optional(),
   messages: z.array(message).min(1).max(30),
   feedback: z.string().max(1500).optional(),
 })

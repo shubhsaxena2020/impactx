@@ -35,6 +35,7 @@ export interface Turn {
 export interface RunCtx extends ToolCtx {
   name?: string
   page?: string
+  lang?: 'en' | 'hi'
   onStep?: (s: StepLog) => void
   fetcher?: typeof fetch
 }
@@ -204,7 +205,7 @@ async function loop(turn: Turn, ctx: RunCtx): Promise<Turn> {
     let out
     try {
       out = await post(
-        { role: ctx.role, name: ctx.name, page: ctx.page, messages: trim(turn.messages), feedback },
+        { role: ctx.role, name: ctx.name, page: ctx.page, lang: ctx.lang, messages: trim(turn.messages), feedback },
         fetcher,
       )
     } catch {

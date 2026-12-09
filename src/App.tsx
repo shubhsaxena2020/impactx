@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import { MotionConfig } from 'motion/react'
+import { LanguageProvider } from './i18n'
 import { toast } from 'sonner'
 import { CommunityProvider, useCommunity } from './community/store'
 import { Marketplace, ProjectDetail } from './community/pages'
@@ -46,6 +47,7 @@ function Gate({ roles }: { roles: AccountRole[] }) {
 export default function App() {
   return (
     <BrowserRouter>
+      <LanguageProvider>
       <MotionConfig reducedMotion="user">
         <CommunityProvider>
           <Routes>
@@ -112,6 +114,7 @@ export default function App() {
           </Routes>
         </CommunityProvider>
       </MotionConfig>
+    </LanguageProvider>
     </BrowserRouter>
   )
 }
