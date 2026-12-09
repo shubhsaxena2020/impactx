@@ -173,10 +173,14 @@ export function HarnessPane({
     }
   }
   const decide = async (approved: boolean) => {
-    if (!saved.turn?.pending || busy) return
+    const turn = saved.turn
+    if (!turn?.pending || busy) return
     setBusy(true)
+    setLiveSteps(turn.steps)
+    // The card is answered: hide it while Saathi carries on.
+    setSaved((s) => ({ ...s, turn: undefined }))
     try {
-      done(await resumeTurn(saved.turn, approved, ctx()))
+      done(await resumeTurn(turn, approved, ctx()))
     } finally {
       setBusy(false)
     }
@@ -306,7 +310,7 @@ export function HarnessPane({
           <div className="row between wrap">
             <p className="chat-hint">Enter to send · Shift + Enter for a new line</p>
             {!!saved.messages.length && !busy && (
-              <button type="button" className="sv-link small" onClick={() => setSaved({ messages: [], steps: [] })}>
+              <button type="button" className="sv-link-btn" onClick={() => setSaved({ messages: [], steps: [] })}>
                 New chat
               </button>
             )}

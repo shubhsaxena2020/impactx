@@ -1,6 +1,6 @@
 # Round 3 backend contract
 
-The browser database is `sevasetu-community-v3`, version 3. It holds projects, volunteers, organisations, assignments, service certificates, safe help tasks and simulated notices. Old browser records are left intact under their old keys and are not read by round 3.
+The browser database is `sevasetu-community-v4`, version 4. It holds projects, volunteers, organisations, assignments, service certificates, safe help tasks and simulated notices. Old browser records are left intact under their old keys and are not read by round 3.
 
 ## Agent endpoint
 

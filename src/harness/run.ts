@@ -64,6 +64,7 @@ function summarise(result: unknown): string {
     if (Array.isArray(r.commitments)) return `${r.commitments.length} commitments`
     if (Array.isArray(r.picks)) return `${r.picks.length} picks, ${(r.gaps as unknown[]).length} gaps`
     if ('title' in r) return String(r.title)
+    if ('name' in r && 'skills' in r) return `${r.name}: ${(r.skills as string[]).length} skills, ${(r.availability as string[] | undefined)?.length ?? 0} free dates`
     if ('opened' in r) return `opened ${r.opened}`
   }
   return 'done'

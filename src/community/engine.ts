@@ -25,6 +25,22 @@ const locations: Record<string, [number, number]> = {
   Delhi: [28.61, 77.21],
   Patna: [25.6, 85.14],
   Bengaluru: [12.97, 77.59],
+  Gonda: [27.13, 81.96],
+  Azamgarh: [26.07, 83.19],
+  Jaunpur: [25.73, 82.68],
+  Unnao: [26.55, 80.49],
+  Raebareli: [26.23, 81.23],
+  Moradabad: [28.84, 78.78],
+  Saharanpur: [29.96, 77.55],
+  Firozabad: [27.15, 78.4],
+  Etawah: [26.78, 79.02],
+  Mirzapur: [25.15, 82.57],
+  'Lakhimpur Kheri': [27.95, 80.78],
+  Sultanpur: [26.26, 82.07],
+  Deoria: [26.5, 83.78],
+  Basti: [26.8, 82.73],
+  Fatehpur: [25.93, 80.81],
+  Muzaffarnagar: [29.47, 77.7],
 }
 export const DISTRICTS = Object.keys(locations)
 export function distanceKm(v: Volunteer, p: Project) {
