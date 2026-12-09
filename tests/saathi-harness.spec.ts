@@ -1,7 +1,7 @@
 import { test, expect } from './test'
 import type { Page } from '@playwright/test'
 
-const KEY = 'sevasetu-community-v3'
+const KEY = 'sevasetu-community-v4'
 const UPI = 'Safer UPI for women’s self-help groups'
 const APPLY = { projectId: 'project-2', roleId: 'role-1', shiftId: 'shift-1' }
 
@@ -127,7 +127,7 @@ test.describe('Saathi agent harness', () => {
     expect((await store(page)).assignments).toHaveLength(0)
     await expect(page.getByRole('textbox', { name: 'Message Saathi' })).toBeDisabled()
     await card.getByRole('button', { name: 'Confirm' }).click()
-    await expect(card).toHaveCount(0)
+    await expect(card).toBeHidden()
     await expect(thread(page)).toContainText('Your application is in.')
     await expect(activity(page)).toContainText('applied')
     const st = await store(page)
@@ -136,6 +136,27 @@ test.describe('Saathi agent harness', () => {
     await page.goto('/volunteer/commitments')
     await expect(page.getByRole('heading', { level: 1, name: 'My commitments' })).toBeVisible()
     await expect(page.getByText(UPI).first()).toBeVisible()
+  })
+
+  test('an apply the volunteer is not eligible for never gets a confirm card', async ({ page }) => {
+    await scriptModel(page, [
+      { calls: [{ name: 'apply_to_shift', args: APPLY }] },
+      { content: 'You are not eligible for that role and shift.' },
+    ])
+    await volunteer(page)
+    await page.evaluate((k) => {
+      const s = JSON.parse(localStorage.getItem(k)!)
+      s.volunteers[0].skills = ['Animal care']
+      s.volunteers[0].availability = []
+      localStorage.setItem(k, JSON.stringify(s))
+    }, KEY)
+    await page.reload()
+    await openSaathi(page)
+    await ask(page, 'Apply me to the UPI project')
+    await expect(thread(page)).toContainText('not eligible')
+    await expect(activity(page)).toContainText('Not eligible for this role and shift')
+    await expect(page.getByRole('group', { name: 'Confirm this change' })).toHaveCount(0)
+    expect((await store(page)).assignments).toHaveLength(0)
   })
 
   test('volunteer apply: Cancel changes nothing and the composer unlocks', async ({ page }) => {

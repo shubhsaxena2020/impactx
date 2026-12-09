@@ -175,6 +175,15 @@ describe('describeWrite', () => {
     expect(d.lines.join(' ')).toContain('Digital buddy')
     expect(d.lines.join(' ')).toContain('2026-12-20')
   })
+  it('refuses to describe an apply or invite the volunteer is not eligible for', () => {
+    const { ctx } = make('volunteer', (s) => {
+      s.volunteers[0].skills = ['Animal care']
+      s.volunteers[0].availability = []
+    })
+    const args = { projectId: 'project-2', roleId: 'role-1', shiftId: 'shift-1' }
+    expect(() => describeWrite('apply_to_shift', args, ctx.state, 'volunteer')).toThrow(/Not eligible for this role and shift/)
+    expect(() => describeWrite('invite_volunteer', { ...args, volunteerId: 'volunteer-1' }, ctx.state, 'org')).toThrow(/Not eligible for this role and shift/)
+  })
   it('refuses to describe an org action on another organisation project', () => {
     const { ctx } = make('org')
     expect(() => describeWrite('invite_volunteer', { projectId: 'project-1', volunteerId: 'volunteer-2', roleId: 'role-1', shiftId: 'shift-1' }, ctx.state, 'org')).toThrow(/another organisation/)

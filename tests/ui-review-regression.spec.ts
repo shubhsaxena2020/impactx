@@ -179,6 +179,7 @@ test('Saathi page shows an offline result and the rest of the shell stays usable
   await page.getByRole('button', { name: 'Verified volunteer Aarav Sharma', exact: true }).click()
   await page.getByRole('link', { name: 'Saathi', exact: true }).filter({ visible: true }).click()
   await expect(page).toHaveURL(/\/saathi$/)
+  await page.getByRole('tab', { name: 'Find projects' }).click()
   await page.route('**/api/agent', (route) => route.fulfill({ status: 503, json: { error: 'llm_unavailable' } }))
   await page.getByRole('textbox', { name: 'Message your assistant' }).fill('Digital literacy in Lucknow, Hindi on Sundays')
   await page.getByRole('button', { name: 'Send message', exact: true }).click()
