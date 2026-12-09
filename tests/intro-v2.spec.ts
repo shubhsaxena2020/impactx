@@ -1,5 +1,5 @@
 import { test, expect } from './test'
-import { demoCounts, runExample } from '../src/intro/demo'
+import { runExample } from '../src/intro/demo'
 
 test('district boundaries, empty districts, project pins and page anchors are usable', async ({
   page,
@@ -57,7 +57,7 @@ test('deck framing keeps a group of volunteers visible and every section within 
   expect(await page.locator('canvas.ix-canvas').count()).toBe(1)
 })
 
-test('bridge dissection reverses exactly in one context and keeps the reference scene', async ({
+test('bridge story holds the bridge still, moves only the camera and reverses exactly', async ({
   page,
 }) => {
   test.setTimeout(180_000) // software WebGL in headless Chromium is slow under load
@@ -75,20 +75,26 @@ test('bridge dissection reverses exactly in one context and keeps the reference 
       () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
     )
   }
-  await seek(0.5)
-  await expect.poll(async () => (await inspect()).bridge.spread).toBe(1)
-  const forward = (await inspect()).bridge
+  await seek(0)
+  const assembled = (await inspect()).bridge.parts
+  await seek(0.2)
+  const first = await inspect()
+  await seek(0.56)
+  const third = await inspect()
+  for (const scene of [first, third]) {
+    expect(scene.bridge.spread).toBe(0)
+    expect(scene.bridge.parts).toEqual(assembled)
+  }
+  expect(third.bridge.chapter).toBe(2)
+  const moved = Math.hypot(...first.camera.map((v: number, i: number) => v - third.camera[i]))
+  expect(moved).toBeGreaterThan(100)
   await seek(0.999)
   const beforeExit = await page.evaluate(() => (window as any).__ocean.project('pylons'))
   await seek(1)
   const afterExit = await page.evaluate(() => (window as any).__ocean.project('pylons'))
   expect(Math.hypot(beforeExit.x - afterExit.x, beforeExit.y - afterExit.y)).toBeLessThan(5)
-  // seek() accepts progress within 0.005 of the target, so the tail of the reassembly can be a hair above 0.
-  await expect.poll(async () => (await inspect()).bridge.spread).toBeLessThan(0.01)
-  await seek(0.5)
-  expect((await inspect()).bridge).toEqual(forward)
-  await seek(0)
-  await expect.poll(async () => (await inspect()).bridge.spread).toBeLessThan(0.01)
+  await seek(0.56)
+  expect((await inspect()).bridge).toEqual(third.bridge)
   const scene = await inspect()
   expect(scene.volunteers).toHaveLength(14)
   expect(scene.waterSegments).toBe(720)
@@ -97,16 +103,11 @@ test('bridge dissection reverses exactly in one context and keeps the reference 
   await expect(page.locator('canvas.ix-canvas')).toHaveCount(1)
 })
 
-test('seed counters, five truthful console tabs, role tracks and real links work', async ({
+test('five truthful console tabs, role tracks and real links work', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
-  for (const [label, count] of Object.entries(demoCounts)) {
-    await expect(page.locator('.ix-seed-stats')).toContainText(`${count}`)
-    await expect(page.locator('.ix-seed-stats')).toContainText(label)
-  }
-  await expect(page.locator('.ix-seed-stats')).toContainText(/demo/i)
   for (const name of ['Project', 'Team', 'Match', 'Help', 'Impact']) {
     await page.getByRole('tab', { name, exact: true }).click()
     await expect(page.locator('#agent-output')).toContainText('AI draft, you confirm.')
@@ -124,7 +125,7 @@ test('seed counters, five truthful console tabs, role tracks and real links work
   ] as const) {
     await page.getByRole('tab', { name, exact: true }).click()
     await expect(page.locator('.ix-track-step')).toHaveCount(steps)
-    await expect(page.locator('#role-track')).toContainText('People decide')
+    await expect(page.locator('#role-track .ix-arrow-link')).toBeVisible()
   }
   await expect(page.locator('.ix-static-story')).toBeVisible()
   await page.getByRole('link', { name: 'Open this service record' }).click()

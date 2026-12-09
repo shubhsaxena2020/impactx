@@ -20,7 +20,6 @@ import {
 } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { freshState, organisations, projects, volunteers } from '../community/seed'
-import { demoCounts } from './demo'
 import DistrictMap from './DistrictMap'
 import { districts, districtPoints } from './upMap'
 import StepPreview from './StepPreview'
@@ -96,25 +95,19 @@ export function ProblemSection() {
     {
       icon: BriefcaseBusiness,
       role: 'THE ORGANISER',
-      place: 'Barabanki',
       title: '“We have a plan.\nWe need the right people.”',
-      text: 'An SHG digital-literacy camp needs Hindi-speaking helpers and a first-aider. A message in a group chat does not tell you who can cover each shift.',
       outcome: 'A clear project brief. A balanced team.',
     },
     {
       icon: BookOpen,
       role: 'THE VOLUNTEER',
-      place: 'Lucknow',
       title: '“I have Sunday free.\nWhere can I help?”',
-      text: 'A student wants to use their teaching skills nearby. They need a role that fits their languages, travel radius and availability, with a named organisation lead.',
       outcome: 'A match with reasons. A place to start.',
     },
     {
       icon: HeartHandshake,
       role: 'THE NEIGHBOUR',
-      place: 'Aligarh',
       title: '“One small task.\nSomeone I can trust.”',
-      text: 'A senior needs help applying for a pension online. They need a verified adult at a public help desk, without sharing an OTP, password or money.',
       outcome: 'A safe, small task. A human connection.',
     },
   ]
@@ -124,20 +117,14 @@ export function ProblemSection() {
         <SectionHead
           label="THE DISTANCE WE CLOSE"
           title="The intent is there. The connection is missing."
-        >
-          Three different starting points. One shared need: a clear way to get useful work done,
-          close to home.
-        </SectionHead>
+        />
         <div className="ix-three-grid">
           {people.map((p) => (
             <article className="ix-person" key={p.role}>
-              <div className="ix-card-top">
-                <p.icon size={23} strokeWidth={1.5} />
-                <span>{p.place}, UP</span>
-              </div>
-              <span className="ix-label">{p.role}</span>
+              <span className="ix-label">
+                <p.icon size={16} strokeWidth={1.8} aria-hidden="true" /> {p.role}
+              </span>
               <h3>{p.title}</h3>
-              <p>{p.text}</p>
               <div className="ix-person-outcome">
                 <ArrowRight size={15} />
                 {p.outcome}
@@ -145,9 +132,6 @@ export function ProblemSection() {
             </article>
           ))}
         </div>
-        <p className="ix-note ix-problem-note">
-          Illustrative local situations. All people and organisations in this demo are fictional.
-        </p>
       </div>
     </section>
   )
@@ -163,8 +147,7 @@ export function ProjectsSection() {
       <div className="ix-wrap">
         <div className="ix-heading-row">
           <SectionHead label="LOCAL WORK, CLEAR PURPOSE" title="Across UP. Close to you.">
-            Reading camps, digital help desks, cleaner ghats. Start with a district, then find a
-            role you can fill.
+            Pick a district. Find a role you can fill.
           </SectionHead>
           <Link className="ix-arrow-link" to="/projects">
             Explore all projects <ArrowRight size={17} />
@@ -185,10 +168,6 @@ export function ProjectsSection() {
                 setShowAll(false)
               }}
             />
-            <div className="ix-map-bottom">
-              <MapPin size={15} />
-              <span>75 real district boundaries. Pins mark seeded project locations.</span>
-            </div>
             <label className="ix-district-select">
               Choose a district
               <select
@@ -224,7 +203,7 @@ export function ProjectsSection() {
                 </Link>
               </div>
             )}
-            {cards.slice(0, showAll ? 6 : 3).map((p) => (
+            {cards.slice(0, showAll ? 4 : 2).map((p) => (
               <Link className="ix-project-card" to={`/projects/${p.id}`} key={p.id}>
                 <span className="ix-label">
                   {p.cause} · {p.mode}
@@ -251,19 +230,6 @@ export function ProjectsSection() {
             </button>
           </div>
         </div>
-        <div className="ix-seed-stats">
-          {Object.entries(demoCounts).map(([key, value]) => (
-            <div key={key}>
-              <strong>{value}</strong>
-              <span>{key}</span>
-            </div>
-          ))}
-          <p>
-            Synthetic demo data.
-            <br />
-            Counts come from the app’s seed catalogue; districts include the three outside UP.
-          </p>
-        </div>
       </div>
     </section>
   )
@@ -274,16 +240,11 @@ export function AgentsSection() {
       <div className="ix-wrap">
         <div className="ix-agent-intro">
           <SectionHead label="OPEN THE BLACK BOX" title="An agent at work. With the working shown.">
-            A plan, deterministic tools, a safety check, then your decision. Switch agents to
-            inspect a real run from the same offline engine used by the app.
+            Plan, tools, a safety check. Then your decision.
           </SectionHead>
           <div className="ix-agent-principle">
             <WifiOff size={23} strokeWidth={1.5} />
-            <b>Offline, and clearly labelled.</b>
-            <p>
-              This preview calls local tools directly. In the app, /api/agent can use an AI
-              provider; the same offline engine takes over when it is unavailable.
-            </p>
+            <b>Runs offline here, clearly labelled.</b>
           </div>
         </div>
         <Suspense
@@ -410,8 +371,7 @@ export function HowSection() {
       <div className="ix-wrap">
         <div className="ix-how-heading">
           <SectionHead label="A CLEAR NEXT STEP FOR EVERYONE" title="How it works.">
-            Choose your starting point. At every step, the assistant does the preparation and a
-            person makes the decision.
+            Pick your role. AI prepares each step; you decide.
           </SectionHead>
           <div className="ix-how-promise">
             <span className="ix-label">ONE SIMPLE HANDOVER</span>
@@ -420,7 +380,6 @@ export function HowSection() {
               <ArrowRight size={22} />
               <strong>You confirm</strong>
             </p>
-            <span>A draft stays a draft until a person agrees.</span>
           </div>
         </div>
         <div className="ix-role-tabs" role="tablist" aria-label="How it works by role">
@@ -462,14 +421,7 @@ export function HowSection() {
                   <StepPreview role={tab} step={i} />
                 </div>
                 <h3>{s.title}</h3>
-                <p>
-                  <b>AI assists</b>
-                  {s.ai}
-                </p>
-                <p>
-                  <b>People decide</b>
-                  {s.human}
-                </p>
+                <p>{s.ai}</p>
               </article>
             ))}
           </div>
@@ -485,27 +437,27 @@ export function TrustSection() {
   const items = [
     [
       'Under 18 means extra care',
-      'Youth-safe projects and guardian consent are required. Eligibility checks exclude unsafe placements.',
+      'Guardian consent and youth-safe projects.',
     ],
     [
       'Restrictions come from organisers',
-      'Women-only roles apply only when explicitly marked. The audience alone never sets the rule.',
+      'Women-only roles only when the organiser marks them.',
     ],
     [
       'Private information stays private',
-      'Masked identity references. No public phone numbers or full IDs. Never share OTPs or passwords.',
+      'Masked IDs. Never OTPs or passwords.',
     ],
     [
       'People hold the decisions',
-      'AI cannot verify an identity, publish a project, send an invite or invent service hours on its own.',
+      'AI never publishes, invites or adds hours.',
     ],
     [
       'Small tasks, safe settings',
-      'Community help happens online or at a staffed public place. No home visits or cash handling.',
+      'Online or at public places. No cash, no home visits.',
     ],
     [
       'An honest demo boundary',
-      'Offline results are labelled. Accounts, ID checks, invitations and QR check-in are simulated locally.',
+      'Offline results and simulated checks are labelled.',
     ],
   ]
   return (
@@ -513,8 +465,7 @@ export function TrustSection() {
       <div className="ix-wrap">
         <div className="ix-trust-heading">
           <SectionHead label="TRUST IS PART OF THE WORK" title="Care before convenience.">
-            A useful match must also be a safe one. These rules live in the tools and eligibility
-            checks, as well as in the interface.
+            The rules live in the tools, not just on the screen.
           </SectionHead>
           <div className="ix-safety-preview">
             <span className="ix-label">BEFORE A PLACEMENT</span>
@@ -529,10 +480,6 @@ export function TrustSection() {
               <CheckCheck size={16} />
               <span>Role restrictions + language + availability</span>
             </div>
-            <p>Missing a required check? The tools exclude the placement.</p>
-            <span className="ix-status">
-              <i /> People review the eligible options.
-            </span>
           </div>
         </div>
         <div className="ix-trust-grid">
@@ -558,20 +505,12 @@ export function ServiceSection() {
       <div className="ix-wrap ix-service-layout">
         <div>
           <SectionHead label="A RECORD, NOT JUST A THANK YOU" title="Service that can be checked.">
-            Attendance becomes confirmed hours. Confirmed hours become a certificate linked to a
-            public service record.
+            Attendance becomes confirmed hours, then a certificate anyone can check.
           </SectionHead>
-          <p className="ix-body">
-            The QR opens the real verification route in this app. It shows the volunteer, project
-            and issuing organisation without exposing identity documents.
-          </p>
           <Link className="ix-arrow-link" to={`/verify/${c.id}`}>
             Open this service record <ArrowRight size={17} />
           </Link>
-          <p className="ix-note ix-register-note">
-            Synthetic seeded certificate. Verification uses this browser’s local demo register. A
-            production system needs a shared, signed register.
-          </p>
+          <p className="ix-note ix-register-note">Demo certificate, verified in this browser.</p>
         </div>
         <article className="ix-certificate">
           <div className="ix-cert-top">
@@ -624,10 +563,7 @@ export function OrganisationSection() {
             <br />A youth club.
             <br />A place to begin.
           </h2>
-          <p className="ix-body">
-            You know your community. SevaSetu helps turn that knowledge into roles, shifts and a
-            team you can organise.
-          </p>
+          <p className="ix-body">You know your community. We help you turn it into a team.</p>
           <Link className="ix-btn" to="/signup/organisation">
             Bring your next project <ArrowRight size={17} />
           </Link>
@@ -639,10 +575,10 @@ export function OrganisationSection() {
             <span className="ix-label">DEMO WORKFLOW</span>
           </div>
           {[
-            ['Project brief', 'Roles, languages, venue and safety', 'You publish'],
-            ['Team plan', 'Eligible people, shifts and visible gaps', 'You invite'],
-            ['On the day', 'Check-in and attendance per shift', 'You review'],
-            ['After the work', 'Attendance-derived report and certificates', 'You confirm'],
+            ['Project brief', 'Roles, venue, safety', 'You publish'],
+            ['Team plan', 'Eligible people, shifts', 'You invite'],
+            ['On the day', 'Check-in per shift', 'You review'],
+            ['After the work', 'Report and certificates', 'You confirm'],
           ].map(([title, text, status]) => (
             <div className="ix-board-row" key={title}>
               <span className="ix-board-check">
@@ -665,8 +601,7 @@ export function ArchitectureSection() {
     <section id="architecture" className="ix-section ix-solid">
       <div className="ix-wrap">
         <SectionHead label="UNDER THE SURFACE" title="One system. Decisions you can trace.">
-          The model can help interpret a request. The tools supply projects, eligibility, scores and
-          attendance. A person confirms every action.
+          The model reads the request. Tools supply the facts. A person confirms.
         </SectionHead>
         <div
           className="ix-architecture"
@@ -719,11 +654,6 @@ export function ArchitectureSection() {
             <Fingerprint size={17} /> Tool evidence → human confirmation
           </span>
         </div>
-        <p className="ix-note">
-          The intro runs locally with no external requests. Provider calls, when configured in the
-          working app, stay on the server. The demo is not a production identity or certificate
-          system.
-        </p>
       </div>
     </section>
   )

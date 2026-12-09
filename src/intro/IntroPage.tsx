@@ -20,6 +20,7 @@ import {
   TrustSection,
 } from './sections'
 import type { OceanSpanHandle } from './oceanSpan'
+import { installIntroMotion } from './motion'
 import './intro.css'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -46,6 +47,10 @@ export default function IntroPage() {
     query.addEventListener('change', update)
     return () => query.removeEventListener('change', update)
   }, [])
+  useEffect(() => {
+    if (!root.current) return
+    return installIntroMotion(root.current, reduced)
+  }, [reduced])
   useEffect(() => {
     const prev = document.title
     document.title = 'SevaSetu — Your time. Your community. Connected.'
@@ -163,3 +168,4 @@ export default function IntroPage() {
 }
 import './bridge.css'
 import './round2.css'
+import './round3.css'

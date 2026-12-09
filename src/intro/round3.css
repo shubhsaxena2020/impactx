@@ -1,0 +1,352 @@
+/* Round 3: AI Kaushal neon tiles, calmer backgrounds, one-screen sections, pointer motion. */
+.ix-root {
+  --ix-neon: linear-gradient(120deg, #fc034d 0%, #b426ff 45%, #4c86f6 80%, #1576fc 100%);
+  --ix-tile: linear-gradient(150deg, #4a0a2c 0%, #33104f 52%, #191c52 100%);
+  --ix-tile-text: #f6efff;
+  --ix-tile-muted: #e2d3ff;
+  --ix-tile-label: #ff8fc4;
+}
+
+/* ---- less texture: content sections sit on a deep, nearly solid backdrop ---- */
+.ix-root .ix-section {
+  background:
+    radial-gradient(70% 60% at 88% 18%, #b426ff1f, transparent 70%),
+    radial-gradient(60% 50% at 6% 92%, #fc034d14, transparent 70%),
+    linear-gradient(90deg, #08071af2, #08071ae0 60%, #08071ac8);
+  border-top: 1px solid #ffffff12;
+}
+
+/* ---- one screen per section ---- */
+.ix-root .ix-section {
+  min-height: calc(100svh - 76px);
+  padding: clamp(40px, 7vh, 80px) 0;
+  display: grid;
+  align-content: center;
+}
+.ix-root .ix-section-head {
+  margin-bottom: clamp(20px, 3.5vh, 36px);
+}
+.ix-root .ix-section-head h2,
+.ix-root .ix-org-layout h2 {
+  font-size: clamp(34px, 4.4vw, 60px);
+  line-height: 1.04;
+}
+.ix-root .ix-section-head > p {
+  font-size: clamp(16px, 1.3vw, 19px);
+  margin-top: 12px;
+}
+
+/* ---- neon tiles ---- */
+.ix-root
+  :is(
+    .ix-person,
+    .ix-project-card,
+    .ix-map-panel,
+    .ix-track-step,
+    .ix-trust-grid article,
+    .ix-arch-node,
+    .ix-safety-preview,
+    .ix-how-promise,
+    .ix-agent-principle,
+    .ix-org-board,
+    .ix-console,
+    .ix-faq-list details
+  ) {
+  position: relative;
+  color: var(--ix-tile-text);
+  border: 1.5px solid transparent;
+  border-radius: 18px;
+  background:
+    var(--ix-tile) padding-box,
+    var(--ix-neon) border-box;
+  background-size:
+    100% 100%,
+    220% 220%;
+  box-shadow:
+    0 18px 50px -24px #fc034d73,
+    0 10px 40px -28px #4c86f6a6;
+  backdrop-filter: none;
+  animation: ix-border-flow 9s linear infinite;
+}
+.ix-root
+  :is(
+    .ix-person,
+    .ix-project-card,
+    .ix-track-step,
+    .ix-trust-grid article,
+    .ix-arch-node,
+    .ix-safety-preview,
+    .ix-how-promise,
+    .ix-agent-principle,
+    .ix-org-board,
+    .ix-console
+  )
+  :is(p, span:not(.ix-label)) {
+  color: var(--ix-tile-muted);
+}
+.ix-root
+  :is(
+    .ix-person,
+    .ix-project-card,
+    .ix-track-step,
+    .ix-trust-grid article,
+    .ix-arch-node,
+    .ix-safety-preview,
+    .ix-how-promise,
+    .ix-map-panel,
+    .ix-org-board
+  )
+  .ix-label {
+  color: var(--ix-tile-label);
+}
+.ix-root .ix-trust-grid article svg,
+.ix-root .ix-board-check,
+.ix-root .ix-agent-principle svg {
+  color: #ff8fc4;
+}
+@keyframes ix-border-flow {
+  0% {
+    background-position:
+      0 0,
+      0% 50%;
+  }
+  50% {
+    background-position:
+      0 0,
+      100% 50%;
+  }
+  100% {
+    background-position:
+      0 0,
+      0% 50%;
+  }
+}
+
+/* Tilt + spotlight, driven by motion.ts through CSS variables. */
+.ix-root
+  :is(
+    .ix-person,
+    .ix-project-card,
+    .ix-track-step,
+    .ix-trust-grid article,
+    .ix-arch-node,
+    .ix-safety-preview,
+    .ix-how-promise,
+    .ix-agent-principle
+  ) {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.35s;
+  will-change: transform;
+}
+.ix-root .is-hot {
+  transition:
+    transform 0.08s linear,
+    box-shadow 0.35s;
+  box-shadow:
+    0 26px 70px -22px #fc034da6,
+    0 14px 50px -24px #b426ffb3;
+}
+.ix-root .is-hot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    #ff5fae30,
+    transparent 60%
+  );
+}
+
+/* Magnetic buttons */
+.ix-root :is(.ix-btn, .ix-arrow-link, .ix-text-button) {
+  transform: translate(var(--bx, 0), var(--by, 0));
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.ix-root .ix-btn.ix-primary {
+  background: var(--ix-neon);
+  background-size: 200% 200%;
+  border-color: transparent;
+  color: #fff;
+  animation: ix-border-flow 6s linear infinite;
+  box-shadow: 0 12px 34px -14px #fc034da6;
+}
+
+/* Cursor glow */
+.ix-cursor-glow {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 520px;
+  height: 520px;
+  margin: -260px 0 0 -260px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 0.4s;
+  background: radial-gradient(circle, #fc034d2e 0%, #b426ff1f 35%, transparent 68%);
+  mix-blend-mode: screen;
+}
+
+/* ---- problem section: big quotes, nothing else ---- */
+.ix-root .ix-person {
+  padding: clamp(22px, 3vh, 32px);
+  gap: 14px;
+  justify-content: space-between;
+  min-height: 0;
+}
+.ix-root .ix-person .ix-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.ix-root .ix-person h3 {
+  font-size: clamp(22px, 2vw, 28px);
+  line-height: 1.2;
+  margin: 6px 0 10px;
+  color: #fff;
+}
+.ix-root .ix-person-outcome {
+  color: #ffd3ea;
+  font-weight: 500;
+  border-top: 1px solid #ffffff1f;
+  padding-top: 14px;
+}
+
+/* ---- compact sections ---- */
+.ix-root .ix-district-map > svg {
+  max-height: 46vh;
+  width: auto;
+  margin: 0 auto;
+}
+.ix-root .ix-console {
+  max-height: 64vh;
+  overflow: auto;
+}
+.ix-root .ix-track-step {
+  padding: 18px;
+}
+.ix-root .ix-track-step h3 {
+  color: #fff;
+  margin: 12px 0 6px;
+}
+.ix-root .ix-step-visual {
+  min-height: 0;
+}
+.ix-root .ix-trust-grid article {
+  padding: 20px 22px;
+}
+.ix-root .ix-trust-grid article h3 {
+  color: #fff;
+  margin: 10px 0 4px;
+}
+.ix-root .ix-arch-node h3,
+.ix-root .ix-board-row h3,
+.ix-root .ix-project-card h3 {
+  color: #fff;
+}
+
+/* Bridge labels in the same neon language. */
+.ix-root .ix-bridge-label > span {
+  background: linear-gradient(150deg, #4a0a2cf0, #33104ff0);
+  border: 1px solid #ff8fc480;
+  box-shadow: 0 10px 30px -14px #fc034d99;
+  color: #fff;
+}
+.ix-root .ix-bridge-label > i {
+  background: #ff5fae;
+  border-color: #fff;
+  box-shadow:
+    0 0 0 5px #fc034d40,
+    0 0 18px #fc034d;
+}
+.ix-root .ix-bridge-label line {
+  stroke: #ff8fc4;
+}
+
+@media (max-width: 760px) {
+  .ix-root .ix-section {
+    min-height: 0;
+  }
+  .ix-cursor-glow {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ix-root * {
+    animation: none !important;
+  }
+  .ix-root [style*='--rx'] {
+    transform: none !important;
+  }
+}
+
+/* Role tabs and step previews in the neon language. */
+.ix-root .ix-role-tabs button {
+  background: #ffffff0a;
+  border: 1px solid #ffffff26;
+  color: #f1e8ff;
+}
+.ix-root .ix-role-tabs button[aria-selected='true'] {
+  background: var(--ix-neon);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 10px 30px -14px #fc034dbf;
+}
+.ix-root .ix-step-visual,
+.ix-root .ix-step-visual > * {
+  background: #ffffff0d;
+  border-color: #ffffff24;
+}
+
+/* Tighter fits for the denser sections. */
+.ix-root .ix-district-map > svg {
+  max-height: 34vh;
+}
+.ix-root .ix-console {
+  max-height: 50vh;
+}
+.ix-root .ix-step-visual {
+  height: auto;
+  padding: 10px 12px;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.ix-root .ix-track-intro {
+  display: none;
+}
+.ix-root :is(.ix-track-step, .ix-trust-grid article, .ix-arch-node, .ix-board-row) p {
+  font-size: 15px;
+  line-height: 1.5;
+}
+.ix-root .ix-trust-grid article h3 {
+  font-size: 19px;
+}
+
+/* The two densest sections get tighter padding so each still fits one screen. */
+.ix-root .ix-section:is(.ix-projects, .ix-how) {
+  padding-block: clamp(24px, 4vh, 44px);
+}
+.ix-root .ix-projects .ix-district-map > svg {
+  max-height: 30vh;
+}
+.ix-root .ix-section.ix-how {
+  padding-block: clamp(20px, 3.2vh, 40px);
+}
+.ix-root .ix-how .ix-how-heading {
+  margin-bottom: clamp(14px, 2.4vh, 24px);
+}
+.ix-root .ix-how .ix-role-tabs {
+  margin-bottom: clamp(16px, 2.6vh, 26px);
+  padding-bottom: clamp(14px, 2.2vh, 22px);
+}
+.ix-root .ix-how .ix-track-grid {
+  margin-bottom: clamp(16px, 2.6vh, 26px);
+}
+.ix-root .ix-how .ix-track-step > p {
+  margin: 0;
+}

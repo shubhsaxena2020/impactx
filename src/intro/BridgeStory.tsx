@@ -27,7 +27,7 @@ export default function BridgeStory({ active, fallback }: { active: number; fall
             <p>A bridge works because its parts work together. So does a community.</p>
             {!fallback && (
               <span className="ix-bridge-cue">
-                <ArrowDown size={15} /> Scroll to take it apart
+                <ArrowDown size={15} /> Scroll to explore the bridge
               </span>
             )}
           </div>
@@ -36,7 +36,11 @@ export default function BridgeStory({ active, fallback }: { active: number; fall
             <h3>{titles[active]}</h3>
             <div className="ix-bridge-mappings">
               {bridgeParts.map((part, i) => (
-                <article key={part.id} data-current={Math.floor(i / 2) === active}>
+                <article
+                  key={part.id}
+                  data-current={Math.floor(i / 2) === active}
+                  hidden={!fallback && Math.floor(i / 2) !== active}
+                >
                   <span className="ix-label">{part.part}</span>
                   <h4>{part.role}</h4>
                   <p>{part.text}</p>
@@ -44,10 +48,7 @@ export default function BridgeStory({ active, fallback }: { active: number; fall
               ))}
             </div>
             {active === 4 && (
-              <p className="ix-bridge-together">
-                Organisations, agents and volunteers. Projects, tools and trust. One connected path
-                from intention to service.
-              </p>
+              <p className="ix-bridge-together">Eight parts. One connected path to service.</p>
             )}
             {!fallback && (
               <div className="ix-bridge-steps" aria-hidden="true">
