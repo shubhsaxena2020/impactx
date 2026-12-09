@@ -123,6 +123,10 @@ export function ProjectDashboard() {
             }}
           />
         </Field>
+        <p className="muted">
+          Next: ask the assistant below to summarise the impact. Once the summary appears, you can
+          confirm the hours and issue certificates.
+        </p>
       </section>
       <AgentPane
         agent="impact"

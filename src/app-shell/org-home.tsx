@@ -96,7 +96,17 @@ function Applicants({ projects }: { projects: Project[] }) {
   const suggestions = useMemo(
     () =>
       p && ['recruiting', 'staffed', 'in progress'].includes(p.status)
-        ? buildTeam(p, state.volunteers, state.assignments, state.projects).picks.slice(0, 4)
+        ? buildTeam(p, state.volunteers, state.assignments, state.projects)
+            .picks.filter(
+              (pick) =>
+                !state.assignments.some(
+                  (a) =>
+                    a.projectId === p.id &&
+                    a.volunteerId === pick.volunteerId &&
+                    a.status === 'applied',
+                ),
+            )
+            .slice(0, 4)
         : [],
     [p, state.volunteers, state.assignments, state.projects],
   )

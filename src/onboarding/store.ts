@@ -73,10 +73,9 @@ export function signUpVolunteer(
   update((s) => {
     stashDrafts(s)
     const index = s.volunteers.length
-    const v: Volunteer = structuredClone(s.volunteers[DEMO_NEW_VOLUNTEER]!)
-    v.id = `volunteer-signup-${index + 1}`
-    s.volunteers.push(v)
-    Object.assign(v, {
+    // A blank record: nothing is inherited from the seeded demo volunteer (or its demo edits).
+    const v: Volunteer = {
+      id: `volunteer-signup-${index + 1}`,
       name: f.name,
       email: f.email,
       district: f.district,
@@ -91,6 +90,7 @@ export function signUpVolunteer(
       verified: false,
       collegeId: false,
       guardianConsent: false,
+      maskedId: '•••• •••• ••••',
       confirmedHours: 0,
       headline: '',
       bio: '',
@@ -98,7 +98,8 @@ export function signUpVolunteer(
       education: [],
       photo: '',
       profileLive: false,
-    } satisfies Partial<Volunteer>)
+    }
+    s.volunteers.push(v)
     s.account = 'new'
     s.activeVolunteerIndex = index
     s.activeOrgId = undefined
