@@ -229,3 +229,61 @@
     display: none;
   }
 }
+
+/* Saathi harness: rich replies and the confirm card */
+.agent-pane .chat-bubble ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+.agent-pane .chat-bubble a {
+  color: var(--sv-accent, #c9b0ff);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.agent-pane .chat-row.user .chat-bubble a {
+  color: inherit;
+}
+.agent-pane .chat-bubble p + p {
+  margin-top: 6px;
+}
+.agent-pane .harness-confirm {
+  margin: 4px 0 4px 40px;
+  padding: 14px 16px;
+  border: 1px solid var(--sv-accent, #b426ff);
+  border-radius: 14px;
+  background: var(--sv-accent-soft, #b426ff14);
+  display: grid;
+  gap: 8px;
+  max-width: 560px;
+}
+.agent-pane .harness-confirm .eyebrow {
+  margin: 0;
+}
+.agent-pane .harness-confirm ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--sv-ink-2, #cfc6e6);
+  display: grid;
+  gap: 2px;
+}
+.agent-pane .harness-confirm .row {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.agent-pane .harness-confirm button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.agent-pane .agent-step[data-ok='false'] .agent-step-icon {
+  color: var(--sv-warn, #e0a100);
+}
+@media (max-width: 640px) {
+  .agent-pane .harness-confirm {
+    margin-left: 0;
+  }
+}

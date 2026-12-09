@@ -8,7 +8,7 @@ import {
   inviteVolunteer,
   respondToInvite,
 } from '../community/actions'
-import { buildTeam, draftProject, scoreProjects } from '../community/engine'
+import { buildTeam, draftProject, eligible, scoreProjects } from '../community/engine'
 import type { DraftFields } from '../community/engine'
 import { CAUSES, LANGUAGES, SKILLS } from '../community/seed'
 import { UP_DISTRICTS } from '../onboarding/data'
@@ -608,8 +608,13 @@ export function describeWrite(name: string, args: Json, s: CommunityState, role:
   const when = (t?: { date: string; start: string; end: string }) => (t ? `${t.date}, ${t.start}-${t.end}` : '')
   if ((args.shiftId && !shift) || (args.roleId && !roleRow)) throw new ToolError('That role or shift is not part of the project.')
   if (args.assignmentId && !a) throw new ToolError(`No assignment has id ${String(args.assignmentId)}.`)
+  const check = (v: Volunteer) => {
+    const e = eligible(v, p!, roleRow!, shift!)
+    if (!e.ok) throw new ToolError(`Not eligible for this role and shift: ${e.reasons.join('; ')}.`)
+  }
   switch (name) {
     case 'apply_to_shift':
+      check(me(s))
       return { title: `Apply to ${p!.title}`, lines: [`Role: ${roleRow!.name}`, `Shift: ${when(shift)}`, `${p!.locality}, ${p!.district}`] }
     case 'respond_to_invite':
       return { title: `${args.accept ? 'Accept' : 'Decline'} invitation`, lines: [`${ap?.title}`, when(ap?.shifts.find((t) => t.id === a!.shiftId))] }
@@ -629,6 +634,7 @@ export function describeWrite(name: string, args: Json, s: CommunityState, role:
     case 'invite_volunteer': {
       const v = s.volunteers.find((v) => v.id === args.volunteerId)
       if (!v) throw new ToolError(`No volunteer has id ${String(args.volunteerId)}.`)
+      check(v)
       return { title: `Invite ${v.name}`, lines: [p!.title, `Role: ${roleRow!.name}`, `Shift: ${when(shift)}`] }
     }
     case 'publish_project': {
