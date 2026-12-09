@@ -1362,3 +1362,5 @@ body:has(.sv-light) {
   .sv-voice-fab { bottom: 88px; right: 14px; padding: 12px; }
   .sv-voice-fab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }
+/* Room below the last card so the floating voice button never hides it. */
+.sv-app[data-signed-in='true'] .sv-main { padding-bottom: 96px; }
