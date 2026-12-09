@@ -94,10 +94,12 @@ function Stage({
         }
         sceneRef.current = built
         built.setSelected(selectedRef.current)
-        window.__upMap = {
-          inspect: () => built.inspect(),
-          screenOf: (name) => built.screenOf(name),
-        }
+        // Test hook: only in dev or automated browsers.
+        if (import.meta.env.DEV || navigator.webdriver)
+          window.__upMap = {
+            inspect: () => built.inspect(),
+            screenOf: (name) => built.screenOf(name),
+          }
       } catch {
         if (!disposed) failRef.current()
       }
