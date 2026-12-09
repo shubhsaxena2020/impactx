@@ -1,9 +1,20 @@
 import { clamp01, smooth } from './timeline'
 
-/** The reference director's assembly → dissection → assembly curve, without time easing. */
-export function explodeAt(progress: number) {
+/**
+ * The bridge never comes apart. Scrolling through the story only moves the camera,
+ * one framing per chapter, while the structure stays fixed at the same angle.
+ */
+export const CHAPTER_KEYS = [0.18, 0.38, 0.56, 0.74, 0.92] as const
+
+/** Which two chapter framings the camera sits between, and how far along (eased). */
+export function storyCameraAt(progress: number) {
   const t = clamp01(progress)
-  return Math.min(smooth(0.04, 0.4, t), 1 - smooth(0.8, 0.97, t))
+  const k = CHAPTER_KEYS
+  if (t <= k[0]) return { from: 0, to: 0, blend: 0 }
+  if (t >= k[k.length - 1]) return { from: k.length - 1, to: k.length - 1, blend: 0 }
+  let i = 0
+  while (t > k[i + 1]) i++
+  return { from: i, to: i + 1, blend: smooth(k[i], k[i + 1], t) }
 }
 
 export const bridgeParts = [
@@ -52,11 +63,12 @@ export const bridgeParts = [
   },
 ] as const
 
+/** The chapter whose framing is nearest; the narrative and labels follow it. */
 export function bridgeChapter(t: number) {
-  return t < 0.32 ? 0 : t < 0.48 ? 1 : t < 0.64 ? 2 : t < 0.8 ? 3 : 4
+  return t < 0.28 ? 0 : t < 0.47 ? 1 : t < 0.65 ? 2 : t < 0.83 ? 3 : 4
 }
 
 /** Hand the camera back to the page at both pin boundaries without a cut. */
 export function bridgeCameraAt(t: number) {
-  return Math.min(smooth(0.02, 0.3, t), 1 - smooth(0.8, 1, t))
+  return Math.min(smooth(0.0, 0.14, t), 1 - smooth(0.94, 1, t))
 }

@@ -9,7 +9,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { createVolunteers } from './volunteers'
 import { clamp01, smooth } from './timeline'
-import { explodeAt, bridgeChapter, bridgeCameraAt } from './bridgeMotion'
+import { storyCameraAt, bridgeChapter, bridgeCameraAt } from './bridgeMotion'
 
 export interface OceanSpanOptions {
   lowPower?: boolean
@@ -39,6 +39,7 @@ export interface OceanSpanHandle {
     waterSegments: number
     traffic: number
     view: number
+    camera: number[]
   }
   project(anchor: string): ScreenPoint | null
   dispose(): void
@@ -1357,7 +1358,7 @@ export function createOceanSpan(
     cables: { part: partCableR, local: new THREE.Vector3(520, cableY(520), CFG.cableZ) },
     hangers: { part: partHangers, local: new THREE.Vector3(420, 170, CFG.cableZ) },
     road: { part: partRoad, local: new THREE.Vector3(40, CFG.deckTop, 0) },
-    girders: { part: partGirders, local: new THREE.Vector3(-160, CFG.deckTop - 4.4, 10) },
+    girders: { part: partGirders, local: new THREE.Vector3(720, CFG.deckTop - 4.4, 10) },
     piers: { part: partPierR, local: new THREE.Vector3(1011.5, 14, 20) },
     lamps: { part: partLamps, local: new THREE.Vector3(-260, CFG.deckTop + 14, 21) },
     rail: { part: partRailR, local: new THREE.Vector3(180, CFG.deckTop + 2, HW - 2) },
@@ -1378,8 +1379,28 @@ export function createOceanSpan(
     { pos: V(700, 300, 400), look: V(200, 60, -80), fov: 48 }, // FAQ
     { pos: V(-112, 99, 97), look: V(-144, 103, 16.5), fov: 49 }, // walk: people, not distant dots
   ]
-  const splitView = { pos: V(1100, 500, 1800), look: V(250, 260, 0) }
-  const phoneSplit = { pos: V(1050, 620, 1850), look: V(850, 250, 0) }
+  // The bridge stays put; each story chapter gets its own camera framing of the parts it names.
+  const storyViews = [
+    { pos: V(1700, 330, 620), look: V(800, 220, 0), fov: 50 }, // pylons + main cables
+    { pos: V(820, 150, 330), look: V(220, 110, 0), fov: 52 }, // suspenders + road surface
+    { pos: V(1250, 44, 440), look: V(880, 40, 0), fov: 54 }, // box girder + piers, low beside the right pier
+    { pos: V(520, 118, 210), look: V(-120, 86, 0), fov: 50 }, // lamp columns + road rail
+    { pos: V(1100, 520, 2200), look: V(0, 180, 0), fov: 50 }, // the whole crossing
+  ]
+  const storyPos = new THREE.Vector3(),
+    storyLook = new THREE.Vector3()
+  // Pointer parallax: the scene leans gently toward the cursor or finger.
+  let pointerX = 0,
+    pointerY = 0,
+    leanX = 0,
+    leanY = 0
+  function onPointer(event: PointerEvent) {
+    pointerX = (event.clientX / innerWidth) * 2 - 1
+    pointerY = (event.clientY / innerHeight) * 2 - 1
+  }
+  const right = new THREE.Vector3(),
+    upward = new THREE.Vector3(0, 1, 0),
+    viewDir = new THREE.Vector3()
   const phoneWalk = { pos: V(-140, 118, 310), look: V(-145, 155, 16.5) }
   let progress = 0,
     bridgeProgress = 0,
@@ -1414,17 +1435,35 @@ export function createOceanSpan(
     }
     if (storyActive) {
       const amount = bridgeCameraAt(bridgeProgress)
-      const target = camera.aspect < 0.8 ? phoneSplit : splitView
-      tempPos.lerp(target.pos, amount)
-      tempLook.lerp(target.look, amount)
-      camera.fov = THREE.MathUtils.lerp(camera.fov, camera.aspect < 0.8 ? 58 : 48, amount)
+      const { from, to, blend } = storyCameraAt(bridgeProgress)
+      const a = storyViews[from],
+        b = storyViews[to]
+      storyPos.lerpVectors(a.pos, b.pos, blend)
+      storyLook.lerpVectors(a.look, b.look, blend)
+      let fov = THREE.MathUtils.lerp(a.fov, b.fov, blend)
+      if (camera.aspect < 0.8) {
+        // Phones see a narrow slice: step back along the same line of sight.
+        storyPos.sub(storyLook).multiplyScalar(1.8).add(storyLook)
+        fov += 8
+      }
+      tempPos.lerp(storyPos, amount)
+      tempLook.lerp(storyLook, amount)
+      camera.fov = THREE.MathUtils.lerp(camera.fov, fov, amount)
+    }
+    if (!reduced) {
+      leanX += (pointerX - leanX) * 0.06
+      leanY += (pointerY - leanY) * 0.06
+      const reach = tempPos.distanceTo(tempLook) * 0.045
+      viewDir.subVectors(tempLook, tempPos).normalize()
+      right.crossVectors(viewDir, upward).normalize()
+      tempPos.addScaledVector(right, leanX * reach).addScaledVector(upward, -leanY * reach * 0.5)
     }
     camera.position.copy(tempPos)
     camera.lookAt(tempLook)
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld()
     // The later bridge views move into blue hour while retaining the natural dusk sky.
-    const fog = CFG.fogDensity * (1 - (storyActive ? explodeAt(bridgeProgress) * 0.8 : 0))
+    const fog = CFG.fogDensity * (1 - (storyActive ? bridgeCameraAt(bridgeProgress) * 0.6 : 0))
     ;(scene.fog as THREE.FogExp2).density = fog
     waterUniforms.uFogDensity.value = fog
     const night = smooth(5, 9, index) * (1 - smooth(10, 11, index))
@@ -1456,9 +1495,9 @@ export function createOceanSpan(
   function renderFrame(dt: number) {
     renderer.info.reset()
     elapsed += dt
-    const spread = explodeAt(bridgeProgress)
-    for (const part of PARTS)
-      part.position.copy(part.userData.base).addScaledVector(part.userData.explode, spread)
+    // The structure never moves: every part stays at its built position.
+    for (const part of PARTS) part.position.copy(part.userData.base)
+    const settled = storyActive && bridgeCameraAt(bridgeProgress) > 0.6
     // A suspension bridge is fixed to its piers; only the water moves.
     waterUniforms.uTime.value = elapsed
     skyUniforms.uTime.value = elapsed
@@ -1471,7 +1510,7 @@ export function createOceanSpan(
     for (const label of document.querySelectorAll<HTMLElement>('[data-bridge-anchor]')) {
       const point = project(label.dataset.bridgeAnchor!)
       const selected = Number(label.dataset.pair) === chapter
-      const visible = storyActive && spread > 0.25 && selected && point?.visible
+      const visible = settled && selected && point?.visible
       label.style.opacity = visible ? '1' : '0'
       if (point && visible) {
         label.style.transform = `translate3d(${point.x.toFixed(1)}px,${(point.y - (label.parentElement?.getBoundingClientRect().top ?? 0)).toFixed(1)}px,0)`
@@ -1531,6 +1570,7 @@ export function createOceanSpan(
     opts.onError?.(new Error('WebGL context lost'))
   }
   window.addEventListener('resize', resize)
+  window.addEventListener('pointermove', onPointer, { passive: true })
   document.addEventListener('visibilitychange', restart)
   canvas.addEventListener('webglcontextlost', contextLost)
   renderFrame(0)
@@ -1570,7 +1610,7 @@ export function createOceanSpan(
       return {
         bridge: {
           progress: bridgeProgress,
-          spread: explodeAt(bridgeProgress),
+          spread: 0,
           chapter: bridgeChapter(bridgeProgress),
           parts: PARTS.map((p) => ({ name: p.name, position: p.position.toArray() })),
         },
@@ -1579,6 +1619,7 @@ export function createOceanSpan(
         waterSegments: CFG.waterSegs,
         traffic: CARS.length,
         view: progress * (views.length - 1),
+        camera: camera.position.toArray(),
       }
     },
     stats() {
@@ -1592,6 +1633,7 @@ export function createOceanSpan(
       disposed = true
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', resize)
+      window.removeEventListener('pointermove', onPointer)
       document.removeEventListener('visibilitychange', restart)
       canvas.removeEventListener('webglcontextlost', contextLost)
       const geometries = new Set<THREE.BufferGeometry>(),
