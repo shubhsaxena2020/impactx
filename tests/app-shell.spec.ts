@@ -31,7 +31,7 @@ test('volunteer rail navigation', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'My certificates' })).toBeVisible()
   await r.getByRole('link', { name: 'Saathi' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Saathi' })).toBeVisible()
-  await expect(page.getByRole('textbox', { name: 'Message your assistant' })).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Message Saathi' })).toBeVisible()
   await r.getByRole('button', { name: 'Messages' }).click()
   await expect(page.getByRole('dialog', { name: 'Messages' })).toBeVisible()
 })
