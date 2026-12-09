@@ -138,7 +138,7 @@ export const KNOWLEDGE: KbChunk[] = [
   {
     id: 'kb:online',
     title: 'Online projects',
-    text: 'Some projects are online, for example homework support or coding mentoring. Distance does not count for online projects, so travel radius never blocks them. A volunteer who prefers on-site is only shown on-site projects and one who prefers online only online ones.',
+    text: 'Some projects are online, so you can volunteer from home, for example homework support or coding mentoring. Distance does not count for online projects, so travel radius never blocks them. A volunteer who prefers on-site is only shown on-site projects and one who prefers online only online ones.',
     source: 'src/community/engine.ts distanceKm, scoreProjects',
   },
   {

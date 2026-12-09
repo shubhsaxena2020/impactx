@@ -9,6 +9,7 @@ import {
   rrf,
   searchKnowledge,
   searchProjects,
+  searchProjectsRelaxed,
   searchVolunteers,
   stem,
   tokenize,
@@ -60,6 +61,52 @@ const PROJECT_QUERIES: [string, string[]][] = [
   ['mujhe Lucknow mein bujurg logon ki madad karni hai', ['project-3']],
   ['mahila digital help Lucknow', ['project-27']],
   ['teching childrens in Hardoi', ['project-17']],
+  // Added for the 100-project seed: harder, near-duplicate topics.
+  ['maths tutor Gorakhpur', ['project-31']],
+  ['story hour library Sitapur', ['project-32']],
+  ['spoken English first generation students', ['project-33']],
+  ['kitchen science experiments online', ['project-34']],
+  ['scholarship form help class 12', ['project-35']],
+  ['drawing craft workshop Gonda', ['project-36']],
+  ['revision tutor board exam Urdu', ['project-37']],
+  ['folk tales recording Braj', ['project-38']],
+  ['picture cards reading Ghaziabad', ['project-39']],
+  ['labour colony homework', ['project-40']],
+  ['UPI safety shopkeepers', ['project-41']],
+  ['smartphone for grandparents', ['project-42']],
+  ['Aadhaar DigiLocker camp Unnao', ['project-43']],
+  ['job portal profile youth', ['project-44']],
+  ['fake messages scam classroom Jhansi', ['project-45']],
+  ['typing email lessons', ['project-46']],
+  ['eye check camp Mathura', ['project-49']],
+  ['dengue door to door Kanpur', ['project-51']],
+  ['yoga', ['project-52']],
+  ['tele-health appointment booking', ['project-54']],
+  ['listening circle mental wellbeing students', ['project-55']],
+  ['vaccination queue Shravasti', ['project-56']],
+  ['pond clean-up Mirzapur', ['project-57']],
+  ['composting kitchen waste', ['project-58']],
+  ['tree census Aligarh', ['project-59']],
+  ['plastic free market cloth bag', ['project-60']],
+  ['rainwater harvesting school model', ['project-61']],
+  ['seed balls', ['project-62']],
+  ['rooftop kitchen garden Deoria', ['project-64']],
+  ['blankets cold wave', ['project-67']],
+  ['fire safety market', ['project-70']],
+  ['anganwadi activty day', ['project-72']],
+  ['legal rights women desk Firozabad', ['project-77']],
+  ['old age home tea and chat Hardoi', ['project-79']],
+  ['medicine reminder charts seniors', ['project-81']],
+  ['phone call friends seniors living alone', ['project-85']],
+  ['puppy adopshun', ['project-90']],
+  ['gaushala cattle fodder Kanpur', ['project-88']],
+  ['streetlight footpath mapping', ['project-94']],
+  ['right to information workshop', ['project-100']],
+  ['bachon ko ghar se padhai online', ['project-25', 'project-37', 'project-13']],
+  ['bujurg ke liye phone sikhana Hardoi', ['project-42']],
+  ['paudha lagao', ['project-10', 'project-59', 'project-62']],
+  ['mahila swasthya Bareilly', ['project-19']],
+  ['baadh se bachao rahat samagri', ['project-6', 'project-7', 'project-66', 'project-65']],
 ]
 const KB_QUERIES: [string, string[]][] = [
   ['how do I apply for a shift', ['kb:apply']],
@@ -193,6 +240,29 @@ describe('structured signals and filters', () => {
     expect(searchVolunteers(vs, '9876543210')).toEqual([])
     expect(searchVolunteers(vs, 'secret.person@example.org')).toEqual([])
     expect(searchVolunteers(vs, 'Lucknow', { skill: 'Teaching' })[0]?.item.district).toBe('Lucknow')
+  })
+})
+
+describe('relaxed filters', () => {
+  it('drops a skill filter that matches nothing instead of returning an empty list', () => {
+    const strict = searchProjects(state, 'teaching Lucknow', { skill: 'Animal care', district: 'Lucknow' })
+    expect(strict.length).toBeGreaterThan(0)
+    const r = searchProjectsRelaxed(state, 'teaching Lucknow', { skill: 'Animal care', district: 'Lucknow' })
+    expect(r.relaxed).toEqual(['skill'])
+  })
+  it('reports nothing relaxed when the exact filters match', () => {
+    const r = searchProjectsRelaxed(state, 'teaching', { district: 'Lucknow' })
+    expect(r.relaxed).toEqual([])
+    expect(r.results.length).toBeGreaterThan(0)
+  })
+  it('tool result says which filters were ignored', () => {
+    const ctx = { role: 'volunteer' as const, state, update: () => {}, navigate: () => {} }
+    const r = runTool('search_projects', { query: 'teaching Lucknow', skill: 'Animal care', district: 'Lucknow' }, ctx) as {
+      relaxed?: string[]
+      results: unknown[]
+    }
+    expect(r.relaxed).toEqual(['skill'])
+    expect(r.results.length).toBeGreaterThan(0)
   })
 })
 

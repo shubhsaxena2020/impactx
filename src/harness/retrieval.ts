@@ -15,7 +15,7 @@ import type { KbChunk } from './knowledge'
 
 const QUERY_STOP = new Set(
   (
-    'a an the and or for in on at to of with near me my some any is are am be do does can could would should i we you it this that ' +
+    'a an the and or for in on at to of with from near me my some any is are am be do does can could would should i we you it this that ' +
     'project projects volunteer volunteers volunteering find show want looking look need needs help helping please get give tell about ' +
     'there here which what where how who when more other another new best good small ' +
     // Hinglish function words
@@ -356,10 +356,10 @@ const PROJECT_RRF_K = 20
  * query, a shift inside the date window, and recruiting status. Empty query returns the pool in
  * signal order.
  */
-export function searchProjects(
+function searchStrict(
   state: Pick<CommunityState, 'projects' | 'organisations'>,
   query: string,
-  filters: ProjectFilters = {},
+  filters: ProjectFilters,
 ): Ranked<Project>[] {
   const ix = projectIndex(state)
   const status = filters.status || 'recruiting'
@@ -395,9 +395,43 @@ export function searchProjects(
       ),
       weight: 0.4,
     })
-  if (status === 'any') lists.push({ ids: pickIds(base, (id) => ix.byId.get(id)!.status === 'recruiting'), weight: 0.2 })
+  if (status === 'any') lists.push({ ids: pickIds(base, (id) => ix.byId.get(id)!.status === 'recruiting'), weight: 0.08 })
   // A query naming a district and nothing else lexical still finds that district's projects.
   return rrf(lists, PROJECT_RRF_K).map(({ id, score }) => ({ item: ix.byId.get(id)!, score }))
+}
+
+/** Filters dropped, in this order, when the exact set matches nothing. Status is never dropped. */
+const RELAX_ORDER = ['skill', 'cause', 'mode', 'dateFrom', 'dateTo', 'district'] as const
+
+export function searchProjects(
+  state: Pick<CommunityState, 'projects' | 'organisations'>,
+  query: string,
+  filters: ProjectFilters = {},
+): Ranked<Project>[] {
+  return searchProjectsRelaxed(state, query, filters).results
+}
+
+/**
+ * Like searchProjects, but when the exact filters give nothing it drops them one at a time (skill,
+ * cause, mode, dates, district) and lets BM25 on the query carry the ranking. `relaxed` names the
+ * filters that were dropped so the caller can say so.
+ */
+export function searchProjectsRelaxed(
+  state: Pick<CommunityState, 'projects' | 'organisations'>,
+  query: string,
+  filters: ProjectFilters = {},
+): { results: Ranked<Project>[]; relaxed: string[] } {
+  let f = { ...filters }
+  const relaxed: string[] = []
+  let results = searchStrict(state, query, f)
+  for (const key of RELAX_ORDER) {
+    if (results.length) break
+    if (!f[key]) continue
+    f = { ...f, [key]: undefined }
+    relaxed.push(key)
+    results = searchStrict(state, query, f)
+  }
+  return { results, relaxed: results.length ? relaxed : [] }
 }
 
 // ---------- volunteers (never contact fields) ----------

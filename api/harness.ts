@@ -4,7 +4,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { harnessRequest } from '../src/harness/schema.ts'
 import type { HarnessRequest, ToolCall } from '../src/harness/schema.ts'
-import { toolsFor } from '../src/harness/tools.ts'
+import { toolsFor } from '../src/harness/tool-defs.ts'
 import { allowRequest } from './agent.ts'
 export const config = { maxDuration: 25 }
 

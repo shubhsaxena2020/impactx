@@ -35,7 +35,7 @@ export function harnessProblems(
       problems.push(`${v.name} was not returned by a tool.`)
   for (const m of reply.matchAll(/\]\(\/(?:projects|org\/team|org\/project|verify)\/([\w-]+)\)/g))
     if (!ev.ids.has(m[1])) problems.push(`Link to ${m[1]} is not a record a tool returned.`)
-  for (const m of reply.matchAll(/kb:[\w-]+/g))
+  for (const m of reply.matchAll(/kb:[\w-]+/g))
     if (!ev.ids.has(m[0])) problems.push(`${m[0]} is not a help note a tool returned.`)
   for (const m of reply.matchAll(
     /(\d+(?:\.\d+)?)\s*(?:\/\s*100|out of 100|(?:verified |service |volunteer )?(?:hours?|hrs?|km|volunteers?|people|places?|shifts?|applicants?|certificates?)\b)/gi,
