@@ -287,3 +287,19 @@
     margin-left: 0;
   }
 }
+.agent-pane .harness-source {
+  display: inline-block;
+  margin: 0 2px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 0.78em;
+  line-height: 1.7;
+  vertical-align: 1px;
+  background: var(--sv-accent-soft, #b426ff1f);
+  color: var(--sv-accent, #8a1ccc);
+  border: 1px solid var(--sv-line, #b426ff33);
+}
+.agent-pane .harness-source::before {
+  content: 'source · ';
+  opacity: 0.7;
+}

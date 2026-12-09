@@ -16,12 +16,18 @@ export function RichText({ text }: { text: string }) {
   const inline = (line: string, key: string) => {
     const parts: ReactNode[] = []
     let last = 0
-    for (const m of line.matchAll(/\[([^\]]{1,120})\]\((\/[\w/-]{1,120})\)/g)) {
+    for (const m of line.matchAll(/\[([^\]]{1,120})\]\((\/[\w/-]{1,120})\)|\(?(kb:[\w-]+)\)?/g)) {
       parts.push(line.slice(last, m.index))
       parts.push(
-        <Link key={`${key}-${m.index}`} to={m[2]}>
-          {m[1]}
-        </Link>,
+        m[3] ? (
+          <span key={`${key}-${m.index}`} className="harness-source" title="Source: SevaSetu help notes">
+            {m[3].slice(3).replace(/-/g, ' ')}
+          </span>
+        ) : (
+          <Link key={`${key}-${m.index}`} to={m[2]}>
+            {m[1]}
+          </Link>
+        ),
       )
       last = m.index! + m[0].length
     }
