@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Apply, useVolunteer } from './volunteer'
 import { eligible, DISTRICTS } from './engine'
 import { CAUSES, SKILLS } from './seed'
@@ -193,6 +193,8 @@ export function Marketplace() {
     [date, setDate] = useState(''),
     [params] = useSearchParams(),
     [q, setQ] = useState(params.get('q') ?? '')
+  const urlQ = params.get('q') ?? ''
+  useEffect(() => setQ(urlQ), [urlQ])
   const words = q.toLowerCase().split(/\s+/).filter(Boolean)
   const rows = state.projects.filter(
     (p) =>

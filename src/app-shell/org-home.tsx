@@ -5,7 +5,7 @@ import { CalendarCheck, Check, ChevronDown, Plus, Sparkles, UserPlus, Users } fr
 import { toast } from 'sonner'
 import { useCommunity } from '../community/store'
 import { buildTeam } from '../community/engine'
-import { confirmApplication, inviteVolunteer } from '../community/actions'
+import { confirmApplication, declineApplication, inviteVolunteer } from '../community/actions'
 import type { Project } from '../community/types'
 import { activeOrgId, firstName, niceDate, ORG_ADMIN, scoreFor } from './ext'
 import { useShell } from './shell-context'
@@ -153,6 +153,15 @@ function Applicants({ projects }: { projects: Project[] }) {
                   }
                 >
                   <Check size={18} aria-hidden="true" /> Accept
+                </button>
+                <button
+                  className="sv-btn-outline"
+                  aria-label={`Decline ${v.name}`}
+                  onClick={() =>
+                    run(() => update((s) => declineApplication(s, a.id)), 'Application declined')
+                  }
+                >
+                  Decline
                 </button>
               </li>
             )

@@ -7,7 +7,7 @@ import { ArrowLink, Button, Field, PageTitle, Pill } from '../components/shared'
 import type { AgentContext, AgentResponse } from '../api/agent-schema'
 import type { ProjectDraft, TeamDraft } from './engine'
 import { eligible } from './engine'
-import { confirmApplication } from './actions'
+import { confirmApplication, declineApplication } from './actions'
 import { useCommunity } from './store'
 import { volunteerIndex } from './active'
 import type { Project } from './types'
@@ -432,6 +432,21 @@ export function OrgTeam() {
                   }}
                 >
                   Confirm application
+                </Button>
+              )}
+              {a.status === 'applied' && (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    try {
+                      update((s) => declineApplication(s, a.id))
+                      toast.success('Application declined')
+                    } catch (e) {
+                      toast.error((e as Error).message)
+                    }
+                  }}
+                >
+                  Decline application
                 </Button>
               )}
             </div>

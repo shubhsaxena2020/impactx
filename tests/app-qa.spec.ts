@@ -107,3 +107,90 @@ test.describe('new volunteer empty states', () => {
     await expect(side).toContainText('ID not verified yet')
   })
 })
+
+/** Make volunteer-1 (Aarav) eligible for every role and shift of a project, then add an application. */
+async function applyAsAarav(page: Page, projectId: string, status: 'applied' | 'accepted' = 'applied') {
+  await page.evaluate(
+    ([k, pid, st]) => {
+      const s = JSON.parse(localStorage.getItem(k as string)!)
+      const p = s.projects.find((x: { id: string }) => x.id === pid)
+      const v = s.volunteers[0]
+      v.verified = true
+      v.age = 25
+      v.gender = 'woman'
+      v.travelKm = 500
+      for (const sh of p.shifts) v.availability.push(sh.date)
+      for (const r of p.roles) {
+        v.skills.push(...r.skills)
+        v.languages.push(...r.languages)
+      }
+      s.assignments.push({
+        id: 'a-qa-1',
+        projectId: pid,
+        volunteerId: v.id,
+        roleId: p.roles[0].id,
+        shiftId: p.shifts[0].id,
+        status: st,
+      })
+      localStorage.setItem(k as string, JSON.stringify(s))
+    },
+    [KEY, projectId, status] as const,
+  )
+  await page.reload()
+}
+
+test.describe('org applicant flow (signed-up org)', () => {
+  test('decline an application from the dashboard', async ({ page }) => {
+    await signUpOrg(page)
+    const id = await postProject(page, 'Qa camp two')
+    await applyAsAarav(page, id)
+    await page.goto('/org/dashboard')
+    await expect(page.getByText('1 volunteer application is waiting')).toBeVisible()
+    // decline from the dashboard
+    await page.getByRole('button', { name: 'Decline Aarav Sharma' }).click()
+    await expect(page.getByText('No applications to review for this project yet.')).toBeVisible()
+    const st = await store(page)
+    expect(st.assignments.find((a: { id: string }) => a.id === 'a-qa-1').status).toBe('declined')
+    expect(st.notices.some((n: { text: string }) => /could not confirm/.test(n.text))).toBe(true)
+  })
+  test('accept, mark present, issue a certificate', async ({ page }) => {
+    await signUpOrg(page)
+    const id = await postProject(page, 'Qa camp three')
+    await applyAsAarav(page, id)
+    await page.goto(`/org/team/${id}`)
+    await page.getByRole('button', { name: 'Confirm application' }).click()
+    await page.goto(`/org/project/${id}`)
+    await page.getByRole('button', { name: 'Mark present' }).click()
+    await page.getByRole('button', { name: /Send message/ }).first().waitFor({ state: 'visible' })
+    await send(page, 'Summarise this project impact. 12 people reached.')
+    await page.getByLabel('I confirm this attendance and the service hours.').check()
+    await page.getByRole('button', { name: 'Confirm hours and issue certificates' }).click()
+    await expect(page.getByRole('button', { name: 'Hours already confirmed' })).toBeDisabled()
+    await page.goto('/org/dashboard')
+    await expect(page.locator('.sv-stat', { hasText: 'Service hours given' })).not.toContainText('NaN')
+    await expect(page.locator('.sv-stat', { hasText: 'Volunteers confirmed' })).toContainText('1')
+  })
+})
+
+test('search from the Projects page filters the list', async ({ page }) => {
+  await demo(page, 'volunteer')
+  await page.goto('/projects')
+  await expect(page.getByText('30 projects found')).toBeVisible()
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  await page.getByRole('searchbox', { name: 'Search for projects' }).fill('zzzznothing')
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('0 projects found')).toBeVisible()
+  await expect(page.getByPlaceholder('Title, cause, skill or place')).toHaveValue('zzzznothing')
+})
+
+test('community help request does not save private numbers typed into the form', async ({ page }) => {
+  await demo(page, 'community')
+  await page.goto('/help')
+  await send(page, 'Help my mother apply for pension in Lucknow at the public library on Sunday')
+  await page.getByLabel('When').fill('Sunday, call 9876543210 or mail me@example.com')
+  await page.getByLabel(/I agree to public-place/).check()
+  await page.getByRole('button', { name: 'Confirm help request' }).click()
+  await expect(page.locator('main')).not.toContainText(/9876543210|me@example\.com/)
+  const st = await store(page)
+  expect(JSON.stringify(st.help)).not.toMatch(/9876543210|me@example\.com/)
+})

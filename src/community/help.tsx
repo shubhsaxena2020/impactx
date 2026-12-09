@@ -5,6 +5,7 @@ import { Button, Field, PageTitle, Pill } from '../components/shared'
 import { useCommunity } from './store'
 import { useAgentContext, Decisions } from './organisation'
 import type { HelpTask } from './types'
+import { redactSensitive } from '../api/agent-safety'
 export function CommunityHelp() {
   const { state, update } = useCommunity()
   const context = useAgentContext()
@@ -74,7 +75,15 @@ export function CommunityHelp() {
             disabled={!confirm}
             onClick={() => {
               update((s) => {
-                const saved = { ...task, id: crypto.randomUUID(), status: 'requested' as const }
+                const saved = {
+                  ...task,
+                  what: redactSensitive(task.what),
+                  district: redactSensitive(task.district),
+                  locality: redactSensitive(task.locality),
+                  when: redactSensitive(task.when),
+                  id: crypto.randomUUID(),
+                  status: 'requested' as const,
+                }
                 s.help.push(saved)
                 if (saved.volunteerId)
                   s.notices.push({
