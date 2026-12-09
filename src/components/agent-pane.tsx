@@ -28,7 +28,8 @@ const labels: Record<string, string> = {
   ask_volunteer: 'Asking one question',
 }
 
-function ChatRow({ role, children }: { role: 'user' | 'assistant'; children: React.ReactNode }) {
+/** `ui` marks fixed interface copy (the greeting); real messages are never run through the Hindi translator. */
+function ChatRow({ role, children, ui = false }: { role: 'user' | 'assistant'; children: React.ReactNode; ui?: boolean }) {
   return (
     <div className={`chat-row ${role}`}>
       {role === 'assistant' && (
@@ -36,8 +37,10 @@ function ChatRow({ role, children }: { role: 'user' | 'assistant'; children: Rea
           <Bot size={16} />
         </span>
       )}
-      <div className="chat-bubble">
-        <span className="sr-only">{role === 'user' ? 'You:' : 'Assistant:'}</span>
+      <div className="chat-bubble" data-no-translate={ui ? undefined : ''}>
+        <span className="sr-only" data-translate="">
+          {role === 'user' ? 'You:' : 'Assistant:'}
+        </span>
         {children}
       </div>
     </div>
@@ -254,7 +257,7 @@ export function AgentPane({
             aria-live="polite"
           >
             {!compact && (
-              <ChatRow role="assistant">
+              <ChatRow role="assistant" ui>
                 <p>{greeting}</p>
               </ChatRow>
             )}

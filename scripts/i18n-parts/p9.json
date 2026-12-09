@@ -1,0 +1,16 @@
+{
+"A small, practical {0} project with local neighbours in {1}. All organisations and participant records in this demo are fictional.": "{1} में स्थानीय पड़ोसियों के साथ एक छोटी, काम की {0} परियोजना। इस डेमो में सारी संस्थाएँ और प्रतिभागियों के रिकॉर्ड काल्पनिक हैं।",
+"A small, practical {0} project with local neighbours{1}. All organisations and participant records in this demo are fictional.": "स्थानीय पड़ोसियों के साथ एक छोटी, काम की {0} परियोजना{1}। इस डेमो में सारी संस्थाएँ और प्रतिभागियों के रिकॉर्ड काल्पनिक हैं।",
+"{0} volunteer in {1}": "{1} में {0} स्वयंसेवक",
+"{0} of {1}": "{1} में से {0}",
+"{0} shortlist: {1}": "{0} पसंद की सूची: {1}",
+"{0}, {1} to {2}": "{0}, {1} से {2}",
+"{0}; {1} km approximate; {2} overlapping shifts; {3}": "{0}; लगभग {1} किमी; {2} टकराती शिफ्ट; {3}",
+"{0}; {1}; {2} km approximate; {3} {4}–{5}; {6}": "{0}; {1}; लगभग {2} किमी; {3} {4}–{5}; {6}",
+"{0}{1} · {2} to {3}": "{0}{1} · {2} से {3}",
+"place": "जगह",
+"places": "जगहें",
+"ID added": "ID जुड़ी",
+"College ID added": "कॉलेज ID जुड़ी",
+"and": "और"
+}

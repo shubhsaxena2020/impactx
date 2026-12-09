@@ -1,0 +1,18 @@
+{
+"District: {0}": "ज़िला: {0}",
+"Cause: {0}": "विषय: {0}",
+"Mode: {0}": "तरीक़ा: {0}",
+"Skill: {0}": "हुनर: {0}",
+"Date: {0}": "तारीख़: {0}",
+"Date": "तारीख़",
+"Search {0} ": "{0} खोजिए",
+"Clear District filter": "ज़िला फ़िल्टर हटाइए",
+"Clear Cause filter": "विषय फ़िल्टर हटाइए",
+"Clear Mode filter": "तरीक़ा फ़िल्टर हटाइए",
+"Clear Skill filter": "हुनर फ़िल्टर हटाइए",
+"Clear Date filter": "तारीख़ फ़िल्टर हटाइए",
+"Search district": "ज़िला खोजिए",
+"Search cause": "विषय खोजिए",
+"Search skill": "हुनर खोजिए",
+"Search mode": "तरीक़ा खोजिए"
+}

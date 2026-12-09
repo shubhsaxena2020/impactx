@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import { Toaster } from 'sonner'
+import { LanguageToggle } from '../i18n'
 import './onboarding.css'
 
 function HeaderLink() {
@@ -49,7 +50,10 @@ export default function OnboardingLayout() {
         <Link to="/" className="ob-logo" aria-label="SevaSetu home">
           <img src="/logo-dark.png" alt="" width="138" height="29" />
         </Link>
-        <HeaderLink />
+        <div className="ob-header-end">
+          <HeaderLink />
+          <LanguageToggle />
+        </div>
       </header>
       <main id="main" className="ob-main">
         <Outlet />

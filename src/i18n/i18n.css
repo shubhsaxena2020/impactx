@@ -1,0 +1,153 @@
+/* English | हिंदी switch. 44px touch targets; two colour variants for the dark intro and the light app. */
+.lang-toggle {
+  display: inline-flex;
+  align-items: stretch;
+  flex-shrink: 0;
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+  font-family: 'Poppins', sans-serif;
+  line-height: 1;
+}
+.lang-toggle .lang-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.lang-toggle-dark {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid #ffffff33;
+}
+.lang-toggle-dark .lang-toggle-btn {
+  color: #cbd6df;
+}
+.lang-toggle-dark .lang-toggle-btn[aria-pressed='true'] {
+  background: #fff;
+  color: #0d1b29;
+}
+.lang-toggle-dark .lang-toggle-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.lang-toggle-light {
+  background: #f1f1f8;
+  border: 1px solid #d3d3e2;
+}
+.lang-toggle-light .lang-toggle-btn {
+  color: #3d3d57;
+}
+.lang-toggle-light .lang-toggle-btn[aria-pressed='true'] {
+  background: #5b21b6;
+  color: #fff;
+}
+.lang-toggle-light .lang-toggle-btn:focus-visible {
+  outline: 2px solid #5b21b6;
+  outline-offset: 2px;
+}
+@media (max-width: 480px) {
+  .lang-toggle .lang-toggle-btn {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+}
+/* Desktop signed-in app: a slim strip above the page content, switch on the right. */
+.sv-langbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px clamp(16px, 3vw, 44px) 0;
+  max-width: 1400px;
+  margin-inline: auto;
+}
+@media (max-width: 900px) {
+  .sv-langbar {
+    display: none;
+  }
+}
+/* Devanagari glyphs need a little more line height than Latin. */
+html[lang='hi'] body {
+  line-height: 1.7;
+}
+html[lang='hi'] h1,
+html[lang='hi'] h2,
+html[lang='hi'] h3 {
+  line-height: 1.35;
+}
+/* Compact (EN | हिं) labels where space is tight: mobile top bars. */
+.lang-toggle .lt-short {
+  display: none;
+}
+@media (max-width: 480px) {
+  .lang-toggle.sv-lang-top .lt-full,
+  .lang-toggle.ix-lang .lt-full {
+    display: none;
+  }
+  .lang-toggle.sv-lang-top .lt-short,
+  .lang-toggle.ix-lang .lt-short {
+    display: inline;
+  }
+  .lang-toggle.sv-lang-top .lang-toggle-btn,
+  .lang-toggle.ix-lang .lang-toggle-btn {
+    padding: 0 8px;
+    min-width: 40px;
+  }
+}
+.sv-main > .sv-langbar {
+  margin: -14px 0 6px;
+  padding: 0;
+  max-width: none;
+}
+.ob-header-end {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .ob-header-end {
+    gap: 8px;
+  }
+}
+.sv-public nav .lang-toggle {
+  margin-right: 4px;
+}
+@media (max-width: 480px) {
+  .sv-topbar {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .sv-topbar img {
+    height: 24px;
+  }
+  .sv-topbar-actions {
+    gap: 4px;
+  }
+  .ix-nav > .ix-wrap {
+    gap: 6px;
+    width: calc(100% - 24px);
+  }
+  .ix-nav .ix-brand-logo {
+    height: 24px;
+  }
+  .ix-nav .ix-lang {
+    margin-left: auto;
+  }
+  .ix-nav .ix-nav-cta {
+    white-space: nowrap;
+    padding: 7px 8px;
+    font-size: 11.5px;
+  }
+  .ix-nav .ix-nav-cta svg {
+    display: none;
+  }
+}

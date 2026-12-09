@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { ArrowUpRight } from 'lucide-react'
 import { useCommunity } from '../community/store'
 import { HOME_FOR } from '../community/active'
+import { LanguageToggle } from '../i18n'
 
 export default function Nav() {
   const { state } = useCommunity()
@@ -17,6 +18,7 @@ export default function Nav() {
           <a href="#agents">Agents at work</a>
           <a href="#how-it-works">How it works</a>
         </nav>
+        <LanguageToggle variant="dark" className="ix-lang" />
         {/* Signed in already: go straight back in instead of to the log-in page. */}
         <Link className="ix-nav-cta" to={state.account ? HOME_FOR[state.account] : '/login'}>
           {state.account ? 'Open my dashboard' : 'Enter the demo'} <ArrowUpRight size={15} />

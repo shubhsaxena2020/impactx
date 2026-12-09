@@ -1,0 +1,18 @@
+{
+"Hands-free": "बिना हाथ लगाए",
+"Talk to Saathi": "साथी से बात करें",
+"Talk to Saathi, hands-free": "साथी से बात करें, बिना हाथ लगाए",
+"Voice language": "आवाज़ की भाषा",
+"Voice": "आवाज़",
+"Speak to Saathi": "साथी से बोलिए",
+"Stop listening": "सुनना बंद करें",
+"Stop speaking": "बोलना बंद करें",
+"Listening… speak now": "सुन रहा हूँ… अब बोलिए",
+"Speaking…": "बोल रहा हूँ…",
+"Microphone permission is blocked. Allow it in the browser bar, or type instead.": "माइक्रोफ़ोन की अनुमति बंद है। ब्राउज़र बार में अनुमति दीजिए, या लिखकर पूछिए।",
+"Speech recognition needs the internet. Type instead.": "आवाज़ पहचानने के लिए इंटरनेट चाहिए। लिखकर पूछिए।",
+"I did not hear anything. Tap the mic and speak again.": "मुझे कुछ सुनाई नहीं दिया। माइक दबाकर फिर बोलिए।",
+"Voice input needs Chrome or Edge. You can still type.": "आवाज़ से पूछने के लिए Chrome या Edge चाहिए। आप लिखकर पूछ सकते हैं।",
+"No microphone was found. You can still type.": "कोई माइक्रोफ़ोन नहीं मिला। आप लिखकर पूछ सकते हैं।",
+"Voice input stopped. Tap the mic to try again.": "आवाज़ लेना रुक गया। फिर से माइक दबाइए।"
+}

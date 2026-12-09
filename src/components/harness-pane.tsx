@@ -7,6 +7,7 @@ import { volunteerIndex } from '@/community/active'
 import { runTurn, resumeTurn } from '@/harness/run'
 import type { ChatMsg, RunCtx, StepLog, Turn } from '@/harness/run'
 import type { HarnessRole } from '@/harness/tools'
+import { getLang } from '@/i18n'
 import { CHAT_PREFIX } from './chat-store'
 import { VOICE_LANGS, savedVoiceLang, useVoice, yesNo } from '@/voice/use-voice'
 import type { VoiceLang } from '@/voice/use-voice'
@@ -61,7 +62,8 @@ export function RichText({ text }: { text: string }) {
   return <>{blocks}</>
 }
 
-function Row({ role, children }: { role: 'user' | 'assistant'; children: ReactNode }) {
+/** `ui` marks fixed interface copy (the greeting); real messages are never run through the Hindi translator. */
+function Row({ role, children, ui = false }: { role: 'user' | 'assistant'; children: ReactNode; ui?: boolean }) {
   return (
     <div className={`chat-row ${role}`}>
       {role === 'assistant' && (
@@ -69,8 +71,10 @@ function Row({ role, children }: { role: 'user' | 'assistant'; children: ReactNo
           <Bot size={16} />
         </span>
       )}
-      <div className="chat-bubble">
-        <span className="sr-only">{role === 'user' ? 'You:' : 'Saathi:'}</span>
+      <div className="chat-bubble" data-no-translate={ui ? undefined : ''}>
+        <span className="sr-only" data-translate="">
+          {role === 'user' ? 'You:' : 'Saathi:'}
+        </span>
         {children}
       </div>
     </div>
@@ -159,6 +163,7 @@ export function HarnessPane({
     navigate: (path) => navigate(path),
     name,
     page: location.pathname,
+    lang: getLang(),
     onStep: (s) => setLiveSteps((all) => [...all, s]),
   })
   const hindi = voiceLang === 'hi-IN'
@@ -312,7 +317,7 @@ export function HarnessPane({
       <div className="agent-layout">
         <div className="agent-conversation">
           <div ref={thread} className="chat-thread" role="log" tabIndex={0} aria-label="Conversation" aria-live="polite">
-            <Row role="assistant">
+            <Row role="assistant" ui>
               <p>
                 {role === 'org'
                   ? 'Hi! I can look up your projects and applicants, draft a team, invite people, confirm or decline applications and publish new projects. Every change waits for your OK.'

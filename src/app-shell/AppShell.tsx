@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { DropdownMenu } from 'radix-ui'
 import { Bell, CircleHelp, LogOut, Mic, Search, UserRoundCog } from 'lucide-react'
 import { Toaster } from 'sonner'
+import { LanguageToggle } from '../i18n'
 import { useCommunity } from '../community/store'
 import { clearSavedChats } from '../components/chat-store'
 import { useVolunteer } from '../community/volunteer'
@@ -206,6 +207,7 @@ export function AppShell() {
                 <img src="/logo-dark.png" alt="SevaSetu" height="30" />
               </Link>
               <div className="sv-topbar-actions">
+                <LanguageToggle className="sv-lang-top" />
                 {role !== 'community' && (
                   <button
                     className="sv-icon-btn"
@@ -233,6 +235,7 @@ export function AppShell() {
               <img src="/logo-dark.png" alt="SevaSetu" height="34" />
             </Link>
             <nav aria-label="Public">
+              <LanguageToggle />
               <Link to="/projects">Projects</Link>
               <Link className="sv-btn" to="/login">
                 Log in
@@ -241,6 +244,11 @@ export function AppShell() {
           </header>
         )}
         <main id="main" className="sv-main" inert={panel !== null}>
+          {role && (
+            <div className="sv-langbar">
+              <LanguageToggle />
+            </div>
+          )}
           <Outlet />
         </main>
         {role && (
