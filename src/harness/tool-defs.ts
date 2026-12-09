@@ -43,8 +43,17 @@ export const TOOL_DEFS: ToolDef[] = [
       status: str('Project status. Default recruiting.', {
         enum: ['recruiting', 'staffed', 'in progress', 'completed', 'any'],
       }),
+      dateFrom: str('Only projects with a shift on or after this date, YYYY-MM-DD.'),
+      dateTo: str('Only projects with a shift on or before this date, YYYY-MM-DD.'),
       limit: int('How many to return, at most 10.', 1, 10),
     }),
+    roles: ['volunteer', 'org'],
+  },
+  {
+    name: 'search_help',
+    description:
+      'Look up how SevaSetu works: applying, confirming, check-in, certificates and /verify, age and youth safety, women-only roles, privacy, what Saathi can and cannot do. Returns short chunks with ids like kb:apply; cite the id when you rely on one. Use it for any "how does / can I / is it allowed" question instead of guessing.',
+    parameters: obj({ query: str('The question or topic in plain words.') }, ['query']),
     roles: ['volunteer', 'org'],
   },
   {
