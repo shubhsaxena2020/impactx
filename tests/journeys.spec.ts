@@ -69,8 +69,10 @@ test('organisation project and team agents, invite, volunteer matching, check-in
 test('marketplace filters, application and organiser confirmation', async ({ page }) => {
   await login(page, 'Verified volunteer Aarav Sharma')
   await page.goto('/projects')
-  await page.getByRole('combobox', { name: 'District', exact: true }).selectOption('Lucknow')
-  await page.getByRole('combobox', { name: 'Cause', exact: true }).selectOption('Elderly care')
+  await page.getByRole('button', { name: 'District: All districts', exact: true }).click()
+  await page.getByRole('option', { name: 'Lucknow', exact: true }).click()
+  await page.getByRole('button', { name: 'Cause: All causes', exact: true }).click()
+  await page.getByRole('option', { name: 'Elderly care', exact: true }).click()
   await expect(page.locator('.project-card')).toHaveCount(1)
   await page.getByRole('link', { name: 'View project' }).click()
   await page.getByRole('button', { name: 'Apply for this shift' }).click()
