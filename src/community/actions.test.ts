@@ -1,6 +1,6 @@
 ﻿import { describe, it, expect } from 'vitest'
 import { freshState } from './seed'
-import { applyForShift, respondToInvite, confirmApplication } from './actions'
+import { applyForShift, respondToInvite, confirmApplication, declineApplication } from './actions'
 describe('volunteer applications and invitation decisions', () => {
   it('requires a verified safe volunteer and prevents duplicate applications', () => {
     const s = freshState()
@@ -28,5 +28,15 @@ describe('volunteer applications and invitation decisions', () => {
     const p = { ...structuredClone(s.projects[2]), id: 'collision' }
     s.projects.push(p)
     expect(() => applyForShift(s, p.id, 'volunteer-1', 'role-1', 'shift-1')).toThrow()
+  })
+  it('organisation can decline an application once, and the volunteer is told', () => {
+    const s = freshState()
+    applyForShift(s, 'project-3', 'volunteer-1', 'role-1', 'shift-1')
+    const id = s.assignments[0].id
+    declineApplication(s, id)
+    expect(s.assignments[0].status).toBe('declined')
+    expect(s.notices.at(-1)?.recipient).toBe('volunteer-1')
+    expect(() => declineApplication(s, id)).toThrow()
+    expect(() => confirmApplication(s, id)).toThrow()
   })
 })
