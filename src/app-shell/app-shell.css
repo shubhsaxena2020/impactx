@@ -1364,3 +1364,6 @@ body:has(.sv-light) {
 }
 /* Room below the last card so the floating voice button never hides it. */
 .sv-app[data-signed-in='true'] .sv-main { padding-bottom: 96px; }
+@media (max-width: 760px) {
+  .sv-app[data-signed-in='true'] .sv-main { padding-bottom: 156px; }
+}
