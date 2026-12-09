@@ -1,0 +1,146 @@
+/* 3D Uttar Pradesh map: sits directly on the section background, no card. */
+.ix-root .ix-map-free {
+  position: relative;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+.ix-root .ix-map-free .ix-map-top {
+  padding: 0 4px 6px;
+}
+.ix-root .ix-map-free .ix-district-select {
+  padding: 6px 4px 0;
+  justify-content: flex-start;
+  gap: 12px;
+}
+.ix-root .ix-map-free .ix-district-select select {
+  max-width: 60%;
+}
+
+.ix-map3d {
+  position: relative;
+  isolation: isolate;
+}
+/* soft logo-colour glow behind the slab so it floats on the section background */
+.ix-map3d::before {
+  content: '';
+  position: absolute;
+  inset: 8% 6% 14%;
+  z-index: -1;
+  background:
+    radial-gradient(52% 46% at 38% 48%, #6d4cff38, transparent 70%),
+    radial-gradient(48% 44% at 66% 56%, #2f86ff30, transparent 72%);
+  filter: blur(18px);
+  pointer-events: none;
+}
+.ix-map3d-canvas {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.22 / 1;
+  max-height: min(46vh, 440px);
+  margin: 0 auto;
+  touch-action: pan-y;
+}
+.ix-map3d-gl {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  touch-action: pan-y;
+}
+.ix-map3d-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  padding: 7px 12px 8px;
+  border-radius: 10px;
+  background: linear-gradient(150deg, #1b1f55f2, #12285ff2);
+  border: 1px solid #8aa8ff66;
+  box-shadow:
+    0 10px 28px #04082d99,
+    0 0 0 1px #ffffff12 inset;
+  color: #fff;
+  white-space: nowrap;
+  line-height: 1.2;
+  will-change: transform;
+  transition: opacity 0.18s;
+  animation: ix-map3d-pop 0.28s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+.ix-map3d-label::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 9px;
+  height: 9px;
+  margin-left: -5px;
+  background: #12285f;
+  border-right: 1px solid #8aa8ff66;
+  border-bottom: 1px solid #8aa8ff66;
+  transform: rotate(45deg);
+}
+.ix-map3d-label strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ix-map3d-label span {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: #b9d4ff;
+}
+.ix-map3d-sel {
+  background: linear-gradient(150deg, #5b3bd6f5, #2b4fc9f5);
+  border-color: #d3c4ffaa;
+}
+.ix-map3d-sel::after {
+  background: #3f45cf;
+  border-color: #d3c4ffaa;
+}
+.ix-map3d-sel span {
+  color: #e9e1ff;
+}
+.ix-map3d-hover {
+  z-index: 3;
+}
+.ix-map3d-hint {
+  margin: 4px 0 0;
+  padding: 0 4px;
+  color: #e0ede5;
+  font-size: 17px;
+  min-height: 2.6em;
+}
+.ix-map3d-hint span {
+  display: block;
+  color: #b8cbd0;
+  font-size: 12px;
+  margin-top: 3px;
+}
+@keyframes ix-map3d-pop {
+  from {
+    scale: 0.85;
+  }
+  to {
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ix-map3d-label {
+    animation: none;
+    transition: none;
+  }
+}
+@media (max-width: 720px) {
+  .ix-map3d-canvas {
+    aspect-ratio: 1.1 / 1;
+    max-height: 56vh;
+  }
+  .ix-map3d-hint {
+    font-size: 15px;
+  }
+}
