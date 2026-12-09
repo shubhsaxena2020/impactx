@@ -197,7 +197,7 @@ export interface Notice {
   href: string
 }
 export interface CommunityState {
-  version: 3
+  version: 4
   account: AccountRole | null
   projects: Project[]
   volunteers: Volunteer[]

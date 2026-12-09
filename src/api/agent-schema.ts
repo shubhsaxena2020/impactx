@@ -82,7 +82,7 @@ export const projectSchema = z.object({
 const volunteerSchema = z.object({
   id: short,
   name: short,
-  age: z.number().int().min(16).max(29),
+  age: z.number().int().min(16).max(60),
   gender: z.enum(['woman', 'man', 'other']),
   district: short,
   locality: short,
@@ -110,8 +110,8 @@ const assignmentSchema = z.object({
 })
 export const contextSchema = z
   .object({
-    projects: z.array(projectSchema).max(50).optional(),
-    volunteers: z.array(volunteerSchema).max(80).optional(),
+    projects: z.array(projectSchema).max(200).optional(),
+    volunteers: z.array(volunteerSchema).max(400).optional(),
     assignments: z.array(assignmentSchema).max(500).optional(),
     project: projectSchema.optional(),
     profile: volunteerSchema.optional(),

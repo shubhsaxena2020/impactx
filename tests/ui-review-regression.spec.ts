@@ -27,7 +27,7 @@ for (const width of [1440, 375]) {
     expect(await seriousIssues(page)).toEqual([])
     await page.goto('/login')
     await page.getByRole('button', { name: 'Verified volunteer Aarav Sharma', exact: true }).click()
-    await page.getByRole('button', { name: /Save Safer UPI/ }).first().click()
+    await page.getByRole('button', { name: /^Save / }).first().click()
     await expect(toast).toBeVisible()
     await expect(toast).toHaveCSS('color', 'rgb(0, 107, 45)')
     if (width === 375) {
