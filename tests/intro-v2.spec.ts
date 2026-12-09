@@ -6,7 +6,7 @@ test('district boundaries, empty districts, project pins and page anchors are us
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
-  await expect(page.locator('.ix-district')).toHaveCount(75)
+  await expect(page.locator('.ix-district-select select option')).toHaveCount(75)
   const missing = await page
     .locator('.ix-root a[href^="#"]')
     .evaluateAll((links) =>
@@ -17,8 +17,7 @@ test('district boundaries, empty districts, project pins and page anchors are us
   expect(missing).toEqual([])
   await page.locator('.ix-district-select select').selectOption('Saharanpur')
   await expect(page.locator('.ix-project-list')).toContainText('No seeded project in Saharanpur')
-  await page.getByRole('button', { name: 'Show projects in Varanasi' }).focus()
-  await page.keyboard.press('Enter')
+  await page.locator('.ix-district-select select').selectOption('Varanasi')
   await expect(page.locator('.ix-project-list-head')).toContainText('Varanasi')
   await expect(page.locator('.ix-project-list .ix-project-card')).not.toHaveCount(0)
   await page.locator('.ix-project-list .ix-project-card').first().click()

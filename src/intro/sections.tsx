@@ -20,7 +20,7 @@ import {
 } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { freshState, organisations, projects, volunteers } from '../community/seed'
-import DistrictMap from './DistrictMap'
+import UpMap3D from './UpMap3D'
 import { districts, districtPoints } from './upMap'
 import StepPreview from './StepPreview'
 const AgentConsole = lazy(() => import('./AgentConsole'))
@@ -154,14 +154,14 @@ export function ProjectsSection() {
           </Link>
         </div>
         <div className="ix-project-layout">
-          <div className="ix-map-panel">
+          <div className="ix-map-free">
             <div className="ix-map-top">
               <span className="ix-label">UTTAR PRADESH · DEMO PROJECTS</span>
               <span className="ix-status">
                 <i /> {upProjects.length} projects
               </span>
             </div>
-            <DistrictMap
+            <UpMap3D
               selected={selected}
               onSelect={(district) => {
                 setSelected(district)
