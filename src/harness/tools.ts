@@ -14,6 +14,7 @@ import { CAUSES, LANGUAGES, SKILLS } from '../community/seed'
 import { UP_DISTRICTS } from '../onboarding/data'
 import { volunteerIndex } from '../community/active'
 import { ORG_ID } from '../app-shell/ext'
+import { searchKnowledge, searchProjects, searchVolunteers } from './retrieval'
 import type { Cause, CommunityState, Project, Volunteer } from '../community/types'
 
 export type HarnessRole = 'volunteer' | 'org'
@@ -56,8 +57,17 @@ export const TOOL_DEFS: ToolDef[] = [
       status: str('Project status. Default recruiting.', {
         enum: ['recruiting', 'staffed', 'in progress', 'completed', 'any'],
       }),
+      dateFrom: str('Only projects with a shift on or after this date, YYYY-MM-DD.'),
+      dateTo: str('Only projects with a shift on or before this date, YYYY-MM-DD.'),
       limit: int('How many to return, at most 10.', 1, 10),
     }),
+    roles: ['volunteer', 'org'],
+  },
+  {
+    name: 'search_help',
+    description:
+      'Look up how SevaSetu works: applying, confirming, check-in, certificates and /verify, age and youth safety, women-only roles, privacy, what Saathi can and cannot do. Returns short chunks with ids like kb:apply; cite the id when you rely on one. Use it for any "how does / can I / is it allowed" question instead of guessing.',
+    parameters: obj({ query: str('The question or topic in plain words.') }, ['query']),
     roles: ['volunteer', 'org'],
   },
   {
@@ -248,7 +258,7 @@ export class ToolError extends Error {}
 const words = (s: string): string[] => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []
 const STOP = new Set(['a', 'an', 'the', 'and', 'or', 'for', 'in', 'on', 'at', 'to', 'of', 'with', 'near', 'me', 'my', 'some', 'any', 'project', 'projects', 'volunteer', 'volunteering', 'find', 'show'])
 
-/** Lexical retrieval: field-weighted term overlap. No embedding model, no network. */
+/** The earlier naive ranker, no longer used by the tools; kept as the baseline in retrieval.test.ts. */
 export function rankProjects(projects: Project[], state: CommunityState, query: string) {
   const terms = words(query).filter((w) => !STOP.has(w))
   if (!terms.length) return projects.map((p) => ({ p, score: 0 }))
@@ -347,19 +357,23 @@ export function runTool(name: string, args: Json, ctx: ToolCtx): unknown {
   const s = ctx.state
   switch (name) {
     case 'search_projects': {
-      const status = (args.status as string) || 'recruiting'
-      const pool = s.projects.filter(
-        (p) =>
-          p.status !== 'draft' &&
-          (status === 'any' || p.status === status) &&
-          (!args.district || p.district.toLowerCase() === String(args.district).toLowerCase()) &&
-          (!args.cause || p.cause === args.cause) &&
-          (!args.mode || p.mode === args.mode) &&
-          (!args.skill || p.roles.some((r) => r.skills.includes(String(args.skill)))),
-      )
-      const ranked = rankProjects(pool, s, String(args.query ?? ''))
+      const ranked = searchProjects(s, String(args.query ?? ''), {
+        district: args.district as string | undefined,
+        cause: args.cause as string | undefined,
+        mode: args.mode as string | undefined,
+        skill: args.skill as string | undefined,
+        status: (args.status as string) || 'recruiting',
+        dateFrom: typeof args.dateFrom === 'string' ? args.dateFrom : undefined,
+        dateTo: typeof args.dateTo === 'string' ? args.dateTo : undefined,
+      })
       const limit = Math.min(10, Number(args.limit) || 6)
-      return { total: ranked.length, results: ranked.slice(0, limit).map((x) => brief(s, x.p)) }
+      return { total: ranked.length, results: ranked.slice(0, limit).map((x) => brief(s, x.item)) }
+    }
+    case 'search_help': {
+      const hits = searchKnowledge(String(args.query ?? ''), 3)
+      return hits.length
+        ? { results: hits.map((h) => ({ id: h.item.id, title: h.item.title, text: h.item.text })) }
+        : { results: [], note: 'Nothing in the help notes matches that.' }
     }
     case 'get_project': {
       const p = project(s, args.projectId)
@@ -447,23 +461,13 @@ export function runTool(name: string, args: Json, ctx: ToolCtx): unknown {
       }
     }
     case 'search_volunteers': {
-      const terms = words(String(args.query ?? '')).filter((w) => !STOP.has(w))
-      const rows = s.volunteers
-        .filter(
-          (v) =>
-            v.profileLive !== false &&
-            (!args.district || v.district.toLowerCase() === String(args.district).toLowerCase()) &&
-            (!args.skill || v.skills.includes(String(args.skill))) &&
-            (!args.language || v.languages.includes(String(args.language))),
-        )
-        .map((v) => {
-          const text = words(`${v.name} ${v.skills.join(' ')} ${v.causes.join(' ')} ${v.district} ${v.locality} ${v.languages.join(' ')}`)
-          return { v, score: terms.filter((t) => text.includes(t)).length }
-        })
-        .filter((x) => !terms.length || x.score > 0)
-        .sort((a, b) => b.score - a.score || b.v.confirmedHours - a.v.confirmedHours)
+      const rows = searchVolunteers(s.volunteers, String(args.query ?? ''), {
+        district: args.district as string | undefined,
+        skill: args.skill as string | undefined,
+        language: args.language as string | undefined,
+      })
       const limit = Math.min(10, Number(args.limit) || 6)
-      return { total: rows.length, results: rows.slice(0, limit).map((x) => person(x.v)) }
+      return { total: rows.length, results: rows.slice(0, limit).map((x) => person(x.item)) }
     }
     case 'suggest_team': {
       const p = project(s, args.projectId, true)

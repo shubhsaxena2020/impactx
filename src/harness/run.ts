@@ -170,6 +170,12 @@ export function fallbackReply(turn: Turn, ctx: RunCtx): string {
     return data.matches.length
       ? `Top matches from the match engine:\n${(data.matches as Record<string, unknown>[]).map((m) => `- ${link(m.projectId, m.title)}: ${m.score}/100, ${m.distanceKm} km`).join('\n')}`
       : 'The match engine found no recruiting project you are eligible for right now.'
+  if (Array.isArray(data.results) && data.results.length && String((data.results[0] as { id?: unknown }).id).startsWith('kb:'))
+    return (data.results as Record<string, unknown>[])
+      .slice(0, 2)
+      .map((c) => `${c.title}: ${c.text} (${c.id})`)
+      .join('
+')
   if (Array.isArray(data.results) && data.results.length && 'title' in (data.results[0] as object))
     return `Found ${data.total} projects:\n${(data.results as Record<string, unknown>[]).map((p) => `- ${link(p.id, p.title)}, ${p.district}, ${p.cause}`).join('\n')}`
   if (Array.isArray(data.results))
