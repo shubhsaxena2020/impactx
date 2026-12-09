@@ -278,7 +278,7 @@ export function ProjectDetail() {
           <h3>Roles and shifts</h3>
           {p.roles.map((r) => (
             <p key={r.id}>
-              {r.name} · {r.count} places per shift · {r.skills.join(', ')} ·{' '}
+              {r.name} · {r.count} {r.count === 1 ? 'place' : 'places'} per shift · {r.skills.join(', ')} ·{' '}
               {r.languages.join(' / ')} · age {r.minimumAge}+ {r.womenOnly ? '· Women only' : ''}
             </p>
           ))}

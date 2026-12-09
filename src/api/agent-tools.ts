@@ -106,7 +106,11 @@ export const womenOnlyMarked = (text: string) =>
   )
 export const youthSafeMarked = (text: string) => /youth.?safe|युवा.?सुरक्षित/i.test(text)
 
-const WEEKEND = ['2026-12-13', '2026-12-20', '2026-12-27']
+// "Sunday" or "weekend" means every Sunday in the demo window, not only the first three, so projects
+// posted for January still match a volunteer who says she is free on Sundays.
+const WEEKEND = Array.from({ length: 12 }, (_, i) =>
+  new Date(Date.UTC(2026, 11, 13 + 7 * i)).toISOString().slice(0, 10),
+)
 export function extractProfile(source: string): Partial<Volunteer> {
   const text = asciiDigits(source)
   const f = extractFields(text)
