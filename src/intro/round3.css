@@ -1,18 +1,19 @@
 /* Round 3: AI Kaushal neon tiles, calmer backgrounds, one-screen sections, pointer motion. */
 .ix-root {
-  --ix-neon: linear-gradient(120deg, #fc034d 0%, #b426ff 45%, #4c86f6 80%, #1576fc 100%);
-  --ix-tile: linear-gradient(150deg, #4a0a2c 0%, #33104f 52%, #191c52 100%);
-  --ix-tile-text: #f6efff;
-  --ix-tile-muted: #e2d3ff;
-  --ix-tile-label: #ff8fc4;
+  --ix-neon: var(--brand-edge);
+  --ix-tile: var(--brand-tile);
+  --ix-tile-text: var(--brand-white);
+  --ix-tile-muted: var(--brand-ice);
+  --ix-tile-label: var(--brand-sky-300);
+  --ix-sea: var(--brand-sky-300);
 }
 
 /* ---- less texture: content sections sit on a deep, nearly solid backdrop ---- */
 .ix-root .ix-section {
   background:
-    radial-gradient(70% 60% at 88% 18%, #b426ff1f, transparent 70%),
-    radial-gradient(60% 50% at 6% 92%, #fc034d14, transparent 70%),
-    linear-gradient(90deg, #08071af2, #08071ae0 60%, #08071ac8);
+    radial-gradient(70% 60% at 88% 18%, #1336e124, transparent 70%),
+    radial-gradient(60% 50% at 6% 92%, #983dca14, transparent 70%),
+    linear-gradient(90deg, #070b1ff2, #070b1fe0 60%, #070b1fc8);
   border-top: 1px solid #ffffff12;
 }
 
@@ -62,11 +63,8 @@
   background-size:
     100% 100%,
     220% 220%;
-  box-shadow:
-    0 18px 50px -24px #fc034d73,
-    0 10px 40px -28px #4c86f6a6;
+  box-shadow: 0 18px 44px -26px #02051a;
   backdrop-filter: none;
-  animation: ix-border-flow 9s linear infinite;
 }
 .ix-root
   :is(
@@ -102,7 +100,7 @@
 .ix-root .ix-trust-grid article svg,
 .ix-root .ix-board-check,
 .ix-root .ix-agent-principle svg {
-  color: #ff8fc4;
+  color: var(--brand-sky-300);
 }
 @keyframes ix-border-flow {
   0% {
@@ -145,8 +143,8 @@
     transform 0.08s linear,
     box-shadow 0.35s;
   box-shadow:
-    0 26px 70px -22px #fc034da6,
-    0 14px 50px -24px #b426ffb3;
+    0 26px 60px -26px #02051a,
+    0 0 0 1px #47a9f133;
 }
 .ix-root .is-hot::after {
   content: '';
@@ -156,7 +154,7 @@
   pointer-events: none;
   background: radial-gradient(
     360px circle at var(--mx, 50%) var(--my, 50%),
-    #ff5fae30,
+    #47a9f126,
     transparent 60%
   );
 }
@@ -168,11 +166,10 @@
 }
 .ix-root .ix-btn.ix-primary {
   background: var(--ix-neon);
-  background-size: 200% 200%;
+  background: var(--brand-accent);
   border-color: transparent;
   color: #fff;
-  animation: ix-border-flow 6s linear infinite;
-  box-shadow: 0 12px 34px -14px #fc034da6;
+  box-shadow: 0 12px 30px -16px #1336e1;
 }
 
 /* Cursor glow */
@@ -188,7 +185,7 @@
   z-index: 3;
   opacity: 0;
   transition: opacity 0.4s;
-  background: radial-gradient(circle, #fc034d2e 0%, #b426ff1f 35%, transparent 68%);
+  background: radial-gradient(circle, #47a9f11f 0%, #1336e114 35%, transparent 68%);
   mix-blend-mode: screen;
 }
 
@@ -211,7 +208,7 @@
   color: #fff;
 }
 .ix-root .ix-person-outcome {
-  color: #ffd3ea;
+  color: var(--brand-lilac);
   font-weight: 500;
   border-top: 1px solid #ffffff1f;
   padding-top: 14px;
@@ -222,10 +219,6 @@
   max-height: 46vh;
   width: auto;
   margin: 0 auto;
-}
-.ix-root .ix-console {
-  max-height: 64vh;
-  overflow: auto;
 }
 .ix-root .ix-track-step {
   padding: 18px;
@@ -250,24 +243,6 @@
   color: #fff;
 }
 
-/* Bridge labels in the same neon language. */
-.ix-root .ix-bridge-label > span {
-  background: linear-gradient(150deg, #4a0a2cf0, #33104ff0);
-  border: 1px solid #ff8fc480;
-  box-shadow: 0 10px 30px -14px #fc034d99;
-  color: #fff;
-}
-.ix-root .ix-bridge-label > i {
-  background: #ff5fae;
-  border-color: #fff;
-  box-shadow:
-    0 0 0 5px #fc034d40,
-    0 0 18px #fc034d;
-}
-.ix-root .ix-bridge-label line {
-  stroke: #ff8fc4;
-}
-
 @media (max-width: 760px) {
   .ix-root .ix-section {
     min-height: 0;
@@ -289,13 +264,13 @@
 .ix-root .ix-role-tabs button {
   background: #ffffff0a;
   border: 1px solid #ffffff26;
-  color: #f1e8ff;
+  color: var(--brand-ice);
 }
 .ix-root .ix-role-tabs button[aria-selected='true'] {
-  background: var(--ix-neon);
+  background: var(--brand-accent);
   border-color: transparent;
   color: #fff;
-  box-shadow: 0 10px 30px -14px #fc034dbf;
+  box-shadow: 0 10px 28px -16px #1336e1;
 }
 .ix-root .ix-step-visual,
 .ix-root .ix-step-visual > * {
@@ -306,9 +281,6 @@
 /* Tighter fits for the denser sections. */
 .ix-root .ix-district-map > svg {
   max-height: 34vh;
-}
-.ix-root .ix-console {
-  max-height: 50vh;
 }
 .ix-root .ix-step-visual {
   height: auto;
@@ -349,4 +321,93 @@
 }
 .ix-root .ix-how .ix-track-step > p {
   margin: 0;
+}
+
+/* ---- FAQ: separate, roomy question cards ---- */
+.ix-root .ix-faq-layout {
+  grid-template-columns: minmax(240px, 0.7fr) minmax(0, 1.3fr);
+  gap: clamp(48px, 7vw, 112px);
+  align-items: start;
+}
+.ix-root .ix-faq-layout > .ix-section-head {
+  position: sticky;
+  top: 120px;
+  max-width: 400px;
+}
+.ix-root .ix-faq-list {
+  display: grid;
+  gap: 14px;
+  max-width: 760px;
+}
+.ix-root .ix-faq-list details {
+  border-top: 1.5px solid transparent;
+  border-bottom: 1.5px solid transparent;
+  border-radius: 16px;
+  interpolate-size: allow-keywords;
+}
+.ix-root .ix-faq-list details:last-child {
+  border-bottom: 1.5px solid transparent;
+}
+.ix-root .ix-faq-list summary {
+  padding: 22px 28px;
+  gap: 24px;
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--brand-white);
+  border-radius: 16px;
+}
+.ix-root .ix-faq-list summary > span {
+  flex-shrink: 0;
+  color: var(--brand-sky);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ix-root .ix-faq-list details[open] summary {
+  padding-bottom: 10px;
+}
+.ix-root .ix-faq-list details[open] {
+  box-shadow:
+    0 22px 50px -28px #02051a,
+    0 0 0 1px #47a9f126;
+}
+.ix-root .ix-faq-list p {
+  padding: 0 28px 26px;
+  max-width: 64ch;
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--brand-ice);
+}
+.ix-root .ix-faq-list details::details-content {
+  height: 0;
+  opacity: 0;
+  overflow: clip;
+  transition:
+    height 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.3s ease,
+    content-visibility 0.4s allow-discrete;
+}
+.ix-root .ix-faq-list details[open]::details-content {
+  height: auto;
+  opacity: 1;
+}
+@media (max-width: 900px) {
+  .ix-root .ix-faq-layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .ix-root .ix-faq-layout > .ix-section-head {
+    position: static;
+  }
+  .ix-root .ix-faq-list summary {
+    padding: 18px 20px;
+    font-size: 16px;
+  }
+  .ix-root .ix-faq-list p {
+    padding: 0 20px 22px;
+    font-size: 16px;
+  }
+}
+
+.ix-root .ix-tool-check {
+  background: var(--brand-navy-700);
+  color: var(--brand-sky-300);
 }

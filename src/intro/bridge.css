@@ -5,139 +5,175 @@
 .ix-bridge-stage {
   position: relative;
   height: calc(100svh - 76px);
-  min-height: 700px;
-  background: linear-gradient(90deg, #07111bf2, #07111ba8 28%, #07111b12 65%);
+  min-height: 0;
+  overflow: hidden;
+  background: linear-gradient(90deg, #070b1ff5, #070b1fb0 30%, #070b1f14 66%);
 }
 .ix-bridge-content {
   height: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 40px 0;
+  justify-content: flex-start;
+  gap: clamp(12px, 2.4vh, 26px);
+  padding: clamp(18px, 4vh, 52px) 0 clamp(14px, 3vh, 36px);
 }
-.ix-bridge-heading {
-  max-width: 390px;
+.ix-bridge-heading,
+.ix-bridge-narrative {
+  width: min(430px, 100%);
 }
 .ix-bridge-heading h2 {
-  margin: 16px 0 20px;
-  font-size: 58px;
+  margin: clamp(8px, 1.6vh, 16px) 0 clamp(8px, 1.6vh, 18px);
+  font-size: clamp(36px, 6.4vh, 58px);
 }
 .ix-bridge-heading p {
-  font-size: 17px;
-  color: #c9d5df;
-  line-height: 1.8;
+  font-size: clamp(14px, 2.1vh, 17px);
+  color: var(--brand-ice);
+  line-height: 1.6;
 }
 .ix-bridge-cue {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 22px;
-  color: #bdd1d6;
+  margin-top: clamp(8px, 1.6vh, 18px);
+  color: var(--brand-sky-300);
   font-size: 12px;
 }
-.ix-bridge-narrative {
-  max-width: 390px;
+.ix-bridge-chapter {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: clamp(6px, 1.2vh, 12px);
 }
-.ix-bridge-narrative > h3 {
-  margin: 10px 0 20px;
-  font-size: 23px;
+.ix-bridge-chapter .ix-label {
+  white-space: nowrap;
+}
+.ix-bridge-chapter h3 {
+  margin: 0;
+  font-size: clamp(16px, 2.5vh, 21px);
+}
+.ix-bridge-mappings {
+  display: grid;
+  gap: 2px;
 }
 .ix-bridge-mappings article {
-  display: none;
-  border-top: 1px solid #ffffff30;
-  padding: 14px 0;
+  position: relative;
+  border-radius: 10px;
+  padding: clamp(6px, 1.1vh, 10px) 14px;
+  border: 1px solid transparent;
+  transform-origin: 0 50%;
+  transition:
+    opacity 0.5s ease,
+    background-color 0.5s ease,
+    border-color 0.5s ease,
+    transform 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.ix-bridge-mappings article[data-state='off'] {
+  opacity: 0.4;
+  transform: scale(0.97);
 }
 .ix-bridge-mappings article[data-current='true'] {
-  display: block;
+  opacity: 1;
+  background: linear-gradient(100deg, #1336e133, #983dca1f);
+  border-color: #47a9f155;
+  box-shadow: inset 3px 0 0 var(--brand-sky);
+  animation: ix-bridge-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+@keyframes ix-bridge-pop {
+  0% {
+    opacity: 0.4;
+    transform: translateY(10px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.ix-bridge-item-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
 }
 .ix-bridge-mappings h4 {
-  font-size: 20px;
+  margin: 0;
+  font-size: clamp(15px, 2.3vh, 19px);
   font-weight: 500;
-  margin: 5px 0 6px;
+  line-height: 1.35;
 }
-.ix-bridge-mappings p,
+.ix-bridge-mappings .ix-label {
+  white-space: nowrap;
+  color: var(--brand-sky-300);
+}
+.ix-bridge-item-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.5s ease;
+}
+.ix-bridge-item-body > p {
+  overflow: hidden;
+  min-height: 0;
+  font-size: clamp(13px, 1.9vh, 16px);
+  line-height: 1.55;
+  color: var(--brand-ice);
+  opacity: 0;
+  transition: opacity 0.4s ease 0.1s;
+}
+.ix-bridge-mappings article[data-current='true'] .ix-bridge-item-body {
+  grid-template-rows: 1fr;
+}
+.ix-bridge-mappings article[data-current='true'] .ix-bridge-item-body > p {
+  opacity: 1;
+  padding-top: 4px;
+}
 .ix-bridge-together {
-  font-size: 17px;
-  color: #d3dfe6;
-  line-height: 1.7;
+  margin-top: 10px;
+  font-size: clamp(13px, 1.9vh, 16px);
+  color: var(--brand-ice);
+  line-height: 1.55;
 }
 .ix-bridge-steps {
   display: flex;
   gap: 7px;
-  margin-top: 20px;
+  margin-top: clamp(10px, 1.8vh, 18px);
 }
 .ix-bridge-steps i {
   width: 34px;
-  height: 2px;
-  background: #526c7a;
+  height: 3px;
+  border-radius: 2px;
+  background: #3a4a8a;
+  transition: background-color 0.4s;
 }
 .ix-bridge-steps i[data-active='true'] {
-  background: #c6e2da;
+  background: var(--brand-sky);
 }
-.ix-bridge-labels {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-.ix-bridge-label {
-  position: absolute;
-  top: 0;
-  left: 0;
-  opacity: 0;
-  display: flex;
-  align-items: center;
-  font-size: 12px;
-  line-height: 1.5;
-  white-space: nowrap;
-}
-.ix-bridge-label > i {
-  width: 7px;
-  height: 7px;
-  border: 1px solid #ddede6;
-  border-radius: 50%;
-  background: #8fc9b8;
-  box-shadow: 0 0 0 5px #07111b60;
-}
-.ix-bridge-label > span {
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: block;
-  background: #07111bdb;
-  border: 1px solid #819a9c66;
-  border-radius: 5px;
-  padding: 8px 12px;
-  margin-left: 0;
-}
-.ix-bridge-label > svg {
-  position: absolute;
-  top: 0;
-  left: 0;
-  overflow: visible;
-}
-.ix-bridge-label line {
-  stroke: #a7c8bd;
-  stroke-width: 1;
-}
-.ix-bridge-label > span::before {
-  content: none;
-  position: absolute;
-  left: 7px;
-  top: 50%;
-  width: 23px;
-  height: 1px;
-  background: #a7c8bd;
-}
-.ix-bridge-label b {
-  display: block;
-  font-weight: 500;
-  color: #c6dfd7;
+/* Laptop-height screens: keep the whole left column inside the pinned viewport. */
+@media (max-height: 940px) and (min-width: 768px) {
+  .ix-bridge-heading p,
+  .ix-bridge-cue {
+    display: none;
+  }
+  .ix-bridge-content {
+    padding: 16px 0 14px;
+    gap: 12px;
+  }
+  .ix-bridge-heading h2 {
+    font-size: clamp(34px, 5.2vh, 48px);
+    margin: 6px 0 0;
+  }
+  .ix-bridge-chapter {
+    margin: 8px 0 4px;
+  }
+  .ix-bridge-mappings article {
+    padding: 5px 14px;
+  }
+  .ix-bridge-steps {
+    margin-top: 8px;
+  }
 }
 .ix-static-story .ix-bridge-stage {
   height: auto;
-  min-height: 0;
-  background: #07111be0;
+  overflow: visible;
+  background: #070b1fe0;
 }
 .ix-static-story .ix-bridge-content {
   display: grid;
@@ -145,28 +181,47 @@
   gap: 60px;
   padding: 80px 0;
 }
+.ix-static-story .ix-bridge-heading,
 .ix-static-story .ix-bridge-narrative {
-  max-width: none;
+  width: auto;
+}
+.ix-static-story .ix-bridge-chapter {
+  display: none;
 }
 .ix-static-story .ix-bridge-mappings {
-  display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px 30px;
 }
 .ix-static-story .ix-bridge-mappings article {
-  display: block;
+  border-top: 1px solid #ffffff30;
+  border-radius: 0;
+  padding: 14px 0;
+}
+.ix-static-story .ix-bridge-item-body {
+  grid-template-rows: 1fr;
+}
+.ix-static-story .ix-bridge-item-body > p {
+  opacity: 1;
+  padding-top: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ix-bridge-mappings article,
+  .ix-bridge-item-body,
+  .ix-bridge-item-body > p {
+    transition: none;
+  }
 }
 @media (max-width: 767px) {
   .ix-bridge-stage {
-    height: calc(100svh - 76px);
-    min-height: 650px;
-    background: linear-gradient(0deg, #07111bf2, #07111b20 65%, #07111bde);
+    background: linear-gradient(0deg, #070b1ff5, #070b1f20 65%, #070b1fde);
   }
   .ix-bridge-content {
-    padding: 25px 0;
+    justify-content: space-between;
+    padding: 22px 0 18px;
   }
-  .ix-bridge-heading {
-    max-width: 100%;
+  .ix-bridge-heading,
+  .ix-bridge-narrative {
+    width: 100%;
   }
   .ix-bridge-heading h2 {
     font-size: 34px;
@@ -183,47 +238,26 @@
     margin-top: 12px;
   }
   .ix-bridge-narrative {
-    max-width: 100%;
-    padding: 12px 15px;
-    background: #07111beb;
+    padding: 12px 12px 14px;
+    background: #070b1feb;
     border: 1px solid #ffffff25;
-    border-radius: 8px;
+    border-radius: 12px;
   }
-  .ix-bridge-narrative > h3 {
-    font-size: 18px;
-    margin: 6px 0;
+  .ix-bridge-chapter h3 {
+    font-size: 16px;
   }
-  .ix-bridge-mappings {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
-  }
-  .ix-bridge-mappings article {
-    padding: 8px 0 0;
+  .ix-bridge-mappings article:is([data-state='off'], [data-state='all']) {
+    display: none;
   }
   .ix-bridge-mappings h4 {
     font-size: 16px;
   }
-  .ix-bridge-mappings p,
+  .ix-bridge-item-body > p,
   .ix-bridge-together {
     font-size: 13px;
-    line-height: 1.7;
   }
   .ix-bridge-steps {
-    margin-top: 12px;
-  }
-  .ix-bridge-label {
-    font-size: 12px;
-  }
-  .ix-bridge-label > span {
-    padding: 5px 7px;
-    margin-left: 8px;
-  }
-  .ix-bridge-label > span::before {
-    width: 8px;
-  }
-  .ix-bridge-label b {
-    display: none;
+    margin-top: 10px;
   }
   .ix-static-story .ix-bridge-content {
     display: block;
@@ -238,7 +272,8 @@
   .ix-static-story .ix-bridge-mappings {
     grid-template-columns: 1fr;
   }
-  .ix-static-story .ix-bridge-mappings p {
+
+  .ix-static-story .ix-bridge-item-body > p {
     font-size: 16px;
   }
 }

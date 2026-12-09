@@ -21,6 +21,9 @@ import {
 } from './sections'
 import type { OceanSpanHandle } from './oceanSpan'
 import { installIntroMotion } from './motion'
+import { installSmoothScroll } from './smoothScroll'
+import 'lenis/dist/lenis.css'
+import './palette.css'
 import './intro.css'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -50,6 +53,10 @@ export default function IntroPage() {
   useEffect(() => {
     if (!root.current) return
     return installIntroMotion(root.current, reduced)
+  }, [reduced])
+  useEffect(() => {
+    if (!root.current || reduced) return
+    return installSmoothScroll(root.current)
   }, [reduced])
   useEffect(() => {
     const prev = document.title

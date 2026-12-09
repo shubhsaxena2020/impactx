@@ -6,11 +6,11 @@ import type { OceanSpanHandle } from './oceanSpan'
 import { AGENTS, PIN_STORIES, pinReveal, smooth } from './timeline'
 
 const AGENT_COL: Record<string, string> = {
-  match: '#fc034d',
-  project: '#4c86f6',
-  team: '#b426ff',
-  help: '#ff5a8a',
-  impact: '#48a8f1',
+  match: '#c79cea',
+  project: '#47a9f1',
+  team: '#983dca',
+  help: '#8cc9f6',
+  impact: '#d4eafc',
 }
 
 /** Cards and chips anchored to 3D objects: positions are projected from the scene every frame. */

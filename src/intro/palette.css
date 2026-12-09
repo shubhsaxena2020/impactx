@@ -1,0 +1,26 @@
+/*
+ * SevaSetu brand palette, sampled from the logo (public/logo-icon.png).
+ * One place to change colours; the intro uses these, and a site-wide pass can reuse them.
+ */
+:root {
+  /* Logo colours */
+  --brand-blue: #1336e1;
+  --brand-purple: #983dca;
+  --brand-sky: #47a9f1;
+  --brand-white: #ffffff;
+  /* Tints for text and highlights on navy (all >= 4.5:1 on --brand-navy-800) */
+  --brand-ice: #d4eafc;
+  --brand-sky-300: #8cc9f6;
+  --brand-lilac: #d6b8f0;
+  --brand-lilac-300: #c79cea;
+  /* Navy surfaces */
+  --brand-navy-950: #070b1f;
+  --brand-navy-900: #0a1030;
+  --brand-navy-800: #0f1745;
+  --brand-navy-700: #18235c;
+  --brand-line: #2b3a80;
+  /* Composed */
+  --brand-edge: linear-gradient(125deg, #983dca99 0%, #1336e1cc 52%, #47a9f199 100%);
+  --brand-tile: linear-gradient(155deg, #101a4d 0%, #0d1540 60%, #0b1236 100%);
+  --brand-accent: linear-gradient(120deg, #983dca 0%, #1336e1 100%);
+}

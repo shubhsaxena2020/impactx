@@ -141,7 +141,7 @@
   z-index: 51;
   inset: 0 0 auto;
   height: 2px;
-  background: linear-gradient(90deg, #fc034d, #b426ff, #4c86f6, #1576fc);
+  background: linear-gradient(90deg, var(--brand-purple), var(--brand-blue), var(--brand-sky));
   transform: scaleX(0);
   transform-origin: left;
 }
@@ -228,7 +228,7 @@
   line-height: 1.07;
 }
 .ix-gradient {
-  background: linear-gradient(100deg, #ff6c99 0%, #cc8df5 48%, #8dbafa 100%);
+  background: linear-gradient(100deg, var(--brand-lilac-300) 0%, var(--brand-sky-300) 55%, var(--brand-ice) 100%);
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
