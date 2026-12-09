@@ -171,9 +171,19 @@ const text = {
 } as const satisfies Record<string, Texts>
 export type TextKey = keyof typeof text
 export const say = (key: TextKey, lang: Lang) => text[key][lang]
+const HI_DEFAULTS: Record<string, string> = {
+  'cause Civic, because I could not tell the topic': 'विषय साफ़ नहीं था, इसलिए कारण: नागरिक सेवा (Civic)',
+  'dates 10 and 11 January 2027, 09:00 to 12:00 IST': 'तारीख़ें 10 और 11 जनवरी 2027, सुबह 9 से 12 बजे (IST)',
+  '3 volunteers per shift': 'हर शिफ़्ट में 3 स्वयंसेवक',
+  Hindi: 'भाषा: हिंदी',
+  'on-site at a public venue': 'किसी सार्वजनिक जगह पर, आमने-सामने',
+  'availability on the Sundays of 13, 20 and 27 December': '13, 20 और 27 दिसंबर के रविवार को उपलब्धता',
+}
+const hiDefault = (d: string) =>
+  HI_DEFAULTS[d] ?? d.replace(/^(.+) skill for the main role$/, 'मुख्य भूमिका के लिए $1 कौशल')
 export const defaultsLine = (lang: Lang, list: string[]) =>
   lang === 'hi'
-    ? `मैंने ये मान लिया: ${list.join('; ')}। बदलना हो तो बताइए।`
+    ? `मैंने ये मान लिया: ${list.map(hiDefault).join('; ')}। बदलना हो तो बताइए।`
     : lang === 'hinglish'
       ? `Maine yeh maan liya: ${list.join('; ')}. Badalna ho to batayein.`
       : `Defaults I used: ${list.join('; ')}. Tell me if any should change.`
