@@ -341,7 +341,7 @@ export function HarnessPane({
           ) : (
             <div className="agent-idle">
               <Wrench size={23} />
-              <p>Your next step starts with a message.</p>
+              <p>{pending ? 'Waiting for your Confirm or Cancel on the card.' : 'Your next step starts with a message.'}</p>
             </div>
           )}
           {saved.model && <p className="agent-model">model: {saved.model} via 9Router</p>}

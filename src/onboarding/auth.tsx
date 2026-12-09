@@ -330,7 +330,9 @@ function afterLogin(role: AccountRole, next: string, fallback: string) {
   return (role === 'org' && next.startsWith('/org/')) ||
     ((role === 'volunteer' || role === 'new') &&
       (next.startsWith('/volunteer/') || next.startsWith('/check-in/'))) ||
-    (role === 'community' && next === '/help')
+    (role === 'community' && next === '/help') ||
+    // Pages every signed-in role can open.
+    (role !== 'community' && (next === '/saathi' || next === '/projects' || /^\/projects\/[\w-]+$/.test(next)))
     ? next
     : fallback
 }
