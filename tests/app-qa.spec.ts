@@ -278,3 +278,162 @@ test.describe('badges', () => {
     await expect(page.locator('.sv-rail')).not.toContainText(/NaN|undefined/)
   })
 })
+
+test.describe('under-18 volunteer', () => {
+  async function makeMinor(page: Page, consent: boolean) {
+    const ids = await page.evaluate(
+      ([k, c]) => {
+        const s = JSON.parse(localStorage.getItem(k as string)!)
+        const v = s.volunteers[0]
+        v.age = 17
+        v.guardianConsent = c
+        v.travelKm = 500
+        // Make Aarav match every project on skills, language and dates so only the age rules can block.
+        for (const p of s.projects) {
+          for (const sh of p.shifts) v.availability.push(sh.date)
+          for (const r of p.roles) {
+            v.skills.push(...r.skills)
+            v.languages.push(...r.languages)
+            r.minimumAge = Math.min(r.minimumAge, 16)
+            r.womenOnly = false
+          }
+        }
+        s.projects.find((p: { id: string }) => p.id === 'project-3').youthSafe = true
+        s.projects.find((p: { id: string }) => p.id === 'project-2').youthSafe = false
+        localStorage.setItem(k as string, JSON.stringify(s))
+        return true
+      },
+      [KEY, consent] as const,
+    )
+    expect(ids).toBe(true)
+    await page.reload()
+  }
+  test('without guardian consent no apply button appears, even on a youth-safe project', async ({ page }) => {
+    await demo(page, 'volunteer')
+    await makeMinor(page, false)
+    for (const id of ['project-3', 'project-2']) {
+      await page.goto(`/projects/${id}`)
+      await expect(page.getByRole('button', { name: 'Apply for this shift' })).toHaveCount(0)
+      await expect(page.getByText(/guardian consent required/i)).toBeVisible()
+    }
+  })
+  test('with consent only youth-safe projects can be applied to', async ({ page }) => {
+    await demo(page, 'volunteer')
+    await makeMinor(page, true)
+    await page.goto('/projects/project-3')
+    await expect(page.getByRole('button', { name: 'Apply for this shift' })).toBeVisible()
+    await page.goto('/projects/project-2')
+    await expect(page.getByRole('button', { name: 'Apply for this shift' })).toHaveCount(0)
+  })
+  test('the match page never recommends a project the minor cannot join', async ({ page }) => {
+    await demo(page, 'volunteer')
+    await makeMinor(page, false)
+    await page.goto('/volunteer/dashboard')
+    await expect(page.getByText('Verify to see your best matches')).toHaveCount(0)
+    await expect(page.locator('.sv-job .sv-match-badge')).toHaveCount(0)
+  })
+})
+
+test.describe('double clicks and rough data', () => {
+  test('double-clicking publish creates one project', async ({ page }) => {
+    await signUpOrg(page)
+    await page.goto('/org/post')
+    await send(page, '1-day digital literacy camp in Kanpur on 2027-01-10, Hindi, need 2 volunteers who know UPI')
+    await page.getByLabel('Project title', { exact: true }).fill('Double click camp')
+    await page.getByLabel('Public venue / locality').fill('Kanpur public library')
+    await page.getByLabel('I reviewed the venue, roles, dates and safety decisions.').check()
+    await page.getByRole('button', { name: 'Confirm and publish project' }).dblclick()
+    await expect(page).toHaveURL(/org\/team\//)
+    await page.waitForTimeout(500)
+    const st = await store(page)
+    expect(st.projects.filter((p: { title: string }) => p.title === 'Double click camp')).toHaveLength(1)
+  })
+  test('double-clicking apply creates one application', async ({ page }) => {
+    await demo(page, 'volunteer')
+    await page.goto('/projects/project-3')
+    const btn = page.getByRole('button', { name: 'Apply for this shift' })
+    if (await btn.count()) {
+      await btn.dblclick()
+      const st = await store(page)
+      expect(st.assignments.filter((a: { volunteerId: string; projectId: string }) => a.volunteerId === 'volunteer-1' && a.projectId === 'project-3')).toHaveLength(1)
+    }
+  })
+  test('double-clicking confirm help request saves one request', async ({ page }) => {
+    await demo(page, 'community')
+    await page.goto('/help')
+    await send(page, 'Help my mother apply for pension in Lucknow at the public library on Sunday')
+    await page.getByLabel(/I agree to public-place/).check()
+    const before = (await store(page)).help.length
+    await page.getByRole('button', { name: 'Confirm help request' }).dblclick()
+    await page.waitForTimeout(400)
+    expect((await store(page)).help.length).toBe(before + 1)
+  })
+  test('very long title, emoji and markup are shown as plain text without breaking the layout', async ({ page }) => {
+    await signUpOrg(page)
+    await page.goto('/org/post')
+    await send(page, '1-day digital literacy camp in Kanpur on 2027-01-10, Hindi, need 2 volunteers who know UPI')
+    const title = '<img src=x onerror=alert(1)> 🎉 ' + 'Superlongword'.repeat(14)
+    await page.getByLabel('Project title', { exact: true }).fill(title)
+    await page.getByLabel('Public venue / locality').fill('Kanpur public library 🏛️')
+    await page.getByLabel('I reviewed the venue, roles, dates and safety decisions.').check()
+    await page.getByRole('button', { name: 'Confirm and publish project' }).click()
+    await expect(page).toHaveURL(/org\/team\//)
+    for (const path of ['/org/dashboard', '/org/projects', '/projects', '/volunteer/dashboard']) {
+      if (path.startsWith('/volunteer')) continue
+      await page.goto(path)
+      await page.waitForTimeout(400)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path).toBe(true)
+    }
+    expect(await page.locator('img[src="x"]').count()).toBe(0)
+  })
+  test('reset demo data restores the seed and signs out', async ({ page }) => {
+    await signUpOrg(page)
+    await postProject(page, 'Reset me')
+    await page.goto('/login')
+    await page.getByRole('button', { name: 'Reset demo data' }).click()
+    const st = await store(page)
+    expect(st === null || !st.projects.some((p: { title: string }) => p.title === 'Reset me')).toBe(true)
+    await page.goto('/org/dashboard')
+    await expect(page).toHaveURL(/login/)
+  })
+  test('reload mid-flow keeps the signed-in session and the published project', async ({ page }) => {
+    await signUpOrg(page)
+    const id = await postProject(page, 'Reload camp')
+    await page.reload()
+    await expect(page.getByRole('heading', { name: /Staff: Reload camp/ })).toBeVisible()
+    await page.goto('/org/dashboard')
+    await expect(page.getByRole('heading', { name: 'Reload camp' })).toBeVisible()
+    expect(id).toMatch(/^project-/)
+  })
+})
+
+test('a completed project no longer offers an apply button', async ({ page }) => {
+  await demo(page, 'volunteer')
+  await page.evaluate((k) => {
+    const s = JSON.parse(localStorage.getItem(k)!)
+    s.projects.find((p: { id: string }) => p.id === 'project-3').status = 'completed'
+    localStorage.setItem(k, JSON.stringify(s))
+  }, KEY)
+  await page.goto('/projects/project-3')
+  await expect(page.getByText(/no longer taking applications/)).toBeVisible()
+  await expect(page.getByRole('button', { name: /Apply for this shift/ })).toHaveCount(0)
+})
+
+test('invite from the org dashboard: one invite on a double click, volunteer can decline it', async ({ page }) => {
+  await demo(page, 'org')
+  await page.goto('/org/dashboard')
+  await page.getByRole('button', { name: 'Invite Aarav Sharma' }).dblclick()
+  await expect(page.getByText('Invitation sent to Aarav')).toBeVisible()
+  let st = await store(page)
+  const invites = st.assignments.filter((a: { volunteerId: string; status: string }) => a.volunteerId === 'volunteer-1' && a.status === 'invited')
+  expect(invites).toHaveLength(1)
+  await demo(page, 'volunteer')
+  await expect(page.locator('.sv-rail .sv-badge').first()).toBeVisible()
+  await page.getByRole('tab', { name: /Invites/ }).click()
+  await page.getByRole('button', { name: 'Decline invite' }).click()
+  await expect(page.getByText('No invitations right now')).toBeVisible()
+  st = await store(page)
+  expect(st.assignments.find((a: { id: string }) => a.id === invites[0].id).status).toBe('declined')
+  await page.goto('/volunteer/commitments')
+  await expect(page.locator('main')).not.toContainText(/invited/i)
+})

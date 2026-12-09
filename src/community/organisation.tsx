@@ -307,6 +307,7 @@ export function OrgPost() {
                 project.expectedHours = project.shifts.reduce((n, s) => n + s.hours, 0)
                 s.projects.unshift(project)
               })
+              setDraft(undefined)
               toast.success('Project published locally')
               navigate(`/org/team/${id}`)
             }}

@@ -354,7 +354,9 @@ export function ProjectDetail() {
             </Field>
           </div>
           {state.account === 'volunteer' || state.account === 'new' ? (
-            safety.ok ? (
+            p.status === 'completed' ? (
+              <p className="muted">This project is completed and is no longer taking applications.</p>
+            ) : safety.ok ? (
               <Apply projectId={p.id} roleId={role.id} shiftId={shift.id} />
             ) : (
               <p className="error-text">{safety.reasons.join(' · ')}</p>
