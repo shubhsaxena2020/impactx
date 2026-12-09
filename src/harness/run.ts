@@ -175,8 +175,7 @@ export function fallbackReply(turn: Turn, ctx: RunCtx): string {
     return (data.results as Record<string, unknown>[])
       .slice(0, 2)
       .map((c) => `${c.title}: ${c.text} (${c.id})`)
-      .join('
-')
+      .join('\n')
   if (Array.isArray(data.results) && data.results.length && 'title' in (data.results[0] as object))
     return `Found ${data.total} projects:\n${(data.results as Record<string, unknown>[]).map((p) => `- ${link(p.id, p.title)}, ${p.district}, ${p.cause}`).join('\n')}`
   if (Array.isArray(data.results))
