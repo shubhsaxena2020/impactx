@@ -26,6 +26,23 @@ describe('clarifying questions', () => {
     expect(r.reply).not.toMatch(/How old are you/)
     expect(r.data.profile?.age).toBe(20)
   })
+  it('asks for age only once; if still not given, carries on as under 18', () => {
+    const first = ask('onboarding', 'I am Arjun from Lucknow, good at teaching.')
+    expect(first.reply).toMatch(/How old are you/)
+    const r = offlineAgent({
+      agent: 'onboarding',
+      messages: [
+        { role: 'user', content: 'I am Arjun from Lucknow, good at teaching.' },
+        { role: 'assistant', content: first.reply },
+        { role: 'user', content: 'Which projects need teachers this Sunday?' },
+      ],
+    })
+    expect(r.reply).not.toMatch(/How old are you/)
+    expect(r.data.question).toBeUndefined()
+    expect(r.data.profile?.age).toBeLessThan(18)
+    expect(r.data.profile?.guardianConsent).toBe(false)
+    expect(r.reply).toMatch(/treated as under 18/)
+  })
   it('without a profile, starts blank: no borrowed verification, consent or demo details', () => {
     const r = ask('onboarding', 'मैं रवि हूँ, 17 साल, बाराबंकी से। पढ़ाना आता है।')
     const p = r.data.profile!

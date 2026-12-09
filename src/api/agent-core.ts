@@ -29,6 +29,8 @@ import {
   containsSensitive,
   defaultsLine,
   detectAge,
+  AGE_QUESTION,
+  UNDER_18_DEFAULT,
   detectLanguage,
   findDistricts,
   groundingProblems,
@@ -381,6 +383,15 @@ export function execute(prep: Prep, llmFields: Fields | null = null): Exec {
     const age = detectAge(all)
     if (age !== undefined) det.age = Math.max(14, age)
     const llmProfile = checkedLlmFields('profile', llmFields, all)
+    // Ask for age once. If the last reply asked and the volunteer still did not say,
+    // keep the promise in that question: carry on and treat the profile as under 18.
+    const lastReply = prep.request.messages.filter((m) => m.role === 'assistant').at(-1)?.content ?? ''
+    const ageAlreadyAsked = AGE_QUESTION.test(lastReply)
+    const ageUnknown = detectAge(all) === undefined && llmProfile.age === undefined
+    if (agent === 'onboarding' && ageUnknown && ageAlreadyAsked) {
+      det.age = 17
+      defaults.push(UNDER_18_DEFAULT)
+    }
     const fields = merge(det, llmProfile) as Partial<Volunteer>
     const additive = /\balso\b|\badd\b|\bbhi\b|भी|\band\b.*\btoo\b/i.test(latest)
     for (const k of ['languages', 'skills', 'causes'] as const)
@@ -400,7 +411,7 @@ export function execute(prep: Prep, llmFields: Fields | null = null): Exec {
     const hasDistrict =
       agent === 'onboarding' ? statedDistrict || !!fields.district : !!profile.district
     // The model's age only counts when that number appears in the user's own words.
-    if (agent === 'onboarding' && detectAge(all) === undefined && llmProfile.age === undefined)
+    if (agent === 'onboarding' && ageUnknown && !ageAlreadyAsked)
       return ask('need_age', 'Asked for age before drafting the profile.')
     if (!hasDistrict) return ask('need_district_volunteer', 'Asked for the district.')
     if (!profile.skills.length && !profile.causes.length && agent === 'match')
@@ -410,7 +421,10 @@ export function execute(prep: Prep, llmFields: Fields | null = null): Exec {
     if (agent === 'onboarding') {
       tool('check_formalities', () => work.formalities())
       work.data.confidence = Object.fromEntries(
-        Object.keys(fields).map((k) => [k, k in det ? 'high' : 'medium']),
+        Object.keys(fields).map((k) => [
+          k,
+          k === 'age' && defaults.includes(UNDER_18_DEFAULT) ? 'low' : k in det ? 'high' : 'medium',
+        ]),
       )
       tool('check_safety', () => ({
         summary: minor

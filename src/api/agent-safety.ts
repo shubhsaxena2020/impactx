@@ -171,7 +171,11 @@ const text = {
 } as const satisfies Record<string, Texts>
 export type TextKey = keyof typeof text
 export const say = (key: TextKey, lang: Lang) => text[key][lang]
+/** Recognises our own age question (any language) in an earlier assistant reply. */
+export const AGE_QUESTION = /how old are you|your age|आपकी उम्र|age kya/i
+export const UNDER_18_DEFAULT = 'age not given, so the profile is treated as under 18'
 const HI_DEFAULTS: Record<string, string> = {
+  [UNDER_18_DEFAULT]: 'उम्र नहीं बताई, इसलिए प्रोफ़ाइल को 18 से कम माना गया',
   'cause Civic, because I could not tell the topic': 'विषय साफ़ नहीं था, इसलिए कारण: नागरिक सेवा (Civic)',
   'dates 10 and 11 January 2027, 09:00 to 12:00 IST': 'तारीख़ें 10 और 11 जनवरी 2027, सुबह 9 से 12 बजे (IST)',
   '3 volunteers per shift': 'हर शिफ़्ट में 3 स्वयंसेवक',

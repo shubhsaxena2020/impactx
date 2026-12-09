@@ -9,6 +9,17 @@ import '@fontsource/poppins/latin-800.css'
 import './index.css'
 import './styles/light.css'
 import App from './App'
+// After a new deploy, an open tab can ask for chunk files that no longer exist.
+// Reload once to pick up the new build instead of showing a blank screen.
+const CHUNK_RELOAD = 'sevasetu-chunk-reload'
+// Forget the guard once this load has run cleanly for a while, so a later deploy can reload again.
+setTimeout(() => sessionStorage.removeItem(CHUNK_RELOAD), 15_000)
+window.addEventListener('vite:preloadError', (event) => {
+  if (sessionStorage.getItem(CHUNK_RELOAD) === location.pathname) return
+  sessionStorage.setItem(CHUNK_RELOAD, location.pathname)
+  event.preventDefault()
+  location.reload()
+})
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: string }> {
   state = { error: '' }
   static getDerivedStateFromError(error: Error) {
