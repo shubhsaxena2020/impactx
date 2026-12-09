@@ -840,7 +840,7 @@
   height: 22px;
   padding: 0;
   margin: 2px 0 0;
-  accent-color: #8a1ccc;
+  accent-color: #5b2fc9;
   flex: none;
   border-radius: 50%;
 }
@@ -1018,7 +1018,7 @@ dialog.ob-modal .ob-optional {
 dialog.ob-modal .ob-error {
   display: flex;
   gap: 6px;
-  color: #c4123f;
+  color: #b42a3a;
   font-size: 15px;
   margin: 0;
 }
@@ -1040,7 +1040,7 @@ dialog.ob-modal .sv-btn-outline {
 }
 dialog.ob-modal .sv-btn {
   border: 0;
-  background: linear-gradient(45deg, #c2003c 0%, #8a1ccc 33%, #3567c8 66%, #0f5bd0 100%);
+  background: var(--sv-grad-btn);
   color: #fff;
 }
 dialog.ob-modal .sv-btn-outline {
@@ -1065,7 +1065,7 @@ dialog.ob-modal .sv-input:focus {
   border-color: #6d28d9;
 }
 dialog.ob-modal .sv-input[aria-invalid='true'] {
-  border-color: #c4123f;
+  border-color: #b42a3a;
 }
 dialog.ob-modal .ob-select {
   appearance: none;
@@ -1121,7 +1121,7 @@ dialog.ob-modal .ob-check-box svg {
   opacity: 0;
 }
 dialog.ob-modal .ob-check-input:checked + .ob-check-box {
-  background: linear-gradient(45deg, #c2003c 0%, #8a1ccc 33%, #3567c8 66%, #0f5bd0 100%);
+  background: var(--sv-grad-btn);
   border-color: transparent;
 }
 dialog.ob-modal .ob-check-input:checked + .ob-check-box svg {
@@ -1552,7 +1552,7 @@ dialog.ob-modal *:focus-visible {
   gap: 12px;
   margin-bottom: 22px;
   padding: 14px 16px;
-  border: 1px solid #d9c8ff;
+  border: 1px solid #d3d8fb;
   border-radius: 14px;
   background: var(--sv-accent-soft);
   color: var(--sv-ink);

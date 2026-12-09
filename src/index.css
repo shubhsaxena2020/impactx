@@ -50,8 +50,8 @@
   --on-highlight: #101020;
   --soft-highlight: #261b42;
   --hero-glow: #291344;
-  --signature: linear-gradient(45deg, #fc034d 0%, #b426ff 33%, #4c86f6 66%, #1576fc 100%);
-  --button-gradient: linear-gradient(45deg, #a50035 0%, #7513ac 33%, #315cb3 66%, #0e51b5 100%);
+  --signature: linear-gradient(45deg, #7a35c4 0%, #3a4fd6 55%, #47a6f0 100%);
+  --button-gradient: linear-gradient(45deg, #5b2fc9 0%, #3a4fd6 55%, #2a62d6 100%);
   color-scheme: dark;
   font-family: 'Poppins', sans-serif;
   font-synthesis: none;
@@ -666,8 +666,8 @@ progress::-moz-progress-bar {
   color: #f4e3ff;
 }
 .avatar-1 {
-  background: #4e2441;
-  color: #ffe3ee;
+  background: #233f72;
+  color: #e3ecff;
 }
 .avatar-2 {
   background: #233f72;
@@ -678,8 +678,8 @@ progress::-moz-progress-bar {
   color: #ece2ff;
 }
 .avatar-4 {
-  background: #532449;
-  color: #ffe3f6;
+  background: #2e2a6e;
+  color: #e8e6ff;
 }
 .avatar-5 {
   background: #25355d;
@@ -3932,12 +3932,11 @@ h4 {
   border: 1px solid transparent;
   background:
     linear-gradient(135deg, #0d1526, #111025) padding-box,
-    linear-gradient(135deg, #fc034d44, #b426ff40, #1576fc44) border-box;
+    linear-gradient(135deg, #7a35c444, #3a4fd640, #47a6f044) border-box;
   border-radius: 16px;
 }
 .panel:hover,
 .guide-card:hover {
-  box-shadow: 0 0 28px #b426ff0d;
 }
 .tabs,
 .path-tabs {
@@ -3971,11 +3970,10 @@ h4 {
 }
 [data-slot='button'][data-variant='outline'] {
   border-color: #a05ce880;
-  box-shadow: 0 0 16px #b426ff0a;
 }
 *:focus-visible {
   outline: 2px solid #cf9aff;
-  box-shadow: 0 0 0 5px #b426ff25;
+  box-shadow: 0 0 0 5px #5b3fd125;
 }
 .pill {
   border-radius: 100px;
@@ -4096,7 +4094,7 @@ h4 {
   top: 30px;
   width: 50px;
   height: 60px;
-  background-image: radial-gradient(#b426ff55 1px, transparent 1px);
+  background-image: radial-gradient(#5b3fd155 1px, transparent 1px);
   background-size: 10px 10px;
   pointer-events: none;
 }
@@ -4105,7 +4103,6 @@ h4 {
 .step-nav li.active > span {
   background: var(--signature);
   color: white;
-  box-shadow: 0 0 22px #b426ff25;
   border: 0;
 }
 .how-steps li > span {
@@ -4245,7 +4242,7 @@ h4 {
 }
 .agent-message.user {
   background: #63239a29;
-  border-color: #b426ff33;
+  border-color: #5b3fd133;
   margin-left: 26px;
 }
 .agent-message p {
@@ -4430,7 +4427,7 @@ h4 {
 }
 .review-decisions {
   margin: 24px 0;
-  border-color: #b426ff70;
+  border-color: #5b3fd170;
 }
 .review-decisions ul {
   padding-left: 20px;

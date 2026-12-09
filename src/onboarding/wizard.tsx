@@ -290,7 +290,7 @@ export function Review() {
           />
           <path
             d="M120 70l26-40 8 6-26 40-12 4z"
-            fill="#b426ff"
+            fill="#7a35c4"
             stroke="#14142b"
             strokeWidth="4"
             strokeLinejoin="round"

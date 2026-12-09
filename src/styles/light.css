@@ -9,14 +9,14 @@
   --sv-ink: #14142b;            /* headings, body */
   --sv-ink-2: #4a4a63;          /* secondary text */
   --sv-ink-3: #6e6e86;          /* captions (AA on white) */
-  --sv-accent: #6d28d9;         /* text links, checks, focus (solid stand-in for the gradient, AA on white) */
-  --sv-accent-soft: #f1ebff;    /* selected chip / card tint */
-  --sv-danger: #c4123f;
+  --sv-accent: #5b2fc9;         /* text links, checks, focus (solid stand-in for the gradient, AA on white) */
+  --sv-accent-soft: #eef1ff;    /* selected chip / card tint */
+  --sv-danger: #b42a3a;
   --sv-warn-bg: #fff8e6;
-  --sv-grad: linear-gradient(45deg, #fc034d 0%, #b426ff 33%, #4c86f6 66%, #1576fc 100%);      /* signature */
-  --sv-grad-btn: linear-gradient(45deg, #c2003c 0%, #8a1ccc 33%, #3567c8 66%, #0f5bd0 100%);  /* buttons: darker for white text AA */
-  --sv-grad-soft: linear-gradient(135deg, #fde7ef 0%, #f1e6ff 45%, #e3edff 100%);              /* illustration tiles, replaces Upwork mint */
-  --sv-ink-panel: linear-gradient(135deg, #1a0b2e 0%, #251048 50%, #0b1f4d 100%);              /* replaces Upwork black banners */
+  --sv-grad: linear-gradient(45deg, #7a35c4 0%, #3a4fd6 55%, #47a6f0 100%);      /* signature */
+  --sv-grad-btn: linear-gradient(45deg, #5b2fc9 0%, #3a4fd6 55%, #2a62d6 100%);  /* buttons: darker for white text AA */
+  --sv-grad-soft: linear-gradient(135deg, #f1ebff 0%, #e8f1ff 100%);              /* illustration tiles, replaces Upwork mint */
+  --sv-ink-panel: linear-gradient(135deg, #1b1250 0%, #1f2a7a 55%, #123a78 100%);              /* replaces Upwork black banners */
   --sv-radius: 12px;
   --sv-radius-lg: 24px;
   --sv-pill: 999px;

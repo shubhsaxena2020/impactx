@@ -91,9 +91,9 @@ function Defs({ id }: { id: string }) {
   return (
     <defs>
       <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#ff5c8a" />
-        <stop offset=".5" stopColor="#c46bff" />
-        <stop offset="1" stopColor="#5aa0ff" />
+        <stop offset="0" stopColor="#7a35c4" />
+        <stop offset=".5" stopColor="#3a4fd6" />
+        <stop offset="1" stopColor="#47a6f0" />
       </linearGradient>
     </defs>
   )

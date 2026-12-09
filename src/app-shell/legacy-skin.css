@@ -54,7 +54,7 @@
     border-color 0.2s ease;
 }
 .sv-posting:hover {
-  border-color: #cdbdf3;
+  border-color: #c9cdf2;
   box-shadow: var(--sv-shadow);
 }
 .sv-posting-top {
@@ -388,7 +388,7 @@
   background: var(--sv-bg-soft);
 }
 .sv-notice-list a:hover {
-  border-color: #cdbdf3;
+  border-color: #c9cdf2;
   color: var(--sv-accent);
 }
 @keyframes sv-fade {
@@ -500,7 +500,7 @@
 }
 .sv-light .project-card:hover {
   transform: translateY(-3px);
-  border-color: #cdbdf3;
+  border-color: #c9cdf2;
   box-shadow: var(--sv-shadow);
 }
 .sv-light .pill {
@@ -644,7 +644,7 @@
 }
 .sv-light .agent-message.user {
   background: var(--sv-accent-soft);
-  border-color: #d9c8ff;
+  border-color: #d3d8fb;
 }
 .sv-light .agent-message p {
   font-size: 16px;
@@ -744,14 +744,14 @@
 .sv-light .avatar {
   background: var(--sv-grad-soft);
   color: var(--sv-accent);
-  border-color: #e2d8ff;
+  border-color: #dde2fb;
 }
 .sv-light .empty > svg {
   color: var(--sv-accent);
 }
 .sv-light .service-certificate {
-  background: radial-gradient(ellipse at top, #f1e6ff, transparent 70%), #fff;
-  border: 1px solid #d9c8ff;
+  background: radial-gradient(ellipse at top, #eaeeff, transparent 70%), #fff;
+  border: 1px solid #d3d8fb;
 }
 .sv-light .service-certificate h2 {
   background: var(--sv-grad);

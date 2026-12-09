@@ -9,9 +9,9 @@
   --text: #14142b;
   --muted: #4a4a63;
   --line: #e4e4ee;
-  --highlight: #6d28d9;
+  --highlight: #5b2fc9;
   --on-highlight: #ffffff;
-  --soft-highlight: #f1ebff;
+  --soft-highlight: #eef1ff;
   --button-gradient: var(--sv-grad-btn);
   --sv-rail: 104px;
 }
@@ -377,7 +377,7 @@ body:has(.sv-light) {
   background: var(--sv-grad-soft);
   color: var(--sv-accent);
   font-weight: 700;
-  border: 1px solid #e2d8ff;
+  border: 1px solid #dde2fb;
   transition: box-shadow 0.15s ease;
 }
 .sv-initials img {
@@ -841,7 +841,7 @@ body:has(.sv-light) {
     border-color 0.2s ease;
 }
 .sv-job:hover {
-  border-color: #cdbdf3;
+  border-color: #c9cdf2;
   box-shadow: var(--sv-shadow);
 }
 .sv-job-top {

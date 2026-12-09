@@ -29,7 +29,7 @@
   height: 30px;
   border-radius: 50%;
   color: #fff;
-  background: var(--sv-grad-btn, var(--signature, #8a1ccc));
+  background: var(--sv-grad-btn, var(--signature, #5b2fc9));
 }
 .agent-pane .chat-bubble {
   max-width: min(84%, 640px);
@@ -53,7 +53,7 @@
   border-bottom-left-radius: 6px;
 }
 .agent-pane .chat-row.user .chat-bubble {
-  background: var(--sv-grad-btn, linear-gradient(45deg, #c2003c, #8a1ccc 45%, #3567c8));
+  background: var(--sv-grad-btn, #5b2fc9);
   color: #fff;
   border-bottom-right-radius: 6px;
 }
@@ -75,7 +75,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--sv-accent, #b426ff);
+  background: var(--sv-accent, #5b2fc9);
   animation: chat-dot 1.1s ease-in-out infinite;
 }
 .agent-pane .chat-dots i:nth-child(2) {
@@ -111,11 +111,11 @@
 .agent-pane .chat-chip svg {
   flex-shrink: 0;
   margin-top: 3px;
-  color: var(--sv-accent, #c9b0ff);
+  color: var(--sv-accent, #5b2fc9);
 }
 .agent-pane .chat-chip b {
   display: block;
-  color: var(--sv-accent, #c9b0ff);
+  color: var(--sv-accent, #5b2fc9);
   font-weight: 600;
 }
 .agent-pane .chat-chip span {
@@ -125,7 +125,7 @@
   overflow: hidden;
 }
 .agent-pane .chat-chip:hover {
-  border-color: var(--sv-accent, #b426ff);
+  border-color: var(--sv-accent, #5b2fc9);
   background: var(--sv-accent-soft, #ffffff0a);
 }
 .agent-pane .chat-composer {
@@ -143,7 +143,7 @@
     box-shadow 0.15s ease;
 }
 .agent-pane .chat-composer:focus-within {
-  border-color: var(--sv-accent, #b426ff);
+  border-color: var(--sv-accent, #5b2fc9);
   box-shadow: 0 0 0 3px rgba(138, 28, 204, 0.16);
 }
 .agent-pane .chat-composer textarea,
@@ -174,7 +174,7 @@
   border: 0;
   border-radius: 50%;
   color: #fff;
-  background: var(--sv-grad-btn, linear-gradient(45deg, #c2003c, #8a1ccc 45%, #3567c8));
+  background: var(--sv-grad-btn, #5b2fc9);
   cursor: pointer;
   transition:
     filter 0.15s ease,
@@ -238,7 +238,7 @@
   gap: 4px;
 }
 .agent-pane .chat-bubble a {
-  color: var(--sv-accent, #c9b0ff);
+  color: var(--sv-accent, #5b2fc9);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -252,9 +252,9 @@
 .agent-pane .harness-confirm {
   margin: 4px 0 4px 40px;
   padding: 14px 16px;
-  border: 1px solid var(--sv-accent, #b426ff);
+  border: 1px solid var(--sv-accent, #5b2fc9);
   border-radius: 14px;
-  background: var(--sv-accent-soft, #b426ff14);
+  background: var(--sv-accent-soft, #5b2fc914);
   display: grid;
   gap: 8px;
   max-width: 560px;
@@ -295,9 +295,9 @@
   font-size: 0.78em;
   line-height: 1.7;
   vertical-align: 1px;
-  background: var(--sv-accent-soft, #b426ff1f);
-  color: var(--sv-accent, #8a1ccc);
-  border: 1px solid var(--sv-line, #b426ff33);
+  background: var(--sv-accent-soft, #5b2fc91f);
+  color: var(--sv-accent, #5b2fc9);
+  border: 1px solid var(--sv-line, #5b2fc933);
 }
 .agent-pane .harness-source::before {
   content: 'source · ';

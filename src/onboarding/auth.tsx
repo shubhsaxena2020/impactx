@@ -18,9 +18,9 @@ function OrgIllustration() {
     <svg viewBox="0 0 120 120" width="120" height="120" fill="none" aria-hidden="true">
       <defs>
         <linearGradient id="ob-g1" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fc034d" />
-          <stop offset="0.5" stopColor="#b426ff" />
-          <stop offset="1" stopColor="#1576fc" />
+          <stop offset="0" stopColor="#7a35c4" />
+          <stop offset="0.5" stopColor="#3a4fd6" />
+          <stop offset="1" stopColor="#47a6f0" />
         </linearGradient>
       </defs>
       <rect x="22" y="40" width="50" height="62" rx="6" stroke="#14142b" strokeWidth="4" />
@@ -53,9 +53,9 @@ function VolunteerIllustration() {
     <svg viewBox="0 0 120 120" width="120" height="120" fill="none" aria-hidden="true">
       <defs>
         <linearGradient id="ob-g2" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fc034d" />
-          <stop offset="0.5" stopColor="#b426ff" />
-          <stop offset="1" stopColor="#1576fc" />
+          <stop offset="0" stopColor="#7a35c4" />
+          <stop offset="0.5" stopColor="#3a4fd6" />
+          <stop offset="1" stopColor="#47a6f0" />
         </linearGradient>
       </defs>
       <circle cx="52" cy="36" r="14" stroke="#14142b" strokeWidth="4" />
