@@ -1497,7 +1497,6 @@ export function createOceanSpan(
     elapsed += dt
     // The structure never moves: every part stays at its built position.
     for (const part of PARTS) part.position.copy(part.userData.base)
-    const settled = storyActive && bridgeCameraAt(bridgeProgress) > 0.6
     // A suspension bridge is fixed to its piers; only the water moves.
     waterUniforms.uTime.value = elapsed
     skyUniforms.uTime.value = elapsed
@@ -1506,33 +1505,6 @@ export function createOceanSpan(
     walkers.update(elapsed, camera.aspect < 0.8 ? 1 + smooth(10.5, 11, progress * 11) * 1.2 : 1)
     applyCamera()
     scene.updateMatrixWorld(true)
-    const chapter = bridgeChapter(bridgeProgress)
-    for (const label of document.querySelectorAll<HTMLElement>('[data-bridge-anchor]')) {
-      const point = project(label.dataset.bridgeAnchor!)
-      const selected = Number(label.dataset.pair) === chapter
-      const visible = settled && selected && point?.visible
-      label.style.opacity = visible ? '1' : '0'
-      if (point && visible) {
-        label.style.transform = `translate3d(${point.x.toFixed(1)}px,${(point.y - (label.parentElement?.getBoundingClientRect().top ?? 0)).toFixed(1)}px,0)`
-        const tag = label.querySelector('span')!
-        const line = label.querySelector('line')!
-        const narrow = camera.aspect < 0.8
-        const tagWidth = tag.offsetWidth
-        const tagHeight = tag.offsetHeight
-        const narrativeTop =
-          document.querySelector('.ix-bridge-narrative')?.getBoundingClientRect().top ?? innerHeight
-        // Dots stay on their 3D parts. Leaders place phone captions in two clear lanes.
-        const x = narrow
-          ? (label.dataset.side === '0' ? 20 : innerWidth - tagWidth - 20) - point.x
-          : Math.min(26, innerWidth - point.x - tagWidth - 20)
-        const y = narrow
-          ? Math.min(-tagHeight - 12, narrativeTop - tagHeight - 14 - point.y)
-          : -tagHeight / 2
-        tag.style.transform = `translate(${x}px, ${y}px)`
-        line.setAttribute('x2', String(x + (narrow ? tagWidth / 2 : x < 0 ? tagWidth : 0)))
-        line.setAttribute('y2', String(y + (narrow ? tagHeight : tagHeight / 2)))
-      }
-    }
     updateReflection()
     composer.render()
   }
