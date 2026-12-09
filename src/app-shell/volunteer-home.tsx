@@ -33,7 +33,6 @@ import {
   shiftOf,
 } from './ext'
 import type { VolunteerX } from './ext'
-import { useShell } from './shell-context'
 import { Banner, Card, CountUp, EmptyNote, Initials, ProgressBar, Tabs } from './ui'
 
 type TabId = 'best' | 'recent' | 'saved' | 'invites'
@@ -155,7 +154,6 @@ export function ProjectRow({
 
 export function VolunteerHome() {
   const { state, update } = useCommunity()
-  const shell = useShell()
   const { v, mutate } = useVolunteerX()
   const [tab, setTab] = useState<TabId>('best')
   const [q, setQ] = useState('')
@@ -314,9 +312,9 @@ export function VolunteerHome() {
       eyebrow: 'Saathi, your assistant',
       title: 'Ask Saathi to plan your week',
       cta: (
-        <button className="sv-btn-light" onClick={() => shell.open('saathi')}>
+        <Link className="sv-btn-light" to="/saathi">
           Open Saathi
-        </button>
+        </Link>
       ),
       art: <SaathiArt />,
     },

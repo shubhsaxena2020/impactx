@@ -2,6 +2,7 @@ import { createContext, useContext, useState } from 'react'
 import type { ReactNode } from 'react'
 import { toast } from 'sonner'
 import { freshState } from './seed'
+import { clearSavedChats } from '../components/chat-store'
 import type { CommunityState } from './types'
 const KEY = 'sevasetu-community-v3'
 const Context = createContext<{
@@ -36,6 +37,7 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
         update,
         reset: () => {
           localStorage.removeItem(KEY)
+          clearSavedChats()
           setState(freshState())
         },
       }}

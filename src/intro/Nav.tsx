@@ -1,7 +1,10 @@
 import { Link } from 'react-router'
 import { ArrowUpRight } from 'lucide-react'
+import { useCommunity } from '../community/store'
+import { HOME_FOR } from '../community/active'
 
 export default function Nav() {
+  const { state } = useCommunity()
   return (
     <header className="ix-nav">
       <div className="ix-wrap">
@@ -14,8 +17,9 @@ export default function Nav() {
           <a href="#agents">Agents at work</a>
           <a href="#how-it-works">How it works</a>
         </nav>
-        <Link className="ix-nav-cta" to="/login">
-          Enter the demo <ArrowUpRight size={15} />
+        {/* Signed in already: go straight back in instead of to the log-in page. */}
+        <Link className="ix-nav-cta" to={state.account ? HOME_FOR[state.account] : '/login'}>
+          {state.account ? 'Open my dashboard' : 'Enter the demo'} <ArrowUpRight size={15} />
         </Link>
       </div>
     </header>

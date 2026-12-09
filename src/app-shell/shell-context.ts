@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
 
-export type PanelId = 'messages' | 'notifications' | 'help' | 'search' | 'saathi'
+export type PanelId = 'messages' | 'notifications' | 'help' | 'search'
 
 export const ShellContext = createContext<{
   open: (panel: PanelId) => void

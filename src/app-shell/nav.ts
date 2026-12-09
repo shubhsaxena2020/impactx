@@ -30,7 +30,7 @@ const saathi: NavItem = {
   id: 'saathi',
   label: 'Saathi',
   icon: Sparkles,
-  panel: 'saathi',
+  to: '/saathi',
   mobile: true,
 }
 

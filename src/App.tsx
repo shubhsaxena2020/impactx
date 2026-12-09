@@ -8,10 +8,12 @@ import { CommunityHelp } from './community/help'
 import { ProjectDashboard, ShiftCheckIn, VerifyCertificate } from './community/impact'
 import { VolunteerMatch, VolunteerOnboarding } from './community/volunteer'
 import type { AccountRole } from './community/types'
+import { HOME_FOR, ROLE_NAME } from './community/active'
 import { OrgPost, OrgTeam } from './community/organisation'
 import { AppShell } from './app-shell/AppShell'
 import { VolunteerHome } from './app-shell/volunteer-home'
 import { OrgHome } from './app-shell/org-home'
+import { SaathiPage } from './app-shell/saathi-page'
 import {
   Certificates,
   CommunityHome,
@@ -25,18 +27,6 @@ import { Login, RolePicker, SignUp } from './onboarding/auth'
 import { OrgSetupRoute } from './onboarding/org'
 import { VolunteerWizardRoute } from './onboarding/wizard'
 const IntroPage = lazy(() => import('./intro/IntroPage'))
-const HOME: Record<AccountRole, string> = {
-  org: '/org/dashboard',
-  volunteer: '/volunteer/dashboard',
-  new: '/volunteer/dashboard',
-  community: '/help',
-}
-const ROLE_NAME: Record<AccountRole, string> = {
-  org: 'an organisation',
-  volunteer: 'a volunteer',
-  new: 'a volunteer',
-  community: 'a community member',
-}
 /** Signed in with another role: go to your own home and say why, instead of the login page. */
 function WrongRole({ role }: { role: AccountRole }) {
   useEffect(() => {
@@ -44,7 +34,7 @@ function WrongRole({ role }: { role: AccountRole }) {
       id: 'wrong-role',
     })
   }, [role])
-  return <Navigate to={HOME[role]} replace />
+  return <Navigate to={HOME_FOR[role]} replace />
 }
 function Gate({ roles }: { roles: AccountRole[] }) {
   const { state } = useCommunity()
@@ -91,6 +81,9 @@ export default function App() {
                 <Route path="org/team" element={<OrgTeamIndex />} />
                 <Route path="org/team/:id" element={<OrgTeam />} />
                 <Route path="org/project/:id" element={<ProjectDashboard />} />
+              </Route>
+              <Route element={<Gate roles={['org', 'volunteer', 'new']} />}>
+                <Route path="saathi" element={<SaathiPage />} />
               </Route>
               <Route element={<Gate roles={['volunteer', 'new']} />}>
                 {' '}

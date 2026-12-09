@@ -9,7 +9,7 @@ import type { AccountRole } from '../community/types'
 import { Check_, PasswordField, SelectField, TextField, Avatar } from './ui'
 import { UP_DISTRICTS } from './data'
 import { signUpOrganisation, signUpVolunteer, stashDrafts, switchToAccount } from './store'
-import { DEMO_NEW_VOLUNTEER } from '../community/active'
+import { DEMO_NEW_VOLUNTEER, HOME_FOR, ROLE_NAME } from '../community/active'
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
@@ -399,6 +399,17 @@ export function Login() {
   return (
     <section className="ob-login">
       <div className="ob-login-card">
+        {state.account && (
+          <div className="ob-signed-in" role="status">
+            <p>
+              You are still signed in as {ROLE_NAME[state.account]}. Your session stays until you log
+              out.
+            </p>
+            <Link className="sv-btn" to={HOME_FOR[state.account]}>
+              Continue to my dashboard <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        )}
         <h1>Welcome back</h1>
         <p className="ob-sub">Log in to SevaSetu. In this demo any email and password work.</p>
         <a className="sv-link ob-demo-jump" href="#demo-accounts">Explore a demo account — no sign-up needed</a>

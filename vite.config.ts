@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath, URL } from 'node:url'
 import agentHandler from './api/agent.ts'
+import harnessHandler from './api/harness.ts'
 export default defineConfig({
   plugins: [
     react(),
@@ -17,6 +18,9 @@ export default defineConfig({
         }
         server.middlewares.use('/api/agent', (req, res) => {
           void agentHandler(req, res)
+        })
+        server.middlewares.use('/api/harness', (req, res) => {
+          void harnessHandler(req, res)
         })
       },
     },

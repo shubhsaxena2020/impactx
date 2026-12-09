@@ -3,13 +3,10 @@ import type { FormEvent, ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Dialog } from 'radix-ui'
 import { Search, X } from 'lucide-react'
-import { AgentPane } from '../components/agent-pane'
-import type { ProjectMatch } from '../community/engine'
-import { useAgentContext } from '../community/organisation'
 import { useCommunity } from '../community/store'
 import { useVolunteer } from '../community/volunteer'
 import type { PanelId } from './shell-context'
-import { activeOrgId, completion, firstName, niceDate, shiftOf } from './ext'
+import { activeOrgId, completion, niceDate, shiftOf } from './ext'
 import type { VolunteerX } from './ext'
 
 export function useNotices() {
@@ -126,58 +123,6 @@ function Sheet({
   )
 }
 
-function SaathiBody({ close }: { close: () => void }) {
-  const { state } = useCommunity()
-  const v = useVolunteer()
-  const context = useAgentContext()
-  const [matches, setMatches] = useState<ProjectMatch[]>([])
-  const org = state.account === 'org'
-  const community = state.account === 'community'
-  return (
-    <>
-      <AgentPane
-        agent={org ? 'project' : community ? 'help' : 'match'}
-        context={context}
-        greeting={
-          org
-            ? 'Tell me about a project you want to run. I will outline roles and shifts. To review and publish a draft, open Post a project.'
-            : community
-              ? 'What do you need help with, and where? I will draft a small, safe task.'
-              : `Hi ${firstName(v.name)}. Tell me your free days and what you enjoy, and I will find projects that fit.`
-        }
-        example={
-          org
-            ? 'We want a one-day tree plantation in Lucknow next month. Hindi, 10 volunteers.'
-            : community
-              ? 'Help my mother apply for her pension at the Aminabad public library on Sunday.'
-              : 'I am free on Sunday mornings in Lucknow and can teach digital literacy in Hindi.'
-        }
-        onResult={(r) => setMatches(r.data.matches ?? [])}
-      />
-      {matches.length > 0 && (
-        <section className="sv-saathi-results" aria-label="Projects Saathi found">
-          <h3>Projects Saathi found</h3>
-          <ul>
-            {matches.slice(0, 4).map((m) => (
-              <li key={m.projectId}>
-                <Link to={`/projects/${m.projectId}`} onClick={close}>
-                  {m.projectTitle}
-                </Link>
-                <span className="sv-match-badge">{m.score}% match</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {org && (
-        <Link className="sv-btn-outline" to="/org/post" onClick={close}>
-          Open Post a project
-        </Link>
-      )}
-    </>
-  )
-}
-
 const FAQ = [
   [
     'How do I get the Verified badge?',
@@ -214,17 +159,6 @@ export function Panels({
   const [q, setQ] = useState('')
   if (!panel) return null
   const common = { onClose, container, returnFocus }
-  if (panel === 'saathi')
-    return (
-      <Sheet
-        {...common}
-        wide
-        title="Saathi"
-        description="Your SevaSetu assistant. It suggests, you decide."
-      >
-        <SaathiBody close={onClose} />
-      </Sheet>
-    )
   if (panel === 'messages')
     return (
       <Sheet {...common} title="Messages" description="Updates from organisations and volunteers.">

@@ -4,6 +4,7 @@ import { DropdownMenu } from 'radix-ui'
 import { Bell, CircleHelp, LogOut, Search, UserRoundCog } from 'lucide-react'
 import { Toaster } from 'sonner'
 import { useCommunity } from '../community/store'
+import { clearSavedChats } from '../components/chat-store'
 import { useVolunteer } from '../community/volunteer'
 import { activeOrgId, COMMUNITY_MEMBER, ORG_ADMIN } from './ext'
 import { isActive, navFor } from './nav'
@@ -80,6 +81,7 @@ function AccountMenu({ mobile = false }: { mobile?: boolean }) {
               update((s) => {
                 s.account = null
               })
+              clearSavedChats()
               navigate('/login')
             }}
           >

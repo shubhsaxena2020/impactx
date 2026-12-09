@@ -173,6 +173,19 @@ export type TextKey = keyof typeof text
 export const say = (key: TextKey, lang: Lang) => text[key][lang]
 /** Recognises our own age question (any language) in an earlier assistant reply. */
 export const AGE_QUESTION = /how old are you|your age|आपकी उम्र|age kya/i
+/** A bare age ("19", "19 years", "19 saal") sent straight after our age question. */
+const BARE_AGE =
+  /^\s*(?:i am|i'm|im|age|my age is|meri (?:umar|age))?\s*(\d{1,2})\s*(?:years?|yrs?|y\/?o|saal|sal|साल|वर्ष)?(?:\s*old)?\s*[.!]?\s*$/i
+export function answeredAge(messages: { role: string; content: string }[]): number | undefined {
+  let age: number | undefined
+  messages.forEach((m, i) => {
+    const next = messages[i + 1]
+    if (m.role !== 'assistant' || !AGE_QUESTION.test(m.content) || next?.role !== 'user') return
+    const n = Number(BARE_AGE.exec(next.content)?.[1])
+    if (n >= 10 && n <= 99) age = n
+  })
+  return age
+}
 export const UNDER_18_DEFAULT = 'age not given, so the profile is treated as under 18'
 const HI_DEFAULTS: Record<string, string> = {
   [UNDER_18_DEFAULT]: 'उम्र नहीं बताई, इसलिए प्रोफ़ाइल को 18 से कम माना गया',

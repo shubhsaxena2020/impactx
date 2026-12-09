@@ -43,6 +43,25 @@ describe('clarifying questions', () => {
     expect(r.data.profile?.guardianConsent).toBe(false)
     expect(r.reply).toMatch(/treated as under 18/)
   })
+  it('takes a bare "19" after the age question and never asks again later in the chat', () => {
+    const intro = 'I am Shubh from Kanpur, I speak Hindi.'
+    const first = ask('onboarding', intro)
+    expect(first.reply).toMatch(/How old are you/)
+    const history = [
+      { role: 'user' as const, content: intro },
+      { role: 'assistant' as const, content: first.reply },
+      { role: 'user' as const, content: '19' },
+    ]
+    const second = offlineAgent({ agent: 'onboarding', messages: history })
+    expect(second.data.profile?.age).toBe(19)
+    expect(second.reply).not.toMatch(/How old are you/)
+    const third = offlineAgent({
+      agent: 'onboarding',
+      messages: [...history, { role: 'assistant', content: second.reply }, { role: 'user', content: 'HMM' }],
+    })
+    expect(third.reply).not.toMatch(/How old are you/)
+    expect(third.data.profile?.age).toBe(19)
+  })
   it('without a profile, starts blank: no borrowed verification, consent or demo details', () => {
     const r = ask('onboarding', 'मैं रवि हूँ, 17 साल, बाराबंकी से। पढ़ाना आता है।')
     const p = r.data.profile!

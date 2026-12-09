@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
-import { Bot, Check, CircleHelp, Send, Sparkles, Wrench, WifiOff } from 'lucide-react'
+import type { FormEvent, KeyboardEvent } from 'react'
+import { ArrowUp, Bot, Check, CircleHelp, Sparkles, Wrench, WifiOff } from 'lucide-react'
 import { useReducedMotion } from 'motion/react'
 import { requestAgent } from '@/api/agent-client'
 import type {
@@ -11,8 +11,10 @@ import type {
   AgentStep,
 } from '@/api/agent-schema'
 import { AnimatedList } from '@/components/ui/animated-list'
-import { Skeleton } from '@/components/ui/skeleton'
-import { Button, Pill } from './shared'
+import { useCommunity } from '@/community/store'
+import { CHAT_PREFIX } from './chat-store'
+import { Pill } from './shared'
+import './agent-chat.css'
 
 const labels: Record<string, string> = {
   draft_project: 'Drafting roles and shifts',
@@ -24,6 +26,22 @@ const labels: Record<string, string> = {
   draft_safe_help: 'Drafting a safe help request',
   check_safety: 'Checking safety rules',
   ask_volunteer: 'Asking one question',
+}
+
+function ChatRow({ role, children }: { role: 'user' | 'assistant'; children: React.ReactNode }) {
+  return (
+    <div className={`chat-row ${role}`}>
+      {role === 'assistant' && (
+        <span className="chat-avatar" aria-hidden="true">
+          <Bot size={16} />
+        </span>
+      )}
+      <div className="chat-bubble">
+        <span className="sr-only">{role === 'user' ? 'You:' : 'Assistant:'}</span>
+        {children}
+      </div>
+    </div>
+  )
 }
 
 export function AgentPane({
@@ -41,11 +59,27 @@ export function AgentPane({
   greeting: string
   placeholder?: string
   example?: string
-  onResult?: (response: AgentResponse) => void
+  /** meta.ms is the round-trip time; meta.restored marks a result reloaded from a saved chat. */
+  onResult?: (response: AgentResponse, meta: { ms: number; restored: boolean }) => void
   compact?: boolean
   initialMessage?: string
 }) {
-  const [messages, setMessages] = useState<AgentRequest['messages']>([])
+  // Each signed-in account keeps its own chat per assistant (and per project), until log out.
+  const { state } = useCommunity()
+  const chatKey = state.account
+    ? `${CHAT_PREFIX}${state.account}:${state.activeOrgId ?? ''}:${state.activeVolunteerIndex ?? ''}:${agent}:${context?.project?.id ?? ''}`
+    : null
+  const [saved] = useState(() => {
+    try {
+      const raw = chatKey ? localStorage.getItem(chatKey) : null
+      return raw
+        ? (JSON.parse(raw) as { messages: AgentRequest['messages']; result: AgentResponse | null })
+        : null
+    } catch {
+      return null
+    }
+  })
+  const [messages, setMessages] = useState<AgentRequest['messages']>(saved?.messages ?? [])
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [slow, setSlow] = useState(false)
@@ -55,10 +89,12 @@ export function AgentPane({
     const t = setTimeout(() => setSlow(true), 8000)
     return () => clearTimeout(t)
   }, [busy])
-  const [result, setResult] = useState<AgentResponse | null>(null)
+  const [result, setResult] = useState<AgentResponse | null>(saved?.result ?? null)
   const [error, setError] = useState('')
   const started = useRef(false)
+  const replied = useRef(false)
   const history = useRef<HTMLDivElement>(null)
+  const box = useRef<HTMLTextAreaElement>(null)
   const reduced = useReducedMotion()
   const id = useId()
   async function send(text: string) {
@@ -68,6 +104,7 @@ export function AgentPane({
     setInput('')
     setBusy(true)
     setError('')
+    const began = performance.now()
     try {
       const response = await requestAgent({
         agent,
@@ -83,7 +120,8 @@ export function AgentPane({
       })
       setResult(response)
       setMessages([...next, { role: 'assistant', content: response.reply.slice(0, 4000) }])
-      onResult?.(response)
+      replied.current = true
+      onResult?.(response, { ms: Math.round(performance.now() - began), restored: false })
     } catch {
       setError(
         'This request could not be read. Shorten the message and try again, or use the form below.',
@@ -93,7 +131,9 @@ export function AgentPane({
     }
   }
   useEffect(() => {
-    if (initialMessage && !started.current) {
+    // A restored chat hands its last result back to the page (drafts, matches, team).
+    if (saved?.result) onResult?.(saved.result, { ms: 0, restored: true })
+    if (initialMessage && !started.current && !saved?.messages.length) {
       started.current = true
       void send(initialMessage)
     }
@@ -101,12 +141,41 @@ export function AgentPane({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => {
-    if (messages.length)
-      history.current?.scrollTo({ top: history.current.scrollHeight, behavior: 'instant' })
-  }, [messages.length])
+    if (!chatKey || busy || !messages.length) return
+    try {
+      localStorage.setItem(chatKey, JSON.stringify({ messages, result }))
+    } catch {
+      // Storage full: the chat still works, it just will not be restored.
+    }
+  }, [chatKey, busy, messages, result])
+  // Keep the newest message (or the typing indicator) in view.
+  useEffect(() => {
+    const el = history.current
+    if (el && (messages.length || busy))
+      el.scrollTo({ top: el.scrollHeight, behavior: reduced ? 'instant' : 'smooth' })
+  }, [messages.length, busy, reduced])
+  // The composer grows with its text, up to a few lines, like a chat app.
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${Math.min(el.scrollHeight, 168)}px`
+  }, [input])
+  // Give focus back to the composer when a reply lands (not when a saved chat loads).
+  useEffect(() => {
+    if (busy || !replied.current || compact) return
+    replied.current = false
+    box.current?.focus({ preventScroll: true })
+  }, [busy, compact])
   const submit = (event: FormEvent) => {
     event.preventDefault()
     void send(input)
+  }
+  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault()
+      void send(input)
+    }
   }
   const row = (step: AgentStep, i: number) => (
     <div className="agent-step" key={`${step.name}-${i}`}>
@@ -128,6 +197,7 @@ export function AgentPane({
       </span>
     </div>
   )
+  const shown = messages.filter((m) => !compact || m.role === 'assistant')
   return (
     <section
       className={`agent-pane panel ${compact ? 'agent-compact' : ''}`}
@@ -177,71 +247,84 @@ export function AgentPane({
         <div className="agent-conversation">
           <div
             ref={history}
-            className="agent-messages"
+            className="chat-thread"
             role="log"
             tabIndex={0}
             aria-label="Conversation"
             aria-live="polite"
           >
-            <div className="agent-message assistant">
-              <span className="eyebrow">ASSISTANT</span>
-              <p>{greeting}</p>
-            </div>
-            {messages
-              .filter((m) => !compact || m.role === 'assistant')
-              .map((message, i) => (
-                <div className={`agent-message ${message.role}`} key={i}>
-                  <span className="eyebrow">{message.role === 'user' ? 'YOU' : 'ASSISTANT'}</span>
-                  <p className="preserve-lines">{message.content}</p>
-                </div>
-              ))}
+            {!compact && (
+              <ChatRow role="assistant">
+                <p>{greeting}</p>
+              </ChatRow>
+            )}
+            {shown.map((message, i) => (
+              <ChatRow role={message.role} key={i}>
+                <p>{message.content}</p>
+              </ChatRow>
+            ))}
             {busy && (
-              <div className="agent-loading" role="status">
-                <span className="row small">
-                  <Sparkles size={15} />
-                  Working through your request…
+              <div className="chat-row assistant">
+                <span className="chat-avatar" aria-hidden="true">
+                  <Bot size={16} />
                 </span>
-                {slow && (
-                  <span className="muted small">
-                    Taking longer than usual. Still working; if it takes too long you get the
-                    offline demo agent.
+                <div className="chat-bubble chat-typing" role="status">
+                  <span className="chat-dots" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
                   </span>
-                )}
-                <Skeleton className="h-3 w-4/5 bg-[var(--surface-2)]" />
-                <Skeleton className="h-3 w-3/5 bg-[var(--surface-2)]" />
+                  <span>Working through your request…</span>
+                  {slow && (
+                    <span className="chat-slow">
+                      Taking longer than usual. Still working; if it takes too long you get the
+                      offline demo agent.
+                    </span>
+                  )}
+                </div>
               </div>
             )}
           </div>
           {!compact && (
-            <form onSubmit={submit} className="agent-compose">
-              <label htmlFor={id}>Message your assistant</label>
-              <textarea
-                id={id}
-                required
-                maxLength={4000}
-                rows={3}
-                value={input}
-                disabled={busy}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder={placeholder}
-              />
-              <div className="row between wrap">
-                {example && (
-                  <button
-                    type="button"
-                    className="agent-example"
-                    disabled={busy}
-                    onClick={() => setInput(example)}
-                  >
-                    Try an example <Sparkles size={12} />
+            <>
+              {example && !messages.length && !busy && (
+                <div className="chat-chips">
+                  <button type="button" className="chat-chip" onClick={() => void send(example)}>
+                    <Sparkles size={14} aria-hidden="true" />
+                    <span>
+                      <b>Try an example</b>
+                      {example}
+                    </span>
                   </button>
-                )}
-                <Button type="submit" disabled={busy || !input.trim()}>
-                  <Send size={15} />
-                  {busy ? 'Working…' : 'Send message'}
-                </Button>
-              </div>
-            </form>
+                </div>
+              )}
+              <form onSubmit={submit} className="chat-composer">
+                <label htmlFor={id} className="sr-only">
+                  Message your assistant
+                </label>
+                <textarea
+                  ref={box}
+                  id={id}
+                  maxLength={4000}
+                  rows={1}
+                  value={input}
+                  disabled={busy}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={onKeyDown}
+                  placeholder={placeholder ?? 'Message your assistant…'}
+                  enterKeyHint="send"
+                />
+                <button
+                  type="submit"
+                  className="chat-send"
+                  aria-label={busy ? 'Working…' : 'Send message'}
+                  disabled={busy || !input.trim()}
+                >
+                  <ArrowUp size={20} aria-hidden="true" />
+                </button>
+              </form>
+              <p className="chat-hint">Enter to send · Shift + Enter for a new line</p>
+            </>
           )}
           {error && (
             <p className="error-text" role="alert">

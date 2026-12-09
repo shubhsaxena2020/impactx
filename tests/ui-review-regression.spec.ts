@@ -102,10 +102,10 @@ test(`account menu and modal sheets have usable focus and pass axe at ${width}px
   expect(await seriousIssues(page)).toEqual([])
   await page.keyboard.press('Escape')
   await expect(account).toBeFocused()
-  const saathi = page.getByRole('navigation', { name: 'Main' }).filter({ visible: true })
-    .getByRole('button', { name: 'Saathi', exact: true })
-  await saathi.click()
-  await expect(page.getByRole('dialog', { name: 'Saathi', exact: true })).toBeVisible()
+  const messages = page.getByRole('navigation', { name: 'Main' }).filter({ visible: true })
+    .getByRole('button', { name: /Messages/ })
+  await messages.click()
+  await expect(page.getByRole('dialog', { name: 'Messages', exact: true })).toBeVisible()
   await reviewCapture(page, `modal-focus-${width}`, false)
   expect(await page.locator('#main').evaluate((el) => !!el.closest('[inert]'))).toBe(true)
   for (let i = 0; i < 8; i++) {
@@ -115,7 +115,7 @@ test(`account menu and modal sheets have usable focus and pass axe at ${width}px
   expect(await seriousIssues(page)).toEqual([])
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(saathi).toBeFocused()
+  await expect(messages).toBeFocused()
 })
 }
 
@@ -172,20 +172,19 @@ test('phone login exposes demo accounts immediately and preserves the next desti
   await expect(page).toHaveURL(/volunteer\/certificates$/)
 })
 
-test('closing Saathi after an offline result exposes the rest of the shell', async ({ page }) => {
+test('Saathi page shows an offline result and the rest of the shell stays usable', async ({ page }) => {
   page.setDefaultTimeout(15000)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/login')
   await page.getByRole('button', { name: 'Verified volunteer Aarav Sharma', exact: true }).click()
-  await page.getByRole('button', { name: 'Saathi', exact: true }).filter({ visible: true }).click()
+  await page.getByRole('link', { name: 'Saathi', exact: true }).filter({ visible: true }).click()
+  await expect(page).toHaveURL(/\/saathi$/)
   await page.route('**/api/agent', (route) => route.fulfill({ status: 503, json: { error: 'llm_unavailable' } }))
   await page.getByRole('textbox', { name: 'Message your assistant' }).fill('Digital literacy in Lucknow, Hindi on Sundays')
   await page.getByRole('button', { name: 'Send message', exact: true }).click()
   await expect(page.getByText('Offline demo agent (AI unavailable)', { exact: true })).toBeVisible()
   expect(await seriousIssues(page)).toEqual([])
-  await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Saathi', exact: true }).filter({ visible: true })).toBeFocused()
   await page.getByRole('button', { name: /Notifications/ }).filter({ visible: true }).click()
   await expect(page.getByRole('dialog', { name: 'Notifications', exact: true })).toBeVisible()
 })

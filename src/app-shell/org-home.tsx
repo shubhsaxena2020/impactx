@@ -8,7 +8,6 @@ import { buildTeam } from '../community/engine'
 import { confirmApplication, declineApplication, inviteVolunteer } from '../community/actions'
 import type { Project } from '../community/types'
 import { activeOrgId, firstName, niceDate, ORG_ADMIN, scoreFor } from './ext'
-import { useShell } from './shell-context'
 import { Banner, Card, CountUp, EmptyNote, Initials, ProgressBar } from './ui'
 
 export function useOrgData() {
@@ -266,7 +265,6 @@ const RESOURCES = [
 
 export function OrgHome() {
   const { state, org, projects, assignments } = useOrgData()
-  const shell = useShell()
   const [gone, setGone] = useState<string[]>([])
   const toReview = assignments.filter((a) => a.status === 'applied').length
   const active = projects.filter((p) => ['recruiting', 'staffed', 'in progress'].includes(p.status))
@@ -378,9 +376,9 @@ export function OrgHome() {
                 </details>
               ))}
             </div>
-            <button className="sv-btn-outline" onClick={() => shell.open('saathi')}>
+            <Link className="sv-btn-outline" to="/saathi">
               <Sparkles size={18} aria-hidden="true" /> Ask Saathi
-            </button>
+            </Link>
           </Card>
         </div>
       </div>

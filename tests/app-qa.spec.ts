@@ -234,7 +234,6 @@ test.describe('shell sheets', () => {
   const sheets = [
     ['Search', 'Search'],
     ['Messages', 'Messages'],
-    ['Saathi', 'Saathi'],
     ['Notifications', 'Notifications'],
     ['Help', 'Help'],
   ] as const
@@ -266,12 +265,12 @@ test.describe('shell sheets', () => {
       await expect(opener).toBeFocused()
     }
   })
-  test('org: Saathi and Help sheets work; the community role has no search', async ({ page }) => {
+  test('org: Saathi opens its own page; the community role has no search', async ({ page }) => {
     await demo(page, 'org')
-    await page.locator('.sv-rail').getByRole('button', { name: 'Saathi', exact: true }).click()
-    await expect(page.getByRole('dialog', { name: 'Saathi' })).toBeVisible()
-    await page.getByRole('button', { name: 'Close panel' }).click()
-    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await page.locator('.sv-rail').getByRole('link', { name: 'Saathi', exact: true }).click()
+    await expect(page).toHaveURL(/\/saathi$/)
+    await expect(page.getByRole('heading', { level: 1, name: 'Saathi' })).toBeVisible()
+    await expect(page.getByRole('tab', { name: 'Build a team' })).toBeVisible()
     await demo(page, 'community')
     await expect(page.getByRole('button', { name: 'Search', exact: true })).toHaveCount(0)
   })

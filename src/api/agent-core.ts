@@ -30,6 +30,7 @@ import {
   defaultsLine,
   detectAge,
   AGE_QUESTION,
+  answeredAge,
   UNDER_18_DEFAULT,
   detectLanguage,
   findDistricts,
@@ -380,14 +381,15 @@ export function execute(prep: Prep, llmFields: Fields | null = null): Exec {
   if (agent === 'match' || agent === 'onboarding') {
     const current = work.profile
     const det: Fields = extractProfile(latest) as Fields
-    const age = detectAge(all)
+    const age = detectAge(all) ?? answeredAge(prep.request.messages)
     if (age !== undefined) det.age = Math.max(14, age)
     const llmProfile = checkedLlmFields('profile', llmFields, all)
-    // Ask for age once. If the last reply asked and the volunteer still did not say,
+    // Ask for age once. If we already asked and the volunteer still did not say,
     // keep the promise in that question: carry on and treat the profile as under 18.
-    const lastReply = prep.request.messages.filter((m) => m.role === 'assistant').at(-1)?.content ?? ''
-    const ageAlreadyAsked = AGE_QUESTION.test(lastReply)
-    const ageUnknown = detectAge(all) === undefined && llmProfile.age === undefined
+    const ageAlreadyAsked = prep.request.messages.some(
+      (m) => m.role === 'assistant' && AGE_QUESTION.test(m.content),
+    )
+    const ageUnknown = age === undefined && llmProfile.age === undefined
     if (agent === 'onboarding' && ageUnknown && ageAlreadyAsked) {
       det.age = 17
       defaults.push(UNDER_18_DEFAULT)

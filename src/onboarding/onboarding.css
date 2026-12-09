@@ -1545,3 +1545,20 @@ dialog.ob-modal *:focus-visible {
   min-width: 0;
   max-width: 100%;
 }
+
+/* Already signed in: say so on the log-in page and offer the way back. */
+.sv-light .ob-signed-in {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 22px;
+  padding: 14px 16px;
+  border: 1px solid #d9c8ff;
+  border-radius: 14px;
+  background: var(--sv-accent-soft);
+  color: var(--sv-ink);
+  font-size: 15px;
+}
+.sv-light .ob-signed-in .sv-btn {
+  justify-self: start;
+  text-decoration: none;
+}
