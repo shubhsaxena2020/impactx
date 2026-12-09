@@ -190,6 +190,16 @@ function check(c, ctx, res, history) {
       data.projectDraft?.project.title,
       ctx.project?.title,
       ctx.draft?.title,
+      // With no matches the match agent may name one example found by re-scoring at 300 km (the
+      // "widen" fact). Recompute it here from the engine so only that title is accepted.
+      ...(data.matches && !data.matches.length
+        ? [
+            scoreProjects(
+              { ...(data.profile ?? ctx.profile), travelKm: 300, preferredMode: undefined },
+              ctx.projects,
+            )[0]?.projectTitle,
+          ]
+        : []),
     ]
       .filter(Boolean)
       .map((t) => t.toLowerCase()),

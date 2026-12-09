@@ -199,7 +199,7 @@ export interface Notice {
   read?: boolean
 }
 export interface CommunityState {
-  version: 3
+  version: 4
   account: AccountRole | null
   projects: Project[]
   volunteers: Volunteer[]

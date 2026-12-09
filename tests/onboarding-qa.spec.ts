@@ -1,7 +1,7 @@
 import { test, expect } from './test'
 import type { Page } from '@playwright/test'
 
-const KEY = 'sevasetu-community-v3'
+const KEY = 'sevasetu-community-v4'
 
 async function signUpVolunteer(
   page: Page,

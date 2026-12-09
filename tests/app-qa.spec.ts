@@ -1,7 +1,7 @@
 import { test, expect } from './test'
 import type { Page } from '@playwright/test'
 
-const KEY = 'sevasetu-community-v3'
+const KEY = 'sevasetu-community-v4'
 const DEMO_ROLES = {
   org: 'Organisation admin Ritika Sharma',
   volunteer: 'Verified volunteer Aarav Sharma',
@@ -189,7 +189,7 @@ test.describe('org applicant flow (signed-up org)', () => {
 test('search from the Projects page filters the list', async ({ page }) => {
   await demo(page, 'volunteer')
   await page.goto('/projects')
-  await expect(page.getByText('30 projects found')).toBeVisible()
+  await expect(page.getByText('100 projects found')).toBeVisible()
   await page.getByRole('button', { name: 'Search', exact: true }).click()
   await page.getByRole('searchbox', { name: 'Search for projects' }).fill('zzzznothing')
   await page.keyboard.press('Enter')

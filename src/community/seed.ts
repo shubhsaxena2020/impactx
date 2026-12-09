@@ -1,4 +1,5 @@
 import type { Cause, CommunityState, Organisation, Project, Volunteer } from './types'
+import { generatedProjects, generatedVolunteers } from './seedData.ts'
 export const CAUSES: Cause[] = [
   'Education',
   'Digital literacy',
@@ -337,7 +338,7 @@ const rows: [string, string, string, Cause, string, string[], string[], number][
     4,
   ],
 ]
-export const projects: Project[] = rows.map(
+const handWritten: Project[] = rows.map(
   ([title, district, locality, cause, role, skills, languages, count], i) => ({
     id: `project-${i + 1}`,
     title,
@@ -390,6 +391,7 @@ export const projects: Project[] = rows.map(
     description: `A small, practical ${cause.toLowerCase()} project with local neighbours in ${district}. All organisations and participant records in this demo are fictional.`,
   }),
 )
+export const projects: Project[] = [...handWritten, ...generatedProjects(organisations.length)]
 const districts = [
   'Lucknow',
   'Barabanki',
@@ -429,7 +431,7 @@ const names = [
   'Shivam Pal',
   'Zoya Siddiqui',
 ]
-export const volunteers: Volunteer[] = Array.from({ length: 60 }, (_, i) => ({
+const baseVolunteers: Volunteer[] = Array.from({ length: 60 }, (_, i) => ({
   id: `volunteer-${i + 1}`,
   name: `${names[i % 20]}${i >= 20 ? ` ${['II', 'III'][Math.floor(i / 20) - 1]}` : ''}`,
   age: i % 13 === 0 ? 17 : 18 + (i % 12),
@@ -457,16 +459,20 @@ export const volunteers: Volunteer[] = Array.from({ length: 60 }, (_, i) => ({
   confirmedHours: (i % 8) * 6,
 }))
 // The verified demo volunteer has a useful public profile; identities are synthetic.
-volunteers[0] = {
-  ...volunteers[0],
+baseVolunteers[0] = {
+  ...baseVolunteers[0]!,
   age: 21,
   guardianConsent: true,
   skills: ['Digital literacy', 'Teaching'],
   languages: ['Hindi', 'English', 'Awadhi'],
   causes: ['Digital literacy', 'Education', 'Elderly care'],
 }
+export const volunteers: Volunteer[] = [
+  ...baseVolunteers,
+  ...generatedVolunteers(60, 140, LANGUAGES, SKILLS, CAUSES),
+]
 export const freshState = (): CommunityState => ({
-  version: 3,
+  version: 4,
   account: null,
   projects: structuredClone(projects),
   volunteers: structuredClone(volunteers),
