@@ -321,7 +321,7 @@ export function OrgPost() {
 export function OrgTeam() {
   const { id } = useParams()
   const { state, update } = useCommunity()
-  const p = state.projects.find((p) => p.id === id)
+  const p = state.projects.find((p) => p.id === id && p.organisationId === activeOrgId(state))
   const context = useAgentContext(p)
   const [team, setTeam] = useState<TeamDraft>()
   if (!p) return <PageTitle title="Project not found" />

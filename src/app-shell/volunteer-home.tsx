@@ -474,7 +474,8 @@ export function VolunteerHome() {
         >
           <ul className="sv-checks">
             <li data-ok={v.verified}>
-              <Check size={18} aria-hidden="true" /> ID on file, ending {v.maskedId.slice(-4)}
+              <Check size={18} aria-hidden="true" />{' '}
+              {v.verified ? `ID on file, ending ${v.maskedId.slice(-4)}` : 'ID not verified yet'}
             </li>
             <li data-ok={v.collegeId}>
               <Check size={18} aria-hidden="true" /> College ID{' '}
