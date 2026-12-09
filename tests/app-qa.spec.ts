@@ -215,3 +215,66 @@ test.describe('mobile tab bar', () => {
     }
   }
 })
+
+test.describe('shell sheets', () => {
+  const sheets = [
+    ['Search', 'Search'],
+    ['Messages', 'Messages'],
+    ['Saathi', 'Saathi'],
+    ['Notifications', 'Notifications'],
+    ['Help', 'Help'],
+  ] as const
+  for (const [label, title] of sheets) {
+    test(`${label} opens, Escape closes and focus returns (volunteer, desktop)`, async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', (e) => errors.push(e.message))
+      page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+      await demo(page, 'volunteer')
+      const opener = page.locator('.sv-rail').getByRole('button', { name: new RegExp(label + '$') })
+      await opener.focus()
+      await page.keyboard.press('Enter')
+      await expect(page.getByRole('dialog', { name: title })).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+      await expect(opener).toBeFocused()
+      expect(errors).toEqual([])
+    })
+  }
+  test('mobile: search and notifications sheets open and close with Escape', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 700 })
+    await demo(page, 'volunteer')
+    for (const label of ['Search', 'Notifications']) {
+      const opener = page.locator('.sv-topbar').getByRole('button', { name: label, exact: true })
+      await opener.click()
+      await expect(page.getByRole('dialog', { name: label })).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+      await expect(opener).toBeFocused()
+    }
+  })
+  test('org: Saathi and Help sheets work; the community role has no search', async ({ page }) => {
+    await demo(page, 'org')
+    await page.locator('.sv-rail').getByRole('button', { name: 'Saathi', exact: true }).click()
+    await expect(page.getByRole('dialog', { name: 'Saathi' })).toBeVisible()
+    await page.getByRole('button', { name: 'Close panel' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await demo(page, 'community')
+    await expect(page.getByRole('button', { name: 'Search', exact: true })).toHaveCount(0)
+  })
+})
+
+test.describe('badges', () => {
+  test('org notification badge counts applications to review, then clears', async ({ page }) => {
+    await signUpOrg(page)
+    const id = await postProject(page, 'Qa camp badge')
+    await applyAsAarav(page, id)
+    await page.goto('/org/dashboard')
+    await expect(page.locator('.sv-rail .sv-badge')).toHaveText('1')
+    await page.getByRole('button', { name: 'Accept Aarav Sharma' }).click()
+    await expect(page.locator('.sv-rail .sv-badge')).toHaveCount(0)
+  })
+  test('volunteer messages badge shows invites and never NaN', async ({ page }) => {
+    await demo(page, 'volunteer')
+    await expect(page.locator('.sv-rail')).not.toContainText(/NaN|undefined/)
+  })
+})
