@@ -195,6 +195,8 @@ export interface Notice {
   recipient: string
   text: string
   href: string
+  /** Set when the recipient opens Messages; only unread notices count on the badge. */
+  read?: boolean
 }
 export interface CommunityState {
   version: 3
@@ -211,4 +213,6 @@ export interface CommunityState {
   activeOrgId?: string
   /** Volunteer record the 'new' account acts as; unset means the seeded "New volunteer". */
   activeVolunteerIndex?: number
+  /** Reminders already shown in Notifications, as "owner|id|text"; a changed reminder counts as new. */
+  seenReminders?: string[]
 }

@@ -12,6 +12,7 @@ import { useCommunity } from './store'
 import { volunteerIndex } from './active'
 import type { Project } from './types'
 import { CAUSES } from './seed'
+import { UP_DISTRICTS } from '../onboarding/data'
 export function useAgentContext(project?: Project): AgentContext {
   const { state } = useCommunity()
   const safe = (v: (typeof state.volunteers)[number]) => ({ ...v, maskedId: 'masked' as const })
@@ -46,6 +47,7 @@ export function OrgPost() {
   const [confirm, setConfirm] = useState(false)
   const navigate = useNavigate()
   const p = draft?.project
+  const knownDistrict = !!p && UP_DISTRICTS.includes(p.district)
   function edit(fn: (p: Project) => void) {
     setDraft((d) => {
       if (!d) return d
@@ -126,15 +128,26 @@ export function OrgPost() {
                 }
               />
             </Field>
-            <Field label="District">
-              <input
+            <Field
+              label="District"
+              hint={knownDistrict ? undefined : 'Pick a UP district so nearby volunteers can find it.'}
+            >
+              <select
                 value={p.district}
+                aria-invalid={!knownDistrict}
                 onChange={(e) =>
                   edit((p) => {
                     p.district = e.target.value
                   })
                 }
-              />
+              >
+                {!knownDistrict && (
+                  <option value={p.district}>{p.district || 'Choose a district'}</option>
+                )}
+                {UP_DISTRICTS.map((d) => (
+                  <option key={d}>{d}</option>
+                ))}
+              </select>
             </Field>
             <Field label="Public venue / locality">
               <input
@@ -284,6 +297,7 @@ export function OrgPost() {
           <Button
             disabled={
               !confirm ||
+              !knownDistrict ||
               !p.title.trim() ||
               !p.locality.trim() ||
               p.shifts.some((s) => s.end <= s.start) ||

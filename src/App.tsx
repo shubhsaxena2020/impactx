@@ -1,6 +1,7 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import { MotionConfig } from 'motion/react'
+import { toast } from 'sonner'
 import { CommunityProvider, useCommunity } from './community/store'
 import { Marketplace, ProjectDetail } from './community/pages'
 import { CommunityHelp } from './community/help'
@@ -24,14 +25,33 @@ import { Login, RolePicker, SignUp } from './onboarding/auth'
 import { OrgSetupRoute } from './onboarding/org'
 import { VolunteerWizardRoute } from './onboarding/wizard'
 const IntroPage = lazy(() => import('./intro/IntroPage'))
+const HOME: Record<AccountRole, string> = {
+  org: '/org/dashboard',
+  volunteer: '/volunteer/dashboard',
+  new: '/volunteer/dashboard',
+  community: '/help',
+}
+const ROLE_NAME: Record<AccountRole, string> = {
+  org: 'an organisation',
+  volunteer: 'a volunteer',
+  new: 'a volunteer',
+  community: 'a community member',
+}
+/** Signed in with another role: go to your own home and say why, instead of the login page. */
+function WrongRole({ role }: { role: AccountRole }) {
+  useEffect(() => {
+    toast.info(`You are signed in as ${ROLE_NAME[role]}. Log out to use another account.`, {
+      id: 'wrong-role',
+    })
+  }, [role])
+  return <Navigate to={HOME[role]} replace />
+}
 function Gate({ roles }: { roles: AccountRole[] }) {
   const { state } = useCommunity()
   const location = useLocation()
-  return state.account && roles.includes(state.account) ? (
-    <Outlet />
-  ) : (
-    <Navigate to={`/login?next=${encodeURIComponent(location.pathname)}`} replace />
-  )
+  if (state.account && roles.includes(state.account)) return <Outlet />
+  if (state.account) return <WrongRole role={state.account} />
+  return <Navigate to={`/login?next=${encodeURIComponent(location.pathname)}`} replace />
 }
 export default function App() {
   return (

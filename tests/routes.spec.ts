@@ -87,7 +87,9 @@ test('desktop visual evidence and role guards', async ({ page }) => {
   await expect(page).toHaveURL(/login/)
   await page.getByRole('button', { name: 'Verified volunteer Aarav Sharma', exact: true }).click()
   await page.goto('/org/post')
-  await expect(page).toHaveURL(/login/)
+  // A signed-in volunteer lands on their own home, told why, not on the login page.
+  await expect(page).toHaveURL(/\/volunteer\/dashboard/)
+  await expect(page.getByText('You are signed in as a volunteer.')).toBeVisible()
   await page.goto('/verify/no-such-id')
   await expect(page.getByRole('heading', { name: 'Certificate not found' })).toBeVisible()
 })

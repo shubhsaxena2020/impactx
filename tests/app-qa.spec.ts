@@ -55,6 +55,18 @@ async function postProject(page: Page, title: string) {
   return page.url().split('/').at(-1)!
 }
 
+test('project district is a UP district picker, not free text', async ({ page }) => {
+  await demo(page, 'org')
+  await page.goto('/org/post')
+  await send(page, '1-day digital literacy camp in Kanpur on 2027-01-10, Hindi, need 2 volunteers who know UPI')
+  const district = page.getByRole('combobox', { name: 'District', exact: true })
+  await expect(district).toHaveValue('Kanpur')
+  expect(await district.evaluate((el) => el.tagName)).toBe('SELECT')
+  await expect(district.locator('option')).toHaveCount(75)
+  await district.selectOption('Barabanki')
+  await expect(district).toHaveValue('Barabanki')
+})
+
 test.describe('org data isolation and guards', () => {
   test('a signed-up org cannot open or act on the demo org project pages', async ({ page }) => {
     await signUpOrg(page)
@@ -149,6 +161,8 @@ test.describe('org applicant flow (signed-up org)', () => {
     // decline from the dashboard
     await page.getByRole('button', { name: 'Decline Aarav Sharma' }).click()
     await expect(page.getByText('No applications to review for this project yet.')).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Declined' })).toContainText('Aarav Sharma')
+    await expect(page.getByRole('region', { name: 'Invited and confirmed' })).toHaveCount(0)
     const st = await store(page)
     expect(st.assignments.find((a: { id: string }) => a.id === 'a-qa-1').status).toBe('declined')
     expect(st.notices.some((n: { text: string }) => /could not confirm/.test(n.text))).toBe(true)
@@ -272,6 +286,32 @@ test.describe('badges', () => {
     await expect(page.locator('.sv-rail .sv-badge')).toHaveText('1')
     await page.getByRole('button', { name: 'Accept Aarav Sharma' }).click()
     await expect(page.locator('.sv-rail .sv-badge')).toHaveCount(0)
+  })
+  test('opening Messages or Notifications clears that badge; a changed reminder shows again', async ({
+    page,
+  }) => {
+    await demo(page, 'new')
+    const rail = page.locator('.sv-rail')
+    const bell = rail.getByRole('button', { name: /Notifications/ })
+    await expect(bell.locator('.sv-badge')).toBeVisible()
+    await bell.click()
+    await page.keyboard.press('Escape')
+    await expect(bell.locator('.sv-badge')).toHaveCount(0)
+    await page.reload()
+    await expect(bell.locator('.sv-badge')).toHaveCount(0)
+    // A new notice raises the Messages badge until Messages is opened.
+    await page.evaluate((k) => {
+      const s = JSON.parse(localStorage.getItem(k)!)
+      s.notices.push({ id: 'qa-notice', recipient: s.volunteers[59].id, text: 'Qa notice', href: '/' })
+      localStorage.setItem(k, JSON.stringify(s))
+    }, KEY)
+    await page.reload()
+    const messages = rail.getByRole('button', { name: /Messages/ })
+    await expect(messages.locator('.sv-badge')).toHaveText('1')
+    await messages.click()
+    await expect(page.getByText('Qa notice')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(messages.locator('.sv-badge')).toHaveCount(0)
   })
   test('volunteer messages badge shows invites and never NaN', async ({ page }) => {
     await demo(page, 'volunteer')

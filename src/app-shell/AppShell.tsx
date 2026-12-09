@@ -130,17 +130,33 @@ function RailItem({
 }
 
 export function AppShell() {
-  const { state } = useCommunity()
+  const { state, update } = useCommunity()
   const location = useLocation()
   const [panel, setPanel] = useState<PanelId | null>(null)
   const panelOpener = useRef<HTMLElement | null>(null)
-  const openPanel = (next: PanelId) => {
-    panelOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    setPanel(next)
-  }
   const [root, setRoot] = useState<HTMLElement | null>(null)
   const notices = useNotices()
   const reminders = useReminders()
+  const owner = `${state.account}:${state.activeOrgId ?? ''}:${state.activeVolunteerIndex ?? ''}`
+  const reminderKey = (r: { id: string; text: string }) => `${owner}|${r.id}|${r.text}`
+  const seen = new Set(state.seenReminders ?? [])
+  const unreadNotices = notices.filter((n) => !n.read)
+  const newReminders = reminders.filter((r) => !seen.has(reminderKey(r)))
+  const openPanel = (next: PanelId) => {
+    panelOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setPanel(next)
+    // Opening a panel is reading it: clear that badge.
+    if (next === 'messages' && unreadNotices.length) {
+      const ids = new Set(unreadNotices.map((n) => n.id))
+      update((s) => {
+        for (const n of s.notices) if (ids.has(n.id)) n.read = true
+      })
+    }
+    if (next === 'notifications' && newReminders.length)
+      update((s) => {
+        s.seenReminders = [...(s.seenReminders ?? []), ...newReminders.map(reminderKey)].slice(-60)
+      })
+  }
   const role = state.account && location.pathname !== '/login' ? state.account : null
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -148,7 +164,7 @@ export function AppShell() {
     setPanel(null)
   }, [location.pathname])
   const items = role ? navFor(role) : []
-  const badge = (id: string) => (id === 'messages' ? notices.length : 0)
+  const badge = (id: string) => (id === 'messages' ? unreadNotices.length : 0)
   return (
     <ShellContext.Provider value={{ open: openPanel, root }}>
       <div className="sv-light sv-app" data-signed-in={!!role} ref={setRoot}>
@@ -171,7 +187,7 @@ export function AppShell() {
                 <button className="sv-rail-item" onClick={() => openPanel('notifications')}>
                   <span className="sv-rail-icon">
                     <Bell size={24} aria-hidden="true" />
-                    <Badge n={reminders.length} />
+                    <Badge n={newReminders.length} />
                   </span>
                   <span className="sv-rail-label">Notifications</span>
                 </button>
@@ -203,7 +219,7 @@ export function AppShell() {
                   aria-label="Notifications"
                 >
                   <Bell size={22} />
-                  <Badge n={reminders.length} />
+                  <Badge n={newReminders.length} />
                 </button>
                 <AccountMenu mobile />
               </div>

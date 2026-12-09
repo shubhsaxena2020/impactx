@@ -92,7 +92,8 @@ function Applicants({ projects }: { projects: Project[] }) {
   const p = projects.find((x) => x.id === selected) ?? projects[0]
   const rows = state.assignments.filter((a) => a.projectId === p?.id)
   const applied = rows.filter((a) => a.status === 'applied')
-  const others = rows.filter((a) => a.status !== 'applied')
+  const others = rows.filter((a) => a.status === 'invited' || a.status === 'accepted')
+  const declined = rows.filter((a) => a.status === 'declined')
   const suggestions = useMemo(
     () =>
       p && ['recruiting', 'staffed', 'in progress'].includes(p.status)
@@ -171,30 +172,37 @@ function Applicants({ projects }: { projects: Project[] }) {
         <p className="sv-muted">No applications to review for this project yet.</p>
       )}
 
-      {others.length > 0 && (
-        <>
-          <h3 className="sv-sub">Invited and confirmed</h3>
-          <ul className="sv-people sv-people-quiet">
-            {others.map((a) => {
-              const v = state.volunteers.find((x) => x.id === a.volunteerId)!
-              return (
-                <li key={a.id}>
-                  <Initials name={v.name} size={36} />
-                  <div className="sv-person">
-                    <strong>{v.name}</strong>
-                    <span className="sv-muted">
-                      {p.roles.find((r) => r.id === a.roleId)?.name} ·{' '}
-                      {p.shifts.find((s) => s.id === a.shiftId)?.date}
+      {(
+        [
+          ['Invited and confirmed', others],
+          ['Declined', declined],
+        ] as const
+      ).map(([heading, list]) =>
+        list.length ? (
+          <section key={heading} aria-label={heading}>
+            <h3 className="sv-sub">{heading}</h3>
+            <ul className="sv-people sv-people-quiet">
+              {list.map((a) => {
+                const v = state.volunteers.find((x) => x.id === a.volunteerId)!
+                return (
+                  <li key={a.id}>
+                    <Initials name={v.name} size={36} />
+                    <div className="sv-person">
+                      <strong>{v.name}</strong>
+                      <span className="sv-muted">
+                        {p.roles.find((r) => r.id === a.roleId)?.name} ·{' '}
+                        {p.shifts.find((s) => s.id === a.shiftId)?.date}
+                      </span>
+                    </div>
+                    <span className="sv-status" data-status={a.status}>
+                      {a.status}
                     </span>
-                  </div>
-                  <span className="sv-status" data-status={a.status}>
-                    {a.status}
-                  </span>
-                </li>
-              )
-            })}
-          </ul>
-        </>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        ) : null,
       )}
 
       {suggestions.length > 0 && (
